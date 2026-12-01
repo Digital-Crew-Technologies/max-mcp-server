@@ -91,7 +91,7 @@ def fingerprint():
 if __name__=='__main__':
     results=[]
     for task in range(1,16):
-        for arch in ['V0','V1','V2','V3','V3.1','V3.2']:
+        for arch in ['V0','V1','V2','V2M','V3','V3.1','V3.2']:
             w=Worker(arch,task)
             try:
                 r=reference(w,task);results.append({'task':task,'architecture':arch,**r});print(json.dumps(results[-1]),flush=True)

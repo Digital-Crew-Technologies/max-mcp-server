@@ -226,3 +226,24 @@ requests, Langfuse metadata, task results and manifests. High-effort trace names
 have a `-high` suffix. Results are written to a fresh run directory; existing low
 benchmarks are not overwritten. A round-limit run is not a completed task even
 when its saved-state rubric passes.
+
+## V2M: discovery as implemented in Max
+
+`--architectures V2M` measures the hierarchical discovery Max ships behind
+`MAX_TOOL_TIERING`, rather than the benchmark-only V2 interface. The worker
+imports max-agent's own discovery module (`mcp-tool-tiering.ts`,
+`mcp-tool-schema.ts`) from `MAX_AGENT_DIR` (default `../max-agent`) and
+exposes Max's three tools: `request_tools`, `get_operation_schema` and
+`invoke`, with Max's exact descriptions and instruction note. Exact schemas
+come from the grouped tools' `_meta` (ADR-007). The model sees no preloaded
+domains, which is Max's pure-discovery default.
+
+Compare it with V1, which is what Max sends today (the grouped catalog):
+
+```sh
+MAX_AGENT_DIR=/path/to/max-agent python scripts/benchmark-sales/run.py --live --architectures V1 V2M --budget 3
+```
+
+Not measured: max-agent's chat handler around these tools (persona, write
+approval cards, step prepayment). As for every architecture here, writes run
+against the simulator, so outcomes are comparable.
