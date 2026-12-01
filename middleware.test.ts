@@ -133,6 +133,9 @@ describe("gateway middleware", () => {
     it("names both credentials in the denial so the fix is obvious", async () => {
       const res = await middleware(request("/mcp"));
       const message = await messageOf(res);
+      // x-api-key leads: it is the header max-agent's recipes document, and
+      // the only one Claude's connector dialog lets a user set.
+      expect(message).toMatch(/^Unauthorized: send your Max API key as `x-api-key: max_live_…`/);
       expect(message).toContain("Authorization: Bearer max_live_");
       expect(message).toContain("X-MCP-Gateway-Key");
     });

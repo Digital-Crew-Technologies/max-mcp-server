@@ -12,8 +12,10 @@
 //     first-party callers (max-agent's chat), which forward the end user's own
 //     token in `Authorization` so upstream attribution stays exact. This is
 //     the ONLY credential accepted on /chat.
-//  2. `Authorization: Bearer max_live_…` — a workspace's Max API key, verified
-//     against max-agent. /mcp ONLY. This is what max-agent's "Connect Max to
+//  2. A workspace's Max API key (`max_live_…`), verified against max-agent.
+//     The documented header is `x-api-key: max_live_…` — the one every
+//     max-agent setup recipe names, because it works in every client.
+//     `Authorization: Bearer max_live_…` is accepted too. /mcp ONLY. This is what max-agent's "Connect Max to
 //     your tools" panel hands out, so a pasted client config works with no
 //     shared secret to distribute. /chat stays secret-only because it relays
 //     to a paid LLM and rate-limits per gateway key.
@@ -129,7 +131,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   if (!authorized) {
     return deny(
       apiKeyAuthAvailable
-        ? `Unauthorized: send your Max API key as \`Authorization: Bearer max_live_…\`, \`${API_KEY_HEADER}: max_live_…\` or \`?${API_KEY_QUERY_PARAM}=max_live_…\`, or the shared secret as \`X-MCP-Gateway-Key\``
+        ? `Unauthorized: send your Max API key as \`${API_KEY_HEADER}: max_live_…\` (also accepted: \`Authorization: Bearer max_live_…\` or \`?${API_KEY_QUERY_PARAM}=max_live_…\`), or the shared secret as \`X-MCP-Gateway-Key\``
         : "Unauthorized: missing or invalid X-MCP-Gateway-Key",
       401,
     );

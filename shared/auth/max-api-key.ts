@@ -2,12 +2,14 @@
 //
 // WHY: max-agent hands every workspace a ready-made MCP client config whose
 // only credential is the workspace's "Max MCP" API key, sent as
-// `Authorization: Bearer max_live_…`. Without this path the gateway only ever
+// `x-api-key: max_live_…` (older configs send `Authorization: Bearer
+// max_live_…`; both are admitted). Without this path the gateway only ever
 // accepted `X-MCP-Gateway-Key`, so every pasted config was answered with 401
 // and no external MCP client could connect.
 //
 // THREE SPELLINGS, ONE DOWNSTREAM HEADER. Besides the bearer, the key arrives:
-//   - as `x-api-key: max_live_…` — Claude's "Add custom connector" dialog
+//   - as `x-api-key: max_live_…` — the documented header, used by every
+//     max-agent setup recipe because Claude's "Add custom connector" dialog
 //     reserves the `Authorization` header name for its own OAuth flow and greys
 //     it out in the request-header picker, so a Claude app can only carry a
 //     static key under a name from the picker's allowlist;
@@ -146,8 +148,9 @@ export function readMaxApiKeyFromUrl(
 
 /**
  * The Max API key presented on this request, whichever header carries it:
- * `Authorization: Bearer max_live_…` (config-file clients, Claude Code, the
- * Anthropic API) or `x-api-key: max_live_…` (Claude's connector dialog). A
+ * `x-api-key: max_live_…` (the documented header: Claude's connector dialog,
+ * Claude Code, config-file clients) or `Authorization: Bearer max_live_…`
+ * (the Anthropic API's `authorization_token`, older configs). A
  * pasted "Bearer " prefix on `x-api-key` is tolerated — people copy the whole
  * value — but the raw key is the documented form.
  */
