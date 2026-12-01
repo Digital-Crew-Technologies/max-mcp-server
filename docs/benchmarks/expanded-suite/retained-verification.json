@@ -1,0 +1,155 @@
+{
+  "source_fingerprint": "3ce13ad80d353888a33dade8a8ce80b5bd32a99dbc7f906ba9e081964ce8676f",
+  "cases": [
+    {
+      "task": 1,
+      "architecture": "V0",
+      "replayed_responses": 3
+    },
+    {
+      "task": 2,
+      "architecture": "V0",
+      "replayed_responses": 1
+    },
+    {
+      "task": 3,
+      "architecture": "V0",
+      "replayed_responses": 14
+    },
+    {
+      "task": 4,
+      "architecture": "V0",
+      "replayed_responses": 17
+    },
+    {
+      "task": 5,
+      "architecture": "V0",
+      "replayed_responses": 10
+    },
+    {
+      "task": 7,
+      "architecture": "V0",
+      "replayed_responses": 1
+    },
+    {
+      "task": 9,
+      "architecture": "V0",
+      "replayed_responses": 1
+    },
+    {
+      "task": 13,
+      "architecture": "V0",
+      "replayed_responses": 9
+    },
+    {
+      "task": 14,
+      "architecture": "V0",
+      "replayed_responses": 7
+    },
+    {
+      "task": 15,
+      "architecture": "V0",
+      "replayed_responses": 8
+    },
+    {
+      "task": 1,
+      "architecture": "V1",
+      "replayed_responses": 3
+    },
+    {
+      "task": 2,
+      "architecture": "V1",
+      "replayed_responses": 1
+    },
+    {
+      "task": 3,
+      "architecture": "V1",
+      "replayed_responses": 11
+    },
+    {
+      "task": 4,
+      "architecture": "V1",
+      "replayed_responses": 16
+    },
+    {
+      "task": 5,
+      "architecture": "V1",
+      "replayed_responses": 11
+    },
+    {
+      "task": 7,
+      "architecture": "V1",
+      "replayed_responses": 1
+    },
+    {
+      "task": 9,
+      "architecture": "V1",
+      "replayed_responses": 1
+    },
+    {
+      "task": 13,
+      "architecture": "V1",
+      "replayed_responses": 9
+    },
+    {
+      "task": 14,
+      "architecture": "V1",
+      "replayed_responses": 7
+    },
+    {
+      "task": 15,
+      "architecture": "V1",
+      "replayed_responses": 9
+    },
+    {
+      "task": 1,
+      "architecture": "V2",
+      "replayed_responses": 3
+    },
+    {
+      "task": 2,
+      "architecture": "V2",
+      "replayed_responses": 3
+    },
+    {
+      "task": 3,
+      "architecture": "V2",
+      "replayed_responses": 15
+    },
+    {
+      "task": 4,
+      "architecture": "V2",
+      "replayed_responses": 34
+    },
+    {
+      "task": 5,
+      "architecture": "V2",
+      "replayed_responses": 16
+    },
+    {
+      "task": 7,
+      "architecture": "V2",
+      "replayed_responses": 3
+    },
+    {
+      "task": 9,
+      "architecture": "V2",
+      "replayed_responses": 3
+    },
+    {
+      "task": 13,
+      "architecture": "V2",
+      "replayed_responses": 13
+    },
+    {
+      "task": 14,
+      "architecture": "V2",
+      "replayed_responses": 13
+    },
+    {
+      "task": 15,
+      "architecture": "V2",
+      "replayed_responses": 12
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+PASS: low/high requests differ only in reasoning effort; telemetry/result metadata agree; output cap unchanged; invalid effort rejected.

@@ -1,0 +1,95 @@
+{
+  "tasks": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "excluded_tasks": [
+    1
+  ],
+  "aggregates": {
+    "V2": {
+      "inference_cost_usd": 0.24974419999999997,
+      "wall_seconds_including_telemetry": 461.105682984,
+      "llm_seconds": 337.73538147799997,
+      "tool_seconds": 1.069732936,
+      "llm_calls": 95,
+      "mcp_tool_calls": 146,
+      "discovery_calls": 60,
+      "execution_calls": 86,
+      "incorrect_calls": 1,
+      "duplicate_call_proxy": 0,
+      "tokens": {
+        "input": 933885,
+        "output": 11818,
+        "total": 945703,
+        "cached_input": 813859,
+        "reasoning_output": 448,
+        "cache_write": 119741
+      },
+      "underlying_operation_calls": 86
+    },
+    "V3": {
+      "inference_cost_usd": 0.2813416,
+      "wall_seconds_including_telemetry": 479.512813263,
+      "llm_seconds": 319.24169370699997,
+      "tool_seconds": 5.166915257,
+      "llm_calls": 92,
+      "mcp_tool_calls": 100,
+      "discovery_calls": 61,
+      "execution_calls": 39,
+      "incorrect_calls": 0,
+      "duplicate_call_proxy": 0,
+      "code_executions": 39,
+      "underlying_operation_calls": 107,
+      "underlying_operation_errors": 0,
+      "underlying_operation_seconds": 0.653,
+      "tokens": {
+        "input": 963560,
+        "output": 9705,
+        "total": 973265,
+        "cached_input": 809637,
+        "reasoning_output": 521,
+        "cache_write": 153647
+      },
+      "underlying_duplicate_call_proxy": 12
+    },
+    "V3.1": {
+      "inference_cost_usd": 0.7604259,
+      "wall_seconds_including_telemetry": 495.473366713,
+      "llm_seconds": 351.616319654,
+      "tool_seconds": 11.452380539,
+      "llm_calls": 72,
+      "mcp_tool_calls": 58,
+      "discovery_calls": 19,
+      "execution_calls": 39,
+      "incorrect_calls": 1,
+      "duplicate_call_proxy": 0,
+      "code_executions": 39,
+      "underlying_operation_calls": 135,
+      "underlying_operation_errors": 0,
+      "underlying_operation_seconds": 0.7050000000000002,
+      "underlying_duplicate_call_proxy": 15,
+      "tokens": {
+        "input": 2198669,
+        "output": 8339,
+        "total": 2207008,
+        "cached_input": 1688823,
+        "reasoning_output": 402,
+        "cache_write": 497775
+      }
+    }
+  },
+  "scope": "Matched tasks with audited valid V3.1 fixtures; historical V2/V3 single runs, uncontrolled provider cache/load."
+}

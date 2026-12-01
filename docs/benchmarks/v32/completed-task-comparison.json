@@ -1,0 +1,34 @@
+{
+  "tasks": [
+    1,
+    2,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15
+  ],
+  "aggregates": {
+    "V2": {
+      "cost": 0.14386564999999998,
+      "tokens": 526225
+    },
+    "V3": {
+      "cost": 0.146493,
+      "tokens": 540954
+    },
+    "V3.1": {
+      "cost": 0.4422277,
+      "tokens": 1135617
+    },
+    "V3.2": {
+      "cost": 0.15448845,
+      "tokens": 450310
+    }
+  },
+  "note": "Post-hoc subset of tasks completed by both V3.1 and V3.2. Does not erase failures or establish statistical causality."
+}

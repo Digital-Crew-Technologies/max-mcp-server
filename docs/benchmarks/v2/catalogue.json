@@ -1,0 +1,279 @@
+{
+  "domains": [
+    {
+      "name": "accounts",
+      "description": "Connected sending accounts (email + LinkedIn via Unipile): list, read, update, disconnect, read and set per-account rate limits, mint a hosted auth link to connect a new one, run a Unipile account sync, and list which workspaces an account is shared with.",
+      "operation_count": 9
+    },
+    {
+      "name": "analytics",
+      "description": "Reporting: email tracking events, per-prospect engagement timeline, link-click detail, campaign engagement summary, workspace overview, conversation intelligence, 360\u00b0 analytics for one person or organization, and workspace dashboard KPIs.",
+      "operation_count": 8
+    },
+    {
+      "name": "apollo",
+      "description": "Apollo data supplier \u2014 the LAST resort, after getleads and explorium: create a people list and add more people to an existing one.",
+      "operation_count": 2
+    },
+    {
+      "name": "automations",
+      "description": "Automation workflows (trigger \u2192 action/filter/delay steps): list, read, create, edit the draft, activate/pause/resume, run once now, and inspect or cancel runs. Activation and runs execute real actions.",
+      "operation_count": 15
+    },
+    {
+      "name": "calendar",
+      "description": "Scheduling: Cal.com booking (connect, availability, propose times, book, booking link, list meetings, confirm/decline/reschedule/cancel/cancel-series, no-show attendance) plus synced Google/Outlook calendars (list/disconnect accounts, sync now, create/update/delete events, team free/busy). Max's own booking pages are meetinglinks.",
+      "operation_count": 20
+    },
+    {
+      "name": "campaigns",
+      "description": "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; audience (lists and people: add/remove/sync); A/B tests; stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links.",
+      "operation_count": 41
+    },
+    {
+      "name": "claire",
+      "description": "Claire research and data: web search, deep research, market watch, competitor finding, prospect extraction from a URL; and paid people / company data lookups (enrich a person or a company, find people or companies, similar companies, company news and jobs, email verification, LinkedIn profiles and posts) with an optional price cap. These cost credits per call.",
+      "operation_count": 18
+    },
+    {
+      "name": "crm",
+      "description": "HubSpot CRM: contacts and companies (search, read, upsert), deals, pipelines, owners and activities; plus prospect scoring, assignment, CSV export/import, pipeline risk scanning, forecast-change detection and the weekly brief composer.",
+      "operation_count": 16
+    },
+    {
+      "name": "deals",
+      "description": "Max's native sales pipeline (not HubSpot \u2014 that is crm): deals CRUD, move/win/lose, contacts, stage history, board totals; pipelines, stages and stage entry-automation rules; deal attachment metadata; products/services catalog, catalog fields and deal line items; read-only sales-workspace map.",
+      "operation_count": 35
+    },
+    {
+      "name": "deliverability",
+      "description": "Email deliverability and done-for-you mailboxes: inbox placement checks and warm-up health; email warm-up (list, price, settings, cancel, sync); Mailpool domains and orders (search, price, list, sync). Buying warm-up or mailboxes is only exposed when the deployment sets ENABLE_PURCHASE_TOOLS=true.",
+      "operation_count": 14
+    },
+    {
+      "name": "drafts",
+      "description": "Agent action drafts \u2014 the propose/approve queue. Create a draft for a human to review, list drafts, and read one.",
+      "operation_count": 3
+    },
+    {
+      "name": "enrichment",
+      "description": "Contact and company enrichment: Claire research on one prospect/organization or in bulk; paid email/phone/LinkedIn lookup and email verification (async jobs \u2014 poll status), a free cost preview, status and remaining quota.",
+      "operation_count": 10
+    },
+    {
+      "name": "explorium",
+      "description": "Explorium data supplier \u2014 the SECOND choice, after getleads: buyer intent, website keywords and enrichments (and number of locations for companies) at a much higher cost. Build a people list, add more people to it, and build a company list.",
+      "operation_count": 3
+    },
+    {
+      "name": "fullenrich",
+      "description": "Contact and company lookups: emails, phones, identity, LinkedIn, career, education, location, company and job status.",
+      "operation_count": 9
+    },
+    {
+      "name": "generate",
+      "description": "AI generation helpers: generate a campaign workflow from a brief, preview a generated message for a prospect, and suggest campaign ideas for an audience.",
+      "operation_count": 3
+    },
+    {
+      "name": "getleads",
+      "description": "GetLeads data supplier \u2014 the FIRST choice for sourcing new people (cheapest; billed per contact returned): build a people list from job titles, seniority, departments, locations, industries, company domains, technologies, company HQ country, revenue or founding year, and add more people to it. Fall back to explorium only for buyer intent, website keywords or enrichments, or when it finds nothing.",
+      "operation_count": 2
+    },
+    {
+      "name": "icp",
+      "description": "Ideal Customer Profiles: list, read, create, update, archive/delete ICPs; read or ensure the workspace default (Max drafts one from the company profile when there is none) and fill an ICP's empty targeting with Max; link them to deals, companies and prospects; reverse lookup; draft one with Max (costs credits); and run one as a people search (costs credits).",
+      "operation_count": 14
+    },
+    {
+      "name": "inbox",
+      "description": "Inbox autopilot: read and set the autopilot configuration, list AI-drafted replies, and approve or reject a draft. Autopilot never auto-sends \u2014 a human approves every reply.",
+      "operation_count": 5
+    },
+    {
+      "name": "intent",
+      "description": "Buying-intent monitoring: create and manage signal triggers (one at a time or in bulk from a list or companies), attach campaigns to triggers, read fired signals, and review, approve, reject or modify the outreach proposals they generate.",
+      "operation_count": 11
+    },
+    {
+      "name": "linkedin",
+      "description": "LinkedIn actions via Unipile: find profiles, send invitations + messages, list connections + conversations, post + react + comment.",
+      "operation_count": 19
+    },
+    {
+      "name": "lists",
+      "description": "Prospect lists: find new leads into a list (auto_create_prospect_list: GetLeads first, Explorium fallback; or a LinkedIn search), create and manage lists, add/remove members, list member ids and organizations, search, CSV import, public share links, and wait for an in-progress list build to finish.",
+      "operation_count": 18
+    },
+    {
+      "name": "meetinglinks",
+      "description": "Max's own booking pages \u2014 meeting links, also called booking links or the scheduler, public at <app>/book/<slug>; no Cal.com needed (that is calendar): list, read, create, update, unpublish and delete pages (weekly hours in the host's time zone, duration, notice, qualifying questions, hosts booked together or dispatched by round robin / least busy / AI), and list the leads each page captured with their time zone. Every page carries booking_url to share.",
+      "operation_count": 7
+    },
+    {
+      "name": "meetings",
+      "description": "Read and annotate the workspace's meetings (meeting hub), and read or stop its Vexa recording bots. The workspace comes from your bearer token \u2014 prospect_id filters within it.",
+      "operation_count": 23
+    },
+    {
+      "name": "notion",
+      "description": "Notion workspace: search pages, read a page, create a page, append blocks, and publish the weekly brief.",
+      "operation_count": 5
+    },
+    {
+      "name": "organizations",
+      "description": "Companies in the workspace: list, read, create, update, delete, bulk import/delete, geographic stats and map points, public share links, and search for new companies (GetLeads first; Explorium for buyer intent, website keywords or number of locations).",
+      "operation_count": 14
+    },
+    {
+      "name": "pipeline",
+      "description": "Prospect pipelines: funnels and their columns, on-enter stage rules (enroll/assign/notify/move/create deal/set field), pipeline links and auto-move handoffs, campaign outcome routes, the journey canvas and per-prospect journey, and reviewed Production change sets (draft \u2192 ready \u2192 publish, rollback).",
+      "operation_count": 38
+    },
+    {
+      "name": "prospects",
+      "description": "Individual people in the workspace: list, read, create, update, delete, bulk import/delete; per-prospect campaigns, activity, qualification, profile hooks, Claire enrichment and intelligence watchers; public share links; and a global workspace search.",
+      "operation_count": 27
+    },
+    {
+      "name": "salesos",
+      "description": "Sales OS team and desktop: who on the crew (people, Max, digital workers, connected agents) is active now vs inactive, checking this agent in so the team sees what it is doing, and listing or adding notes, shortcuts and folders on the member's own desktop.",
+      "operation_count": 4
+    },
+    {
+      "name": "social",
+      "description": "Act as a specific connected LinkedIn or Instagram account (account_id): invitations (send, list, withdraw, accept/decline), connection status, follow, endorse a skill, InMail and InMail balance, posts (list, read, react, comment, publish, list comments/reactions). Writes are public.",
+      "operation_count": 17
+    },
+    {
+      "name": "tasks",
+      "description": "Read tasks and propose new ones. Agents propose, humans dispose: you can create suggestions and drive accepted work forward, but only a human can approve or reject a suggestion. The workspace comes from your bearer token.",
+      "operation_count": 7
+    },
+    {
+      "name": "unibox",
+      "description": "Unified inbox: list and read LinkedIn + email conversations, update or archive a chat, read and send messages, send a new email; per-account channels and history-import (sync) rules, run and track a history sync, read one full message, and AI reply suggestions (costs 1 credit).",
+      "operation_count": 14
+    },
+    {
+      "name": "views",
+      "description": "Saved list views: named filter/sort/column presets per surface (prospects, organizations, campaigns, accounts, prospect-lists, pipeline, deals) \u2014 list, read, create, update, delete.",
+      "operation_count": 5
+    },
+    {
+      "name": "webhooks",
+      "description": "Inbound lead-capture webhooks: create and configure endpoints that turn posted JSON into prospects, route them to pipeline columns by filter, test payloads, read and replay the delivery log, and rotate credentials.",
+      "operation_count": 14
+    },
+    {
+      "name": "workspace",
+      "description": "Workspace: WHICH workspace this connection is bound to (a Max API key reaches exactly one \u2014 check before writing when the user names a workspace), plus settings and admin reads: custom-field definitions, BYO data suppliers, duplicate detection, agent config, members/roles/crew rates/digital workers, wallet balances and spend, Max chat history, and generating workspace intel (costs credits).",
+      "operation_count": 23
+    }
+  ],
+  "operation_count": 473,
+  "tools": [
+    {
+      "name": "list_domains",
+      "description": "List available domains and their purpose. No operation schemas are returned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "list_operations",
+      "description": "List operation IDs and descriptions in a domain. Then request the schemas you need with get_operation_schema.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_operation_schema",
+      "description": "Get exact input schemas for one or more discovered operation IDs. Reuse returned schemas throughout the conversation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operations": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "execute_operation",
+      "description": "Execute one operation with its exact schema arguments. Get its schema first; do not invent operation IDs or arguments. Original validation, authorization and write restrictions apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

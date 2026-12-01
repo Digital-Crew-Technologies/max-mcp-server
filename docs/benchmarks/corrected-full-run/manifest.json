@@ -1,0 +1,24 @@
+{
+  "source_fingerprint": "395198f6827346a21e71fa47eb8f08220ef831d1cb46efee784324b00dde7917",
+  "architectures": [
+    "V0",
+    "V1",
+    "V2"
+  ],
+  "tasks": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "model": "openai/gpt-6-luna",
+  "reasoning_effort": "low",
+  "max_output_tokens": 6000,
+  "max_llm_calls_per_task": 20,
+  "max_mcp_calls_per_task": 100,
+  "ENABLE_ADMIN_TOOLS": false,
+  "ENABLE_WEBHOOK_SIMULATORS": false,
+  "ENABLE_PURCHASE_TOOLS": false,
+  "cache_control": "provider default; cache usage measured"
+}

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.9 /workspace/max-mcp-server
+
+
+ Test Files  11 passed (11)
+      Tests  94 passed (94)
+   Start at  15:44:22
+   Duration  6.72s (transform 3.30s, setup 0ms, import 7.04s, tests 10.36s, environment 1ms)
+

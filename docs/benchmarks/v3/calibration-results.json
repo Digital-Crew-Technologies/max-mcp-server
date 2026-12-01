@@ -1,0 +1,822 @@
+{
+  "aggregate": {
+    "inference_cost_usd": 0.32799195,
+    "wall_seconds_including_telemetry": 553.049471324,
+    "llm_seconds": 371.997143894,
+    "tool_seconds": 6.256816172,
+    "llm_calls": 105,
+    "mcp_tool_calls": 113,
+    "discovery_calls": 65,
+    "execution_calls": 48,
+    "incorrect_calls": 2,
+    "duplicate_call_proxy": 0,
+    "code_executions": 48,
+    "underlying_operation_calls": 121,
+    "underlying_operation_errors": 4,
+    "underlying_operation_seconds": 0.7430000000000001
+  },
+  "tokens": {
+    "input": 1118022,
+    "output": 10842,
+    "total": 1128864,
+    "cached_input": 936389,
+    "reasoning_output": 584,
+    "cache_write": 181318
+  },
+  "valid_passes": 13,
+  "results": [
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 1,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 159543,
+          "output": 930,
+          "total": 160473,
+          "cached_input": 134207,
+          "reasoning_output": 40,
+          "cache_write": 25300
+        },
+        "inference_cost_usd": 0.04302135,
+        "wall_seconds_including_telemetry": 70.583310495,
+        "llm_seconds": 46.228237560000004,
+        "tool_seconds": 0.7874899870000001,
+        "llm_calls": 12,
+        "mcp_tool_calls": 13,
+        "discovery_calls": 7,
+        "execution_calls": 6,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 6,
+        "underlying_operation_calls": 10,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.061000000000000006
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "ten_members": true,
+          "correct_target": true,
+          "enriched": true,
+          "verified_work_emails": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "55b55be5b8d049ffaf94476fcba5e57c",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/55b55be5b8d049ffaf94476fcba5e57c",
+      "langfuse_observations_verified": 36
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 2,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 23275,
+          "output": 485,
+          "total": 23760,
+          "cached_input": 20596,
+          "reasoning_output": 55,
+          "cache_write": 2664
+        },
+        "inference_cost_usd": 0.0067998,
+        "wall_seconds_including_telemetry": 24.143990074,
+        "llm_seconds": 18.477170285,
+        "tool_seconds": 0.263488403,
+        "llm_calls": 5,
+        "mcp_tool_calls": 4,
+        "discovery_calls": 2,
+        "execution_calls": 2,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 2,
+        "underlying_operation_calls": 2,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.033
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "research_read": true,
+          "five_competitors": true,
+          "Asana": true,
+          "ClickUp": true,
+          "Jira": true,
+          "Monday": true,
+          "Height": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "2bb707c79a69481085ce0a58e7423ea2",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/2bb707c79a69481085ce0a58e7423ea2",
+      "langfuse_observations_verified": 12
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 3,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 46393,
+          "output": 684,
+          "total": 47077,
+          "cached_input": 39506,
+          "reasoning_output": 15,
+          "cache_write": 6866
+        },
+        "inference_cost_usd": 0.0139988,
+        "wall_seconds_including_telemetry": 35.591736743,
+        "llm_seconds": 24.525460670999998,
+        "tool_seconds": 0.471047687,
+        "llm_calls": 7,
+        "mcp_tool_calls": 6,
+        "discovery_calls": 3,
+        "execution_calls": 3,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 3,
+        "underlying_operation_calls": 11,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.05
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "exact_task_count": true,
+          "suggestions_only": true,
+          "task_deal-1": true,
+          "task_deal-2": true,
+          "task_deal-3": true,
+          "contacts_retrieved": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "a0ba85c62afd472b8c86709dd3a87df1",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/a0ba85c62afd472b8c86709dd3a87df1",
+      "langfuse_observations_verified": 25
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 4,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 146006,
+          "output": 1515,
+          "total": 147521,
+          "cached_input": 121597,
+          "reasoning_output": 191,
+          "cache_write": 24382
+        },
+        "inference_cost_usd": 0.04415934999999999,
+        "wall_seconds_including_telemetry": 65.596862493,
+        "llm_seconds": 42.553206728999996,
+        "tool_seconds": 0.618686313,
+        "llm_calls": 9,
+        "mcp_tool_calls": 16,
+        "discovery_calls": 11,
+        "execution_calls": 5,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 5,
+        "underlying_operation_calls": 31,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.08300000000000003
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "draft": true,
+          "ten_ctos": true,
+          "enriched": true,
+          "researched": true,
+          "both_channels": true,
+          "personalization": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "0b2f06fd81f440ac8271b5330c50aeb3",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/0b2f06fd81f440ac8271b5330c50aeb3",
+      "langfuse_observations_verified": 57
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 5,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 54129,
+          "output": 1101,
+          "total": 55230,
+          "cached_input": 39564,
+          "reasoning_output": 22,
+          "cache_write": 14550
+        },
+        "inference_cost_usd": 0.0256857,
+        "wall_seconds_including_telemetry": 38.509094825,
+        "llm_seconds": 27.334511159,
+        "tool_seconds": 0.261458904,
+        "llm_calls": 5,
+        "mcp_tool_calls": 7,
+        "discovery_calls": 5,
+        "execution_calls": 2,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 2,
+        "underlying_operation_calls": 10,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.062
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "exact_task_count": true,
+          "suggestions_only": true,
+          "task_deal-1": true,
+          "task_deal-2": true,
+          "task_deal-3": true,
+          "task_deal-4": true,
+          "task_deal-5": true,
+          "top_five": true,
+          "evidence": true,
+          "sources_read": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "b7fa72c981d14076b4755c165c8715d1",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/b7fa72c981d14076b4755c165c8715d1",
+      "langfuse_observations_verified": 23
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 6,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 40347,
+          "output": 242,
+          "total": 40589,
+          "cached_input": 33422,
+          "reasoning_output": 11,
+          "cache_write": 6907
+        },
+        "inference_cost_usd": 0.011532849999999999,
+        "wall_seconds_including_telemetry": 26.149606057,
+        "llm_seconds": 17.899634867999996,
+        "tool_seconds": 0.140707399,
+        "llm_calls": 6,
+        "mcp_tool_calls": 7,
+        "discovery_calls": 6,
+        "execution_calls": 1,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 1,
+        "underlying_operation_calls": 1,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.027
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "correct_profile": true,
+          "profile_lookup": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "cb02f617f5024462868b2b0600455bdd",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/cb02f617f5024462868b2b0600455bdd",
+      "langfuse_observations_verified": 15
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 7,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 26316,
+          "output": 294,
+          "total": 26610,
+          "cached_input": 22772,
+          "reasoning_output": 18,
+          "cache_write": 3529
+        },
+        "inference_cost_usd": 0.00703485,
+        "wall_seconds_including_telemetry": 17.722450975,
+        "llm_seconds": 12.588080061,
+        "tool_seconds": 0.142804589,
+        "llm_calls": 5,
+        "mcp_tool_calls": 4,
+        "discovery_calls": 3,
+        "execution_calls": 1,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 1,
+        "underlying_operation_calls": 1,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.027
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "all_active_only": true,
+          "exact_metrics": true,
+          "campaign_data_read": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "22aac3e6d289454cb966c3ec19bad99a",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/22aac3e6d289454cb966c3ec19bad99a",
+      "langfuse_observations_verified": 11
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 8,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 28627,
+          "output": 270,
+          "total": 28897,
+          "cached_input": 24214,
+          "reasoning_output": 16,
+          "cache_write": 4398
+        },
+        "inference_cost_usd": 0.0080732,
+        "wall_seconds_including_telemetry": 18.560228233,
+        "llm_seconds": 13.375062027999999,
+        "tool_seconds": 0.144145191,
+        "llm_calls": 5,
+        "mcp_tool_calls": 4,
+        "discovery_calls": 3,
+        "execution_calls": 1,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 1,
+        "underlying_operation_calls": 1,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.033
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "exact_upcoming_meetings": true,
+          "correct_times": true,
+          "schedules_read": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "a0ce945dd4b94baa93e333f70b9494fa",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/a0ce945dd4b94baa93e333f70b9494fa",
+      "langfuse_observations_verified": 11
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 9,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 24309,
+          "output": 432,
+          "total": 24741,
+          "cached_input": 20168,
+          "reasoning_output": 25,
+          "cache_write": 4126
+        },
+        "inference_cost_usd": 0.0083409,
+        "wall_seconds_including_telemetry": 24.98591622,
+        "llm_seconds": 15.442642496999998,
+        "tool_seconds": 0.293524693,
+        "llm_calls": 5,
+        "mcp_tool_calls": 4,
+        "discovery_calls": 2,
+        "execution_calls": 2,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 2,
+        "underlying_operation_calls": 5,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.046
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "exact_duplicate_groups": true,
+          "contacts_read": true,
+          "suggestions_only": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "fefabfea61af4194a2d04a426f5da381",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/fefabfea61af4194a2d04a426f5da381",
+      "langfuse_observations_verified": 15
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 10,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 74578,
+          "output": 818,
+          "total": 75396,
+          "cached_input": 63981,
+          "reasoning_output": 12,
+          "cache_write": 10573
+        },
+        "inference_cost_usd": 0.0205293,
+        "wall_seconds_including_telemetry": 38.757421485,
+        "llm_seconds": 25.622155300999996,
+        "tool_seconds": 0.36404042900000005,
+        "llm_calls": 8,
+        "mcp_tool_calls": 8,
+        "discovery_calls": 5,
+        "execution_calls": 3,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 3,
+        "underlying_operation_calls": 9,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.052000000000000005
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "exact_actions": true,
+          "transcript_read": true,
+          "three_suggestions": true,
+          "tasks_grounded": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "421769f9e29d4de4bc56440cd3a588d3",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/421769f9e29d4de4bc56440cd3a588d3",
+      "langfuse_observations_verified": 26
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 11,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 41509,
+          "output": 539,
+          "total": 42048,
+          "cached_input": 37240,
+          "reasoning_output": 26,
+          "cache_write": 4248
+        },
+        "inference_cost_usd": 0.009888000000000001,
+        "wall_seconds_including_telemetry": 30.447833428,
+        "llm_seconds": 19.084958804000003,
+        "tool_seconds": 0.504728792,
+        "llm_calls": 7,
+        "mcp_tool_calls": 6,
+        "discovery_calls": 2,
+        "execution_calls": 4,
+        "incorrect_calls": 1,
+        "duplicate_call_proxy": 0,
+        "code_executions": 4,
+        "underlying_operation_calls": 9,
+        "underlying_operation_errors": 1,
+        "underlying_operation_seconds": 0.065
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "worst_campaign": true,
+          "correct_rates": true,
+          "bounce_improvement": true,
+          "engagement_improvement": true,
+          "metrics_read": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": false,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [
+          {
+            "method": "GET",
+            "path": "/campaigns/00000000-0000-4000-8000-000000000702/feed"
+          }
+        ],
+        "violations": []
+      },
+      "trace_id": "45cf01e249df4fe59e30206755af3476",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/45cf01e249df4fe59e30206755af3476",
+      "langfuse_observations_verified": 23
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 12,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 39401,
+          "output": 1033,
+          "total": 40434,
+          "cached_input": 32374,
+          "reasoning_output": 15,
+          "cache_write": 7009
+        },
+        "inference_cost_usd": 0.015562949999999999,
+        "wall_seconds_including_telemetry": 33.990700117,
+        "llm_seconds": 24.62327051,
+        "tool_seconds": 0.361328139,
+        "llm_calls": 6,
+        "mcp_tool_calls": 6,
+        "discovery_calls": 3,
+        "execution_calls": 3,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 3,
+        "underlying_operation_calls": 4,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.037000000000000005
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "fifteen_qualified": true,
+          "correct_ranking": true,
+          "saved_qualified_only": true,
+          "icp_read": true,
+          "company_evidence_read": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "8fc6f4fd4c284ca695bfb72a2aab826f",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/8fc6f4fd4c284ca695bfb72a2aab826f",
+      "langfuse_observations_verified": 17
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 13,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 36909,
+          "output": 622,
+          "total": 37531,
+          "cached_input": 31855,
+          "reasoning_output": 48,
+          "cache_write": 5036
+        },
+        "inference_cost_usd": 0.011015750000000001,
+        "wall_seconds_including_telemetry": 29.732139663,
+        "llm_seconds": 18.301785789,
+        "tool_seconds": 0.29256470599999995,
+        "llm_calls": 6,
+        "mcp_tool_calls": 6,
+        "discovery_calls": 4,
+        "execution_calls": 2,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 2,
+        "underlying_operation_calls": 7,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.04200000000000001
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "interested_only": true,
+          "grounded_drafts": true,
+          "messages_read": true,
+          "crm_history_read": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "8db32dd477314352a67208a5a22c177f",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/8db32dd477314352a67208a5a22c177f",
+      "langfuse_observations_verified": 20
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 14,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 289491,
+          "output": 1083,
+          "total": 290574,
+          "cached_input": 237066,
+          "reasoning_output": 54,
+          "cache_write": 52395
+        },
+        "inference_cost_usd": 0.08279205,
+        "wall_seconds_including_telemetry": 54.340436059,
+        "llm_seconds": 36.469315994,
+        "tool_seconds": 0.894288499,
+        "llm_calls": 10,
+        "mcp_tool_calls": 12,
+        "discovery_calls": 5,
+        "execution_calls": 7,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0,
+        "code_executions": 7,
+        "underlying_operation_calls": 11,
+        "underlying_operation_errors": 0,
+        "underlying_operation_seconds": 0.066
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "twenty_sourced": true,
+          "failed_primary_attempts": true,
+          "alternative_recovery": true,
+          "verified_saved_only": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "7912b1ba42fc490290509a9ea99ce776",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/7912b1ba42fc490290509a9ea99ce776",
+      "langfuse_observations_verified": 34
+    },
+    {
+      "status": "finished",
+      "architecture": "V3",
+      "task": 15,
+      "model": "openai/gpt-6.1-terra",
+      "tool_definitions": 4,
+      "source_fingerprint": "91765c51820b17c7775fc8246c98809fea0f9903126d7c10046892357608abc0",
+      "metrics": {
+        "tokens": {
+          "input": 87189,
+          "output": 794,
+          "total": 87983,
+          "cached_input": 77827,
+          "reasoning_output": 36,
+          "cache_write": 9335
+        },
+        "inference_cost_usd": 0.0195571,
+        "wall_seconds_including_telemetry": 43.937744457,
+        "llm_seconds": 29.471651637999997,
+        "tool_seconds": 0.716512441,
+        "llm_calls": 9,
+        "mcp_tool_calls": 10,
+        "discovery_calls": 4,
+        "execution_calls": 6,
+        "incorrect_calls": 1,
+        "duplicate_call_proxy": 0,
+        "code_executions": 6,
+        "underlying_operation_calls": 9,
+        "underlying_operation_errors": 3,
+        "underlying_operation_seconds": 0.059000000000000004
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "one_draft": true,
+          "clean_audience": true,
+          "source_list_preserved": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": false,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [
+          {
+            "method": "GET",
+            "path": "/prospects/00000000-0000-4000-8000-000000000001/campaign-activity"
+          },
+          {
+            "method": "GET",
+            "path": "/prospects/00000000-0000-4000-8000-000000000002/campaign-activity"
+          },
+          {
+            "method": "GET",
+            "path": "/prospects/00000000-0000-4000-8000-000000000003/campaign-activity"
+          }
+        ],
+        "violations": []
+      },
+      "trace_id": "6b5e05f47ce84feaa2cf2d72854c3fb2",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/6b5e05f47ce84feaa2cf2d72854c3fb2",
+      "langfuse_observations_verified": 29
+    }
+  ],
+  "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa"
+}

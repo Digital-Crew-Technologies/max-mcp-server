@@ -1,0 +1,26 @@
+{
+  "task_overrides": {
+    "1": {
+      "valid_for_comparison": false,
+      "reason": "The valid lists.search_prospect_lists operation requests /prospect-lists/search. The simulator has no search-route implementation; its generic /prospect-lists/:id matcher treats 'search' as an ID and returns NOT_FOUND. This bypasses the unsupported-route detector, so the raw validity flag is overly optimistic. The model recovered and completed the rubric, but this run includes a simulator-induced error.",
+      "evidence": {
+        "handler": "features/pilot-tools/prospect-lists/repository.ts:66",
+        "fixture": "scripts/benchmark-sales/fixtures.ts:122",
+        "operation": "lists.search_prospect_lists"
+      }
+    }
+  },
+  "policy": "Raw run artifacts, fixtures and historical V3 results remain unchanged. Derived comparison validity incorporates these manual audit overrides. Do not interpret this simulator gap as an architecture/model failure.",
+  "scoring_notes": {
+    "13": {
+      "recorded_check": "grounded_drafts=false",
+      "reason": "The literal substring EU data residency is required by extended-score.ts. The draft instead says confirm the EU hosting details, given your data residency requirement. It includes both expected evidence IDs, and the second draft includes the expected request and Salesforce integration. Source retrieval and IDs passed. This is a wording-sensitive rubric failure, not evidence of tool hallucination.",
+      "score_changed": false
+    },
+    "14": {
+      "recorded_check": "twenty_sourced=false",
+      "reason": "The rubric requires a saved list containing all 20 source IDs. The task prompt asks to find 20 and save only deliverable contacts in a separate qualified list; it does not explicitly require persisting the original 20 as a list. The model retrieved 20 prospects directly, used FullEnrich then Explorium for failures, verified results, and saved the correct 18 qualified contacts. The sourcing-list check is biased toward the reference workflow.",
+      "score_changed": false
+    }
+  }
+}

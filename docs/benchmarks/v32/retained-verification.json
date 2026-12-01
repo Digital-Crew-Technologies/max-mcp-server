@@ -1,0 +1,642 @@
+{
+  "source_fingerprint": "786d38640c8ec72e0350ecdc37783106e1694769df82c75ea5fb94661b8eb42e",
+  "cases": [
+    {
+      "architecture": "V1",
+      "task": 1,
+      "outer_results_verified": 3,
+      "nested_results_verified": 0,
+      "transport_differences": [
+        {
+          "call": 0,
+          "path": "/prospect-lists/auto/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 2,
+      "outer_results_verified": 2,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 3,
+      "outer_results_verified": 12,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 5,
+      "outer_results_verified": 10,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 6,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 7,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 8,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 9,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 11,
+      "outer_results_verified": 3,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 13,
+      "outer_results_verified": 9,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": true
+    },
+    {
+      "architecture": "V1",
+      "task": 14,
+      "outer_results_verified": 6,
+      "nested_results_verified": 0,
+      "transport_differences": [
+        {
+          "call": 0,
+          "path": "/getleads/people/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V1",
+      "task": 15,
+      "outer_results_verified": 9,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 1,
+      "outer_results_verified": 6,
+      "nested_results_verified": 10,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 2,
+      "outer_results_verified": 3,
+      "nested_results_verified": 2,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 3,
+      "outer_results_verified": 4,
+      "nested_results_verified": 11,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 5,
+      "outer_results_verified": 3,
+      "nested_results_verified": 12,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 6,
+      "outer_results_verified": 2,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 7,
+      "outer_results_verified": 2,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 8,
+      "outer_results_verified": 2,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 9,
+      "outer_results_verified": 2,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 11,
+      "outer_results_verified": 3,
+      "nested_results_verified": 5,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 13,
+      "outer_results_verified": 4,
+      "nested_results_verified": 9,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 14,
+      "outer_results_verified": 6,
+      "nested_results_verified": 13,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.1",
+      "task": 15,
+      "outer_results_verified": 8,
+      "nested_results_verified": 6,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 1,
+      "outer_results_verified": 15,
+      "nested_results_verified": 8,
+      "transport_differences": [
+        {
+          "call": 5,
+          "path": "/explorium/people/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 2,
+      "outer_results_verified": 3,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 3,
+      "outer_results_verified": 7,
+      "nested_results_verified": 8,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 5,
+      "outer_results_verified": 7,
+      "nested_results_verified": 4,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 6,
+      "outer_results_verified": 3,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 7,
+      "outer_results_verified": 4,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 8,
+      "outer_results_verified": 3,
+      "nested_results_verified": 4,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 9,
+      "outer_results_verified": 3,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 11,
+      "outer_results_verified": 7,
+      "nested_results_verified": 3,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 13,
+      "outer_results_verified": 9,
+      "nested_results_verified": 7,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 14,
+      "outer_results_verified": 20,
+      "nested_results_verified": 22,
+      "transport_differences": [
+        {
+          "call": 7,
+          "path": "/prospect-lists/auto/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3.2",
+      "task": 15,
+      "outer_results_verified": 13,
+      "nested_results_verified": 6,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 1,
+      "outer_results_verified": 10,
+      "nested_results_verified": 9,
+      "transport_differences": [
+        {
+          "call": 4,
+          "path": "/getleads/people/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 2,
+      "outer_results_verified": 3,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 3,
+      "outer_results_verified": 9,
+      "nested_results_verified": 24,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 5,
+      "outer_results_verified": 8,
+      "nested_results_verified": 17,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 6,
+      "outer_results_verified": 7,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 7,
+      "outer_results_verified": 3,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 8,
+      "outer_results_verified": 4,
+      "nested_results_verified": 1,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 9,
+      "outer_results_verified": 4,
+      "nested_results_verified": 5,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 11,
+      "outer_results_verified": 5,
+      "nested_results_verified": 6,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 13,
+      "outer_results_verified": 5,
+      "nested_results_verified": 10,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 14,
+      "outer_results_verified": 11,
+      "nested_results_verified": 10,
+      "transport_differences": [
+        {
+          "call": 5,
+          "path": "/getleads/people/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V3",
+      "task": 15,
+      "outer_results_verified": 12,
+      "nested_results_verified": 11,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 1,
+      "outer_results_verified": 12,
+      "nested_results_verified": 0,
+      "transport_differences": [
+        {
+          "call": 6,
+          "path": "/explorium/people/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 2,
+      "outer_results_verified": 3,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 3,
+      "outer_results_verified": 15,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 5,
+      "outer_results_verified": 16,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 6,
+      "outer_results_verified": 5,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 7,
+      "outer_results_verified": 3,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 8,
+      "outer_results_verified": 5,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 9,
+      "outer_results_verified": 3,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 11,
+      "outer_results_verified": 8,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 13,
+      "outer_results_verified": 11,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 14,
+      "outer_results_verified": 14,
+      "nested_results_verified": 0,
+      "transport_differences": [
+        {
+          "call": 6,
+          "path": "/getleads/people/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V2",
+      "task": 15,
+      "outer_results_verified": 12,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 1,
+      "outer_results_verified": 3,
+      "nested_results_verified": 0,
+      "transport_differences": [
+        {
+          "call": 0,
+          "path": "/prospect-lists/auto/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 2,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 3,
+      "outer_results_verified": 11,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 5,
+      "outer_results_verified": 11,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 6,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 7,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 8,
+      "outer_results_verified": 2,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 9,
+      "outer_results_verified": 1,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 11,
+      "outer_results_verified": 5,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 13,
+      "outer_results_verified": 9,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 14,
+      "outer_results_verified": 7,
+      "nested_results_verified": 0,
+      "transport_differences": [
+        {
+          "call": 0,
+          "path": "/prospect-lists/auto/create-list",
+          "field": "handler-generated HTTP body.idempotency_key"
+        }
+      ],
+      "score_changed": false
+    },
+    {
+      "architecture": "V0",
+      "task": 15,
+      "outer_results_verified": 9,
+      "nested_results_verified": 0,
+      "transport_differences": [],
+      "score_changed": false
+    }
+  ],
+  "note": "All outer outputs, nested operation arguments/results and HTTP evidence exact except explicitly listed handler-generated transport idempotency keys. Original model outputs and metrics unchanged; shared corrected rubric applied to every retained case."
+}

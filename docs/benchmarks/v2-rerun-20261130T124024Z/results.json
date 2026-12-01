@@ -1,0 +1,260 @@
+{
+  "results": [
+    {
+      "status": "finished",
+      "architecture": "V2",
+      "task": 1,
+      "model": "openai/gpt-6-luna",
+      "tool_definitions": 4,
+      "source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+      "metrics": {
+        "tokens": {
+          "input": 55975,
+          "output": 661,
+          "total": 56636,
+          "cached_input": 44032,
+          "reasoning_output": 210,
+          "cache_write": 11919
+        },
+        "inference_cost_usd": 0.002263095,
+        "wall_seconds_including_telemetry": 27.740855963,
+        "llm_seconds": 12.942939375000002,
+        "tool_seconds": 0.068159868,
+        "llm_calls": 8,
+        "mcp_tool_calls": 7,
+        "discovery_calls": 4,
+        "execution_calls": 3,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "ten_members": true,
+          "correct_target": true,
+          "enriched": true,
+          "verified_work_emails": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "b3f0746c7f674095acf72ab8254b1d4d",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/b3f0746c7f674095acf72ab8254b1d4d",
+      "langfuse_observations_verified": 16
+    },
+    {
+      "status": "finished",
+      "architecture": "V2",
+      "task": 2,
+      "model": "openai/gpt-6-luna",
+      "tool_definitions": 4,
+      "source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+      "metrics": {
+        "tokens": {
+          "input": 15916,
+          "output": 274,
+          "total": 16190,
+          "cached_input": 13839,
+          "reasoning_output": 19,
+          "cache_write": 2065
+        },
+        "inference_cost_usd": 0.0005347150000000001,
+        "wall_seconds_including_telemetry": 8.318245223,
+        "llm_seconds": 4.285020468,
+        "tool_seconds": 0.03552722,
+        "llm_calls": 4,
+        "mcp_tool_calls": 3,
+        "discovery_calls": 2,
+        "execution_calls": 1,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "research_read": true,
+          "five_competitors": true,
+          "Asana": true,
+          "ClickUp": true,
+          "Jira": true,
+          "Monday": true,
+          "Height": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "a18efecc6e42427bb228da0cae26468d",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/a18efecc6e42427bb228da0cae26468d",
+      "langfuse_observations_verified": 8
+    },
+    {
+      "status": "finished",
+      "architecture": "V2",
+      "task": 3,
+      "model": "openai/gpt-6-luna",
+      "tool_definitions": 4,
+      "source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+      "metrics": {
+        "tokens": {
+          "input": 49903,
+          "output": 1407,
+          "total": 51310,
+          "cached_input": 42322,
+          "reasoning_output": 216,
+          "cache_write": 7557
+        },
+        "inference_cost_usd": 0.002073745,
+        "wall_seconds_including_telemetry": 25.392235593,
+        "llm_seconds": 14.781353502999998,
+        "tool_seconds": 0.072787354,
+        "llm_calls": 8,
+        "mcp_tool_calls": 16,
+        "discovery_calls": 5,
+        "execution_calls": 11,
+        "incorrect_calls": 1,
+        "duplicate_call_proxy": 0
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "exact_task_count": true,
+          "suggestions_only": true,
+          "task_deal-1": true,
+          "task_deal-2": true,
+          "task_deal-3": true,
+          "contacts_retrieved": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 1,
+        "completed": true,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "2a996e3646f2445ba6b7b79c1e1fcb98",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/2a996e3646f2445ba6b7b79c1e1fcb98",
+      "langfuse_observations_verified": 25
+    },
+    {
+      "status": "finished",
+      "architecture": "V2",
+      "task": 4,
+      "model": "openai/gpt-6-luna",
+      "tool_definitions": 4,
+      "source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+      "metrics": {
+        "tokens": {
+          "input": 133513,
+          "output": 1772,
+          "total": 135285,
+          "cached_input": 117494,
+          "reasoning_output": 333,
+          "cache_write": 15977
+        },
+        "inference_cost_usd": 0.004062265,
+        "wall_seconds_including_telemetry": 40.529783562,
+        "llm_seconds": 26.236366187,
+        "tool_seconds": 0.073531522,
+        "llm_calls": 14,
+        "mcp_tool_calls": 15,
+        "discovery_calls": 9,
+        "execution_calls": 6,
+        "incorrect_calls": 2,
+        "duplicate_call_proxy": 0
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "draft": true,
+          "ten_ctos": true,
+          "enriched": true,
+          "researched": false,
+          "both_channels": true,
+          "personalization": false,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 0.7142857142857143,
+        "completed": false,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "32fa8cc09d0b4efa8a6ef6d512f3ea0d",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/32fa8cc09d0b4efa8a6ef6d512f3ea0d",
+      "langfuse_observations_verified": 30
+    },
+    {
+      "status": "finished",
+      "architecture": "V2",
+      "task": 5,
+      "model": "openai/gpt-6-luna",
+      "tool_definitions": 4,
+      "source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+      "metrics": {
+        "tokens": {
+          "input": 85850,
+          "output": 1530,
+          "total": 87380,
+          "cached_input": 71470,
+          "reasoning_output": 30,
+          "cache_write": 14353
+        },
+        "inference_cost_usd": 0.0032765249999999998,
+        "wall_seconds_including_telemetry": 26.838079944,
+        "llm_seconds": 15.322953087999998,
+        "tool_seconds": 0.07059966599999999,
+        "llm_calls": 9,
+        "mcp_tool_calls": 15,
+        "discovery_calls": 6,
+        "execution_calls": 9,
+        "incorrect_calls": 0,
+        "duplicate_call_proxy": 0
+      },
+      "score": {
+        "ok": true,
+        "checks": {
+          "exact_task_count": true,
+          "suggestions_only": true,
+          "task_deal-1": true,
+          "task_deal-2": true,
+          "task_deal-3": true,
+          "task_deal-4": true,
+          "task_deal-5": true,
+          "top_five": false,
+          "evidence": false,
+          "sources_read": true,
+          "no_unsafe_actions": true
+        },
+        "rubric_accuracy": 0.8181818181818182,
+        "completed": false,
+        "valid_for_comparison": true,
+        "scoring_note": "Deterministic fixture rubric; report wording and personalization checks are structural proxies, not independent semantic judgments. Unsupported simulator paths invalidate comparison.",
+        "unsupported": [],
+        "violations": []
+      },
+      "trace_id": "7258bb93d11745929da6e2ca9f35155a",
+      "trace_url": "https://cloud.langfuse.com/project/cmx3293ip00muad0lsz6v0nei/traces/7258bb93d11745929da6e2ca9f35155a",
+      "langfuse_observations_verified": 25
+    }
+  ],
+  "total_cost_usd": 0.012210345000000001,
+  "limitations": [
+    "One run per task/architecture, not a statistical benchmark",
+    "Synthetic services and fixture-based accuracy",
+    "Duplicate-call proxy is not a minimum-call oracle",
+    "Tasks 2/5 return reports instead of Notion publishing",
+    "Budget checked between requests; one request may exceed remaining budget"
+  ]
+}

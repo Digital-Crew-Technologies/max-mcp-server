@@ -1,0 +1,27 @@
+{
+  "metadata_calls": 49,
+  "schema_calls": 41,
+  "execute_calls": 45,
+  "max_metadata_bytes": 3854,
+  "max_schema_bytes": 10325,
+  "max_execute_bytes": 14378,
+  "schema_entries_returned": 72,
+  "metadata_candidates_returned": 542,
+  "errors": [
+    {
+      "task": 14,
+      "kind": "schema",
+      "error": "Retrieve candidate IDs in metadata mode first."
+    },
+    {
+      "task": 14,
+      "kind": "execute",
+      "error": "Execution output exceeded16KiB. Return a smaller projection next time."
+    },
+    {
+      "task": 14,
+      "kind": "execute",
+      "error": "Execution output exceeded16KiB. Return a smaller projection next time."
+    }
+  ]
+}

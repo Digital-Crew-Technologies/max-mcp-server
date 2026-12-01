@@ -1,0 +1,4 @@
+
+> max-mcp-server@0.1.0 type-check /workspace/max-mcp-server
+> tsc --noEmit
+

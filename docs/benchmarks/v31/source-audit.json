@@ -1,0 +1,16 @@
+{
+  "archive": "/workspace/scratch/v31-baseline/v3-harness-before-v31.tar.gz",
+  "archive_sha256": "6bf5c7fac37d3aa33d41ac52056fa990e6cdbd8179df8e7045c7d3ecffce904b",
+  "changed_files": [
+    "scripts/benchmark-sales/extended_reference.py",
+    "scripts/benchmark-sales/code-sandbox-runner.mjs",
+    "scripts/benchmark-sales/README.md",
+    "scripts/benchmark-sales/run.py",
+    "scripts/benchmark-sales/rescore.py",
+    "scripts/benchmark-sales/code-sandbox.ts",
+    "scripts/benchmark-sales/preflight.py",
+    "scripts/benchmark-sales/code-sandbox.test.ts",
+    "scripts/benchmark-sales/worker.mts"
+  ],
+  "fixtures_scoring_shared_prompt_unchanged": true
+}

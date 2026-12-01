@@ -1,164 +1,127 @@
 /**
- * Measure the wire cost of the `tools/list` payload, per tool mode.
- *
- *   pnpm catalog:measure
- *
- * WHY THIS EXISTS: the tool catalog is re-sent, in full, as input on EVERY
- * model step — and max-agent's chat model (Kimi K3 via OpenRouter) reports
- * `supports_implicit_caching: false`, so none of it is discounted. That makes
- * catalog bytes a direct, recurring cost, and it was previously invisible:
- * `docs/tools.json` counts tools, nothing counted bytes. A change that adds one
- * tool with a 900-character description costs more than one that adds six terse
- * ones, and only this script will tell you.
- *
- * It also prints the CAP CHECK — whether the catalog still fits in the budget
- * max-agent leaves for MCP tools. See test/contract/tool-inventory.test.ts,
- * which asserts the same thing and fails the build.
+ * Initial production-capability benchmark: real MCP tools/list in both modes.
+ * Optional tools are disabled even when enabled in the parent shell.
+ * pnpm catalog:measure --output /tmp/max-mcp-baseline
+ * Uses production registrars over SDK in-memory transport, without invoking
+ * handlers. Bytes measure JSON results, excluding HTTP framing. Tokens are
+ * estimates; this does not measure model billing or network latency.
  */
-
-import { z } from "zod";
-import type { McpServer } from "../features/pilot-tools/shared";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer as OurMcpServer } from "../features/pilot-tools/shared";
 import { registerWorkspaceProfileTools } from "../features/workspace-profile/mcp/register";
 import { registerPilotMcpTools } from "../features/pilot-tools/mcp/register";
-import {
-  MCP_TOOL_BUDGET,
-  droppedByClientCap,
-} from "../features/pilot-tools/mcp/client-cap";
+import { MCP_TOOL_BUDGET, droppedByClientCap } from "../features/pilot-tools/mcp/client-cap";
 
-type Captured = { name: string; description: string; schema: unknown };
+const OPTIONAL_FLAGS = {
+  ENABLE_ADMIN_TOOLS: "false",
+  ENABLE_WEBHOOK_SIMULATORS: "false",
+  ENABLE_PURCHASE_TOOLS: "false",
+} as const;
 
-/**
- * Is this a Zod schema (as opposed to a bare shape record)?
- *
- * Duck-typed on purpose. `instanceof z.ZodType` is unreliable here: this script
- * and the feature modules can resolve to different copies of zod under pnpm,
- * and a cross-copy instanceof silently returns false — which made an earlier
- * version of this script serialize every grouped union as an empty object and
- * under-report schema bytes by ~10x. Structural checks survive that.
- */
-function isZodSchema(v: unknown): v is z.ZodTypeAny {
-  return (
-    !!v &&
-    typeof v === "object" &&
-    "_def" in (v as object) &&
-    typeof (v as { safeParse?: unknown }).safeParse === "function"
+function actions(tool: Tool): string[] {
+  const action = tool.inputSchema.properties?.action as { enum?: string[] } | undefined;
+  return action?.enum ?? [];
+}
+
+async function capture(mode: "true" | "false") {
+  const flags = { ...OPTIONAL_FLAGS, GROUPED_TOOLS: mode };
+  const saved = Object.fromEntries(Object.keys(flags).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, flags);
+  const server = new McpServer(
+    { name: "catalog-baseline", version: "0" },
+    { capabilities: { tools: {} } },
   );
-}
-
-// What @modelcontextprotocol/sdk passes to zod 4's converter when it publishes
-// tools/list (server/zod-json-schema-compat.js): draft-7, input side of pipes.
-const WIRE_JSON_SCHEMA = { target: "draft-7", io: "input" } as const;
-
-/** Serialize an inputSchema the way mcp-handler would put it on the wire. */
-function toJsonSchema(input: unknown): unknown {
-  try {
-    if (isZodSchema(input)) {
-      return z.toJSONSchema(input as z.ZodTypeAny, WIRE_JSON_SCHEMA);
-    }
-    if (input && typeof input === "object") {
-      return z.toJSONSchema(
-        z.object(input as Record<string, z.ZodTypeAny>),
-        WIRE_JSON_SCHEMA,
-      );
-    }
-  } catch (e) {
-    return { __unserializable: String(e) };
-  }
-  return {};
-}
-
-function capture(
-  mode: string | undefined,
-  admin = false,
-  simulators = false,
-): Captured[] {
-  if (mode === undefined) delete process.env.GROUPED_TOOLS;
-  else process.env.GROUPED_TOOLS = mode;
-  if (admin) process.env.ENABLE_ADMIN_TOOLS = "true";
-  else delete process.env.ENABLE_ADMIN_TOOLS;
-  if (simulators) process.env.ENABLE_WEBHOOK_SIMULATORS = "true";
-  else delete process.env.ENABLE_WEBHOOK_SIMULATORS;
-
-  const tools: Captured[] = [];
-  const recorder: McpServer = {
-    registerTool(name, config) {
-      tools.push({
-        name,
-        description: String(config.description ?? ""),
-        schema: toJsonSchema(config.inputSchema),
-      });
+  const client = new Client({ name: "catalog-baseline", version: "0" });
+  const adapter: OurMcpServer = {
+    registerTool(name, config, handler) {
+      (server as unknown as OurMcpServer).registerTool(name, config, handler);
     },
   };
-  registerWorkspaceProfileTools(recorder);
-  registerPilotMcpTools(recorder);
-  return tools;
+  try {
+    registerWorkspaceProfileTools(adapter);
+    registerPilotMcpTools(adapter);
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    const responses = [];
+    const tools: Tool[] = [];
+    let cursor: string | undefined;
+    do {
+      const response = await client.listTools(cursor ? { cursor } : undefined);
+      responses.push(response);
+      tools.push(...response.tools);
+      cursor = response.nextCursor;
+    } while (cursor);
+    return {
+      flags,
+      toolCount: tools.length,
+      operationCount: tools.reduce((n, tool) => n + (actions(tool).length || 1), 0),
+      resultBytes: responses.reduce((n, result) => n + Buffer.byteLength(JSON.stringify(result)), 0),
+      names: tools.map((tool) => tool.name),
+      responses,
+    };
+  } finally {
+    await client.close();
+    await server.close();
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 }
 
-/** ~3.7 chars/token for a JSON + English mix. Deliberately conservative. */
-const tok = (chars: number) => Math.round(chars / 3.7);
-
-function measure(tools: Captured[]) {
-  const wire = JSON.stringify(
-    tools.map((t) => ({
-      name: t.name,
-      description: t.description,
-      inputSchema: t.schema,
-    })),
-  );
-  return {
-    count: tools.length,
-    bytes: wire.length,
-    tokens: tok(wire.length),
-    descBytes: tools.reduce((a, t) => a + t.description.length, 0),
-    schemaBytes: tools.reduce((a, t) => a + JSON.stringify(t.schema).length, 0),
-    names: tools.map((t) => t.name),
-  };
+const grouped = await capture("true");
+const flat = await capture("false");
+if (grouped.operationCount !== flat.operationCount) {
+  throw new Error(`Capability mismatch: grouped=${grouped.operationCount}, flat=${flat.operationCount}`);
 }
 
-const MODES: Array<{ label: string; tools: Captured[] }> = [
-  { label: "flat (GROUPED_TOOLS=false)", tools: capture("false") },
-  { label: "linkedin-only (legacy)", tools: capture("linkedin") },
-  { label: "grouped (DEFAULT)", tools: capture(undefined) },
-  { label: "grouped + admin + sim", tools: capture(undefined, true, true) },
-];
-
-const rows = MODES.map((m) => ({ label: m.label, ...measure(m.tools) }));
-
-const pad = (s: string | number, n: number) => String(s).padStart(n);
-console.log(
-  "mode".padEnd(28) +
-    pad("tools", 6) +
-    pad("bytes", 10) +
-    pad("~tokens", 9) +
-    pad("descB", 9) +
-    pad("schemaB", 9),
-);
-for (const r of rows) {
-  console.log(
-    r.label.padEnd(28) +
-      pad(r.count, 6) +
-      pad(r.bytes.toLocaleString(), 10) +
-      pad(r.tokens.toLocaleString(), 9) +
-      pad(r.descBytes.toLocaleString(), 9) +
-      pad(r.schemaBytes.toLocaleString(), 9),
-  );
+console.log("Initial baseline: all optional flags=false; actual SDK tools/list (in-memory).");
+console.table([grouped, flat].map((result) => ({
+  GROUPED_TOOLS: result.flags.GROUPED_TOOLS,
+  tools: result.toolCount,
+  operations: result.operationCount,
+  resultBytes: result.resultBytes,
+  "~tokens (bytes/3.7)": Math.round(result.resultBytes / 3.7),
+})));
+console.log(`Grouped names: ${grouped.names.join(", ")}`);
+console.log(`Flat names: ${flat.names.join(", ")}`);
+console.log(`\nCAP CHECK (max-agent leaves ${MCP_TOOL_BUDGET} slots for MCP tools)`);
+for (const result of [grouped, flat]) {
+  console.log(`  GROUPED_TOOLS=${result.flags.GROUPED_TOOLS}: ${droppedByClientCap(result.names).length} dropped by the modeled client cap`);
 }
 
-const flat = rows[0];
-const grouped = rows[2];
-const pct = (a: number, b: number) => `${(((b - a) / a) * 100).toFixed(1)}%`;
-console.log(
-  `\nflat → grouped:  ${flat.count} → ${grouped.count} tools` +
-    `   ~${flat.tokens.toLocaleString()} → ~${grouped.tokens.toLocaleString()} tokens` +
-    `  (${pct(flat.tokens, grouped.tokens)})`,
-);
-
-console.log(`\nCAP CHECK  (max-agent leaves ${MCP_TOOL_BUDGET} slots for MCP tools)`);
-for (const r of rows) {
-  const dropped = droppedByClientCap(r.names);
-  const verdict = dropped.length === 0 ? "fits" : `DROPS ${dropped.length}`;
-  console.log(`  ${r.label.padEnd(28)} ${pad(r.count, 4)} tools → ${verdict}`);
-  if (dropped.length > 0) console.log(`      ${dropped.join(", ")}`);
+const outputIndex = process.argv.indexOf("--output");
+if (outputIndex !== -1) {
+  const directory = process.argv[outputIndex + 1];
+  if (!directory || directory.startsWith("--")) throw new Error("--output requires a directory");
+  const output = resolve(directory);
+  mkdirSync(output, { recursive: true });
+  for (const [name, result] of [["grouped", grouped], ["flat", flat]] as const) {
+    writeFileSync(resolve(output, `${name}.json`), JSON.stringify(result, null, 2) + "\n");
+  }
+  const lines = [
+    "# Max MCP initial benchmark inventory", "",
+    "All optional flags are explicitly false: ENABLE_ADMIN_TOOLS, ENABLE_WEBHOOK_SIMULATORS, ENABLE_PURCHASE_TOOLS.", "",
+    "Measured through actual SDK tools/list requests using the production registrars over in-memory transport. No deployed configuration was changed. No tool handlers were invoked. Counts include the entire server catalogue before client filtering or caps.", "",
+    "| GROUPED_TOOLS | Tools | Operations | tools/list result bytes |",
+    "| --- | ---: | ---: | ---: |",
+    ...[grouped, flat].map((r) => `| ${r.flags.GROUPED_TOOLS} | ${r.toolCount} | ${r.operationCount} | ${r.resultBytes} |`),
+    "", "Operations include action enums on tools that stay grouped in flat mode. No model cost or latency was measured.", "",
+  ];
+  for (const [name, result] of [["Grouped", grouped], ["Flat", flat]] as const) {
+    lines.push(`## ${name}: ${result.toolCount} tools`, "");
+    for (const tool of result.responses.flatMap((r) => r.tools)) {
+      const toolActions = actions(tool);
+      lines.push(`- \`${tool.name}\`${toolActions.length ? ` (${toolActions.length} actions): ${toolActions.map((action) => `\`${action}\``).join(", ")}` : ""}`);
+    }
+    lines.push("");
+  }
+  writeFileSync(resolve(output, "inventory.md"), lines.join("\n"));
+  console.log(`\nSaved tools/list responses and every tool/action name to ${output}`);
 }
-
-console.log(`\ngrouped catalog: ${grouped.names.join(", ")}`);

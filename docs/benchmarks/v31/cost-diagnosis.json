@@ -1,0 +1,49 @@
+{
+  "scope": "Matched tasks2\u201315; task1 excluded. Observed billing decomposition verified against every saved generation, not a claim about official list pricing.",
+  "observed_usd_per_million_tokens": {
+    "ordinary_input": 1,
+    "cache_write": 1.25,
+    "cache_read": 0.05,
+    "output": 5
+  },
+  "architectures": {
+    "V3": {
+      "tokens": {
+        "input": 963560,
+        "output": 9705,
+        "total": 973265,
+        "cached_input": 809637,
+        "reasoning_output": 521,
+        "cache_write": 153647
+      },
+      "cost_components_usd": {
+        "ordinary_input": 0.000276,
+        "cache_write": 0.19205875,
+        "cached_input": 0.04048185000000001,
+        "output": 0.048525
+      },
+      "average_input_per_llm_call": 10473.478260869566,
+      "cache_read_fraction": 0.840255925941301
+    },
+    "V3.1": {
+      "tokens": {
+        "input": 2198669,
+        "output": 8339,
+        "total": 2207008,
+        "cached_input": 1688823,
+        "reasoning_output": 402,
+        "cache_write": 497775
+      },
+      "cost_components_usd": {
+        "ordinary_input": 0.012071,
+        "cache_write": 0.62221875,
+        "cached_input": 0.08444115,
+        "output": 0.041695
+      },
+      "average_input_per_llm_call": 30537.069444444445,
+      "cache_read_fraction": 0.7681115256548393
+    }
+  },
+  "incremental_cost_usd": 0.47908429999999996,
+  "incremental_cost_fraction_from_cache_writes": 0.8978795589836697
+}

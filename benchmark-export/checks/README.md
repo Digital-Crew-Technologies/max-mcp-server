@@ -1,0 +1,1 @@
+Export validation: lint, type-check, test (753 tests across 60 files), and docs:check passed using pnpm 8.15.7. Validated source files match the export branch byte-for-byte. Historical test logs retain their original trailing blank lines. The complete ZIP is unchanged from the original verified export.

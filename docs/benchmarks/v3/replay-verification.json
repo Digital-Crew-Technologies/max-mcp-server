@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "task": 1,
+      "nested_responses_verified": 10
+    },
+    {
+      "task": 2,
+      "nested_responses_verified": 2
+    },
+    {
+      "task": 3,
+      "nested_responses_verified": 11
+    },
+    {
+      "task": 4,
+      "nested_responses_verified": 31
+    },
+    {
+      "task": 5,
+      "nested_responses_verified": 10
+    },
+    {
+      "task": 6,
+      "nested_responses_verified": 1
+    },
+    {
+      "task": 7,
+      "nested_responses_verified": 1
+    },
+    {
+      "task": 8,
+      "nested_responses_verified": 1
+    },
+    {
+      "task": 9,
+      "nested_responses_verified": 5
+    },
+    {
+      "task": 10,
+      "nested_responses_verified": 9
+    },
+    {
+      "task": 12,
+      "nested_responses_verified": 4
+    },
+    {
+      "task": 13,
+      "nested_responses_verified": 7
+    },
+    {
+      "task": 14,
+      "nested_responses_verified": 11
+    }
+  ],
+  "transport_differences": [
+    {
+      "task": 1,
+      "operation": "explorium.explorium_create_list",
+      "path": "/explorium/people/create-list",
+      "field": "transport body.idempotency_key"
+    },
+    {
+      "task": 4,
+      "operation": "getleads.getleads_create_list",
+      "path": "/getleads/people/create-list",
+      "field": "transport body.idempotency_key"
+    },
+    {
+      "task": 14,
+      "operation": "getleads.getleads_create_list",
+      "path": "/getleads/people/create-list",
+      "field": "transport body.idempotency_key"
+    }
+  ],
+  "note": "Outer outputs, nested arguments and raw MCP results exact; only explicitly listed handler-generated HTTP idempotency keys differ. No model outputs or scores altered.",
+  "source_fingerprint": "9a9b3064e87003cea85ff16e2254e589ff8904604f22eda10ee9e026179a49b1"
+}

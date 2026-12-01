@@ -1,0 +1,23 @@
+{
+  "source_fingerprint": "3ce13ad80d353888a33dade8a8ce80b5bd32a99dbc7f906ba9e081964ce8676f",
+  "architectures": [
+    "V2"
+  ],
+  "tasks": [
+    6,
+    8,
+    10,
+    11,
+    12
+  ],
+  "budget_usd": 3.0,
+  "model": "openai/gpt-6.1-terra",
+  "reasoning_effort": "low",
+  "max_output_tokens": 6000,
+  "max_llm_calls_per_task": 20,
+  "max_mcp_calls_per_task": 100,
+  "ENABLE_ADMIN_TOOLS": false,
+  "ENABLE_WEBHOOK_SIMULATORS": false,
+  "ENABLE_PURCHASE_TOOLS": false,
+  "cache_control": "provider default; cache usage measured"
+}

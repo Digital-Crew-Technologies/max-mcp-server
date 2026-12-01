@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "sha256": {
+    "docs/benchmarks/v3/preflight.jsonl": "03fb7499ad2b6a1d9e2028b4ed735a43827885eabbc8018f94c47d2c5141601a",
+    "docs/benchmarks/v3/manifest.json": "0aa193cc98c2008e8dbb34d0c8d8314adac7555a3d73999f0744bf8b1a19f7f6",
+    "docs/benchmarks/v3/RESULTS.md": "c50908a02f8306f1cb368f854762ad312a5ba6dede821e71c28242318e64654d",
+    "docs/benchmarks/v3/automated-tests.txt": "0bd94893f5c0ff43153184c67def54c5ced3f5b165bc7633c58978abf296fc8d",
+    "docs/benchmarks/v3/ARCHITECTURE.md": "6dee906975dd7e49c4ec84b92f18fe1c33a4f9cfe95259e812be99e463a73c0c",
+    "docs/benchmarks/v3/results.json": "0ef4fae856905003f78e2605cef6cded9127120cca655bf13203eda12def1eba",
+    "docs/benchmarks/v3/CALIBRATION.md": "605d7da51f5ddc8469618fc39fa63c98c6690884a61d047bb5729589c62d0562",
+    "docs/benchmarks/v3/corrected-manifest.json": "689bc90c9cfe34b2b19df4d25369697a0f31be6a02456eac79363889649a0d4c",
+    "docs/benchmarks/v3/calibration-results.json": "6b8c398e645f5a5b7a415a38c78387772ddedfc92e6fa42cf3220734df0cd814",
+    "docs/benchmarks/v3/replay-verification.json": "53527b591a1f04bd64798adf67fb20c0232a43e94961c96e11fa554ed24c8983"
+  }
+}

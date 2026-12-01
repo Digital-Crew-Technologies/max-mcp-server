@@ -1,0 +1,5 @@
+
+> max-mcp-server@0.1.0 docs:check /workspace/max-mcp-server
+> tsx scripts/gen-tool-docs.mts --check
+
+✓ Tool inventory is up to date (459 tools)

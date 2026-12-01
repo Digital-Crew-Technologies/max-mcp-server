@@ -1,0 +1,29 @@
+{
+  "replayed_tool_responses": 80,
+  "scores_reproduced": 5,
+  "langfuse_observations_verified": 127,
+  "source_fingerprint": "b46bc2b1db4fc0abba157196d86ad163e5385026cee0ccab0394f9a945aa383f",
+  "errors": [
+    {
+      "task": 4,
+      "name": "get_operation_schema",
+      "args": {
+        "operations": [
+          "enrichment.get_enrichment_status",
+          "organizations.get_organization",
+          "campaigns.get_campaign",
+          "generate.generate_campaign_workflow"
+        ]
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Unknown operations: generate.generate_campaign_workflow"
+          }
+        ],
+        "isError": true
+      }
+    }
+  ]
+}

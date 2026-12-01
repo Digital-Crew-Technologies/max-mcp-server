@@ -1,0 +1,725 @@
+{
+  "verified": true,
+  "scores": [
+    {
+      "id": "fdc1094d-73ff-5d65-a1db-29343f7c2666",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.278Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 3,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 16
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "c59325643eae4da6baa42fc10cb55e62"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "fa9173d7-a8fc-5881-b2ab-dfa1095dcf05",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.268Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 1,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 2
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "5f18d0d757bc4e7cb9340a86dee4eb04"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "ee82cf79-d51c-5cad-ae7f-fff826181fbc",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.296Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 3,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 10
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "6d9ba884ac6e4910aa93c63c9e180611"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "de160412-abed-52e1-aca9-976278b4013a",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.277Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 5,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 15
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "90e7e6c65bfb40d69a7351dd356ae062"
+      },
+      "dataType": "BOOLEAN",
+      "value": false
+    },
+    {
+      "id": "d61fa95b-db73-58a7-ac9c-a7346152e774",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.297Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 4,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 16
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "8c7b2c34fe7f4c89a02b35f00f6afebc"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "d4690314-d07d-5898-90d4-a919709b9229",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.297Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 5,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 11
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "10c22e9872834414a770bdb6369cf48d"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "d1c5d8ca-d80a-5a6c-92c7-5beaf84d0a21",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.265Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 2,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 1
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "f106b9b2a9a44659bf47daf561390dc5"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "ca58149a-9d51-58de-8e30-0fbbe668d266",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.282Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 4,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 27
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "ed5035b1d1ab4abfbf4a643bc5dc4ebd"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "a6dd4e0d-e33f-5bf5-9683-5d903ab039da",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.280Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 1,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 7
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "928838be566a46c3b7dab5c3b3540b89"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "a5cdb11d-fb53-524d-a103-2da43df2a528",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.396Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 2,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 1
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "ee9a50e7652b4871906511f7f41cf80e"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "9704d1ff-2014-55cc-88b6-8aad6f4c8c6c",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.276Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 2,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 4
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "54389dc1c4c84938b744cf9034537a4d"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "8bc78323-7011-50cf-a435-d8f5e8f41449",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.285Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 3,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 13
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "25dc9d85e6b9458bb3eae0de0f648299"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "85b32e6e-c592-5b44-8ec1-ada7e3330ffb",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.293Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 2,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 1
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "f106b9b2a9a44659bf47daf561390dc5"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "8478b233-c534-5dfc-bdc1-4f16a8c90ff5",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.281Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 3,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 16
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "c59325643eae4da6baa42fc10cb55e62"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "818beabd-f25a-5d71-9b00-ad5d79ab3010",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.272Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 5,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 11
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "10c22e9872834414a770bdb6369cf48d"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "7c9d4c72-1675-5a7f-ae8b-c048697b8b20",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.277Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 2,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 4
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "54389dc1c4c84938b744cf9034537a4d"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "7c5b65f2-086f-54a5-9da2-71de39acdd89",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.258Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 1,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 2
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "5f18d0d757bc4e7cb9340a86dee4eb04"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "7a51bfed-74e8-5f1c-b41a-360316efa8d7",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.279Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 1,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 2
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "25352c5324ee47359f5a375e522b8fa4"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "663e9e7d-f873-5cf2-8ade-03e478199150",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.281Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 4,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 27
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "ed5035b1d1ab4abfbf4a643bc5dc4ebd"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "64c1174d-5088-5290-b461-d09daaf3a2c9",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.270Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 1,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 2
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "25352c5324ee47359f5a375e522b8fa4"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "5ec1e4ea-8bce-57bc-8a7e-5f34cea08066",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.292Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 4,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 21
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "38ccea6cf65045108de854657a3177e7"
+      },
+      "dataType": "NUMERIC",
+      "value": 0.7142857142857143
+    },
+    {
+      "id": "56997d3b-63f8-5ee1-8f14-148d7deae654",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.274Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 1,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 7
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "928838be566a46c3b7dab5c3b3540b89"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "546d90e0-d981-5db6-9c70-87518ff3f9cd",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.282Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 2,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 1
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "ee9a50e7652b4871906511f7f41cf80e"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "52726568-ffcf-5017-b05d-004a42e164e2",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.304Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 5,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 11
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "aa25d406944a48998a58875e31abd665"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "4f3f3ad7-1bf4-5561-ab18-4f48b426b50d",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.280Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 5,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 11
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "aa25d406944a48998a58875e31abd665"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "4cfbaa90-49ca-52d2-8e7a-a065e80f9d7c",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.286Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 4,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 16
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "8c7b2c34fe7f4c89a02b35f00f6afebc"
+      },
+      "dataType": "NUMERIC",
+      "value": 1
+    },
+    {
+      "id": "30aebd62-a268-55cd-b7b7-8686494571cf",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_rubric_accuracy",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.303Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 5,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 15
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "90e7e6c65bfb40d69a7351dd356ae062"
+      },
+      "dataType": "NUMERIC",
+      "value": 0.8181818181818182
+    },
+    {
+      "id": "2db849bc-52fe-506a-b4ed-9b4599eced71",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.287Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V1",
+        "task": 3,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 10
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "6d9ba884ac6e4910aa93c63c9e180611"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    },
+    {
+      "id": "1cf4ff17-0272-54f5-a5b9-2670a3616337",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.284Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V2",
+        "task": 4,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 21
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "38ccea6cf65045108de854657a3177e7"
+      },
+      "dataType": "BOOLEAN",
+      "value": false
+    },
+    {
+      "id": "0aadda6f-5fbd-54bb-b077-03b6f4850ad0",
+      "projectId": "cmx3293ip00muad0lsz6v0nei",
+      "name": "audited_task_completed",
+      "source": "API",
+      "timestamp": "2026-11-30T11:19:34.065Z",
+      "environment": "benchmark",
+      "createdAt": "2026-11-30T11:19:35.000Z",
+      "updatedAt": "2026-11-30T11:19:34.282Z",
+      "comment": "Audited frozen-batch result. All recorded MCP responses reproduced exactly in offline replay; equivalent recipient-message map formats accepted. Original model output, token usage, cost, and timings unchanged.",
+      "configId": null,
+      "metadata": {
+        "architecture": "V0",
+        "task": 3,
+        "audit_source_fingerprint": "f340108d7f1f2d91883920e183fe4a8e0c42b0fc13c154bdac629d86507ac224",
+        "replayed_tool_responses_verified": 13
+      },
+      "subject": {
+        "kind": "trace",
+        "id": "25dc9d85e6b9458bb3eae0de0f648299"
+      },
+      "dataType": "BOOLEAN",
+      "value": true
+    }
+  ]
+}

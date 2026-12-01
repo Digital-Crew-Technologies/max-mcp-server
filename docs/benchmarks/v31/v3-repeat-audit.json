@@ -1,0 +1,143 @@
+{
+  "method": "Same V3.1 underlying_duplicate_call_proxy: identical successful operation arguments and raw MCP result within each task; excludes /jobs/ polling. No baseline modification.",
+  "total_repeats": 13,
+  "tasks": [
+    {
+      "task": 1,
+      "trace_id": "55b55be5b8d049ffaf94476fcba5e57c",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-1-V3.json",
+      "underlying_calls": 10,
+      "identical_successful_repeats": 1,
+      "repeated_operations": [
+        "lists.list_prospect_list_members"
+      ]
+    },
+    {
+      "task": 2,
+      "trace_id": "2bb707c79a69481085ce0a58e7423ea2",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-2-V3.json",
+      "underlying_calls": 2,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 3,
+      "trace_id": "a0ba85c62afd472b8c86709dd3a87df1",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-3-V3.json",
+      "underlying_calls": 11,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 4,
+      "trace_id": "0b2f06fd81f440ac8271b5330c50aeb3",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-4-V3.json",
+      "underlying_calls": 31,
+      "identical_successful_repeats": 10,
+      "repeated_operations": [
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research",
+        "claire.claire_deep_research"
+      ]
+    },
+    {
+      "task": 5,
+      "trace_id": "b7fa72c981d14076b4755c165c8715d1",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-5-V3.json",
+      "underlying_calls": 10,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 6,
+      "trace_id": "cb02f617f5024462868b2b0600455bdd",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-6-V3.json",
+      "underlying_calls": 1,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 7,
+      "trace_id": "22aac3e6d289454cb966c3ec19bad99a",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-7-V3.json",
+      "underlying_calls": 1,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 8,
+      "trace_id": "a0ce945dd4b94baa93e333f70b9494fa",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-8-V3.json",
+      "underlying_calls": 1,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 9,
+      "trace_id": "fefabfea61af4194a2d04a426f5da381",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-9-V3.json",
+      "underlying_calls": 5,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 10,
+      "trace_id": "421769f9e29d4de4bc56440cd3a588d3",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-10-V3.json",
+      "underlying_calls": 9,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 11,
+      "trace_id": "37e1186faa404a54a72a2ce71a9b89b9",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T151705878117Z-3bcfeff9/task-11-V3.json",
+      "underlying_calls": 8,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 12,
+      "trace_id": "8fc6f4fd4c284ca695bfb72a2aab826f",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-12-V3.json",
+      "underlying_calls": 4,
+      "identical_successful_repeats": 1,
+      "repeated_operations": [
+        "organizations.preview_organization_search"
+      ]
+    },
+    {
+      "task": 13,
+      "trace_id": "8db32dd477314352a67208a5a22c177f",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-13-V3.json",
+      "underlying_calls": 7,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    },
+    {
+      "task": 14,
+      "trace_id": "7912b1ba42fc490290509a9ea99ce776",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T145631121545Z-b3ec35aa/task-14-V3.json",
+      "underlying_calls": 11,
+      "identical_successful_repeats": 1,
+      "repeated_operations": [
+        "lists.list_prospect_list_members"
+      ]
+    },
+    {
+      "task": 15,
+      "trace_id": "d012854571ee45feb8711ce6ad995b14",
+      "source": "/workspace/scratch/max-sales-benchmark/run-20261130T151705878117Z-3bcfeff9/task-15-V3.json",
+      "underlying_calls": 6,
+      "identical_successful_repeats": 0,
+      "repeated_operations": []
+    }
+  ]
+}
