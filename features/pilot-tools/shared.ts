@@ -8,6 +8,7 @@ import { VERIFIED_HERMES_CALLER_HEADER } from "@/shared/auth/hermes-caller";
 import { responseBodyText, sanitizeUpstreamError } from "@/shared/http/response";
 import { fetchWithRetry } from "./http";
 import { toPublishableShape } from "./mcp/publishable-schema";
+import { buildOperationMeta, OPERATIONS_META_KEY } from "./mcp/operation-meta";
 
 export { resolveBearerToken, fetchWithRetry, responseBodyText };
 
@@ -242,6 +243,11 @@ export function registerGroupedTool(
       // lost — `unionSchema` below still parses the input strictly before any
       // handler runs.
       inputSchema: publishedShape,
+      // Each action's EXACT schema (required fields included), which the
+      // flattened shape above cannot express. MCP `_meta` is client metadata:
+      // it is listed in tools/list but is not part of what a client sends its
+      // model. max-agent's hierarchical discovery reads it. See operation-meta.ts.
+      _meta: { [OPERATIONS_META_KEY]: buildOperationMeta(actions) },
       // Not part of MCP — the SDK destructures only the keys it knows and
       // ignores this one. It carries the STRICT per-action union that governs
       // dispatch, so tests can assert on what the server actually enforces
