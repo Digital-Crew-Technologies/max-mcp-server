@@ -135,7 +135,7 @@ def run(arch,task,telemetry,auth,directory,budget,reasoning_effort="low"):
     finally:worker.close()
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--live',action='store_true');parser.add_argument('--budget',type=float,default=3);tasks_group=parser.add_mutually_exclusive_group();tasks_group.add_argument('--task',type=int,choices=range(1,16));tasks_group.add_argument('--tasks',type=int,nargs='+',choices=range(1,16));parser.add_argument('--architectures',nargs='+',choices=['V0','V1','V2','V3','V3.1','V3.2'],default=['V0','V1']);parser.add_argument('--reasoning-effort',choices=['low','high'],default='low');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--live',action='store_true');parser.add_argument('--budget',type=float,default=3);tasks_group=parser.add_mutually_exclusive_group();tasks_group.add_argument('--task',type=int,choices=range(1,16));tasks_group.add_argument('--tasks',type=int,nargs='+',choices=range(1,16));parser.add_argument('--architectures',nargs='+',choices=['V0','V1','V2','V2M','V3','V3.1','V3.2'],default=['V0','V1']);parser.add_argument('--reasoning-effort',choices=['low','high'],default='low');args=parser.parse_args()
     selected_tasks=args.tasks or ([args.task] if args.task else list(range(1,16)))
     if len(set(selected_tasks))!=len(selected_tasks):parser.error('Duplicate task IDs')
     if len(set(args.architectures))!=len(args.architectures):parser.error('Duplicate architectures')

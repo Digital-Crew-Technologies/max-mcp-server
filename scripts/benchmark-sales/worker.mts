@@ -11,8 +11,9 @@ import { buildDiscoveryCatalog, registerDiscoveryTools, type Registration } from
 import { registerBoundedTools } from './bounded-tools';
 import { registerProgrammableTools } from './programmable-tools';
 import { registerCodeTools, decodeCodeToolResult } from './code-tools';
+import { registerMaxTieredTools } from './max-tiered-tools';
 const architecture=process.argv[2];
-if(!['V0','V1','V2','V3','V3.1','V3.2'].includes(architecture))throw Error('Unknown architecture');
+if(!['V0','V1','V2','V2M','V3','V3.1','V3.2'].includes(architecture))throw Error('Unknown architecture');
 
 // This process has no usable production credentials and NEVER forwards fetch.
 for(const key of Object.keys(process.env))if(/TOKEN|SECRET|API_KEY|LANGFUSE/.test(key))delete process.env[key];
@@ -71,14 +72,26 @@ if(discovery){
   await discoveryServer.connect(outerServer);await exposedClient.connect(outerClient);
   exposedCatalog=(await exposedClient.listTools()).tools;
 }
+// V2M: max-agent's own discovery (MAX_TOOL_TIERING), over the grouped catalog.
+let maxTiered:Awaited<ReturnType<typeof registerMaxTieredTools>>|undefined;
+if(architecture==='V2M'){
+  discoveryServer=new McpServer({name:'sales-benchmark-v2m',version:'1'},{capabilities:{tools:{}}});
+  maxTiered=await registerMaxTieredTools(discoveryServer as unknown as Registrar,catalog,async(domain,args)=>(await client.callTool({name:domain,arguments:{...args,bearer_token:'fixture-token'}})) as {content:Array<{type:'text';text:string}>;isError?:boolean});
+  if(maxTiered.operationCount!==473)throw Error(`V2M capability count changed: ${maxTiered.operationCount}`);
+  exposedClient=new Client({name:'sales-benchmark-v2m',version:'1'});
+  const [outerClient,outerServer]=InMemoryTransport.createLinkedPair();
+  await discoveryServer.connect(outerServer);await exposedClient.connect(outerClient);
+  exposedCatalog=(await exposedClient.listTools()).tools;
+}
+const discoveryArchitecture=Boolean(discovery||maxTiered);
 const calls:any[]=[];
 const discoveredDomains=new Set<string>(),discoveredSchemas=new Set<string>();
 async function call(name:string,args:Record<string,unknown>){
   const start=performance.now(),before=fixture.requests.length;
   if(['V3','V3.1','V3.2'].includes(architecture))currentNestedCalls=[];
-  let result:any;try{result=await exposedClient.callTool({name,arguments:{...args,...(discovery?{}:{bearer_token:'fixture-token'})}});}catch(e){result={isError:true,content:[{type:'text',text:String(e)}]};}
+  let result:any;try{result=await exposedClient.callTool({name,arguments:{...args,...(discoveryArchitecture?{}:{bearer_token:'fixture-token'})}});}catch(e){result={isError:true,content:[{type:'text',text:String(e)}]};}
   if(!['V3','V3.1','V3.2'].includes(architecture)||!['execute_code','execute'].includes(name))fixture.observeToolResult(result,fixture.requests.slice(before));
-  const out={name,arguments:args,result,elapsed_ms:performance.now()-start,requests:fixture.requests.slice(before),call_kind:discovery?(['execute_operation','execute_code','execute'].includes(name)?'execution':'discovery'):'execution'};
+  const out={name,arguments:args,result,elapsed_ms:performance.now()-start,requests:fixture.requests.slice(before),call_kind:discoveryArchitecture?(['execute_operation','execute_code','execute','invoke'].includes(name)?'execution':'discovery'):'execution'};
   if(['V3','V3.1','V3.2'].includes(architecture))Object.assign(out,{nested_calls:currentNestedCalls});
   calls.push(out);return out;
 }
@@ -86,11 +99,19 @@ async function call(name:string,args:Record<string,unknown>){
 for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
   try{
     const msg=JSON.parse(line);let out:any;
-    if(msg.command==='catalog')out={tools:exposedCatalog,prompt:prompts[fixture.task-1],system:systemPrompt+(architecture==='V3.2'?'\nV3.2 has search and execute. First use search metadata mode: code explicitly filters and sorts catalogue metadata by relevance, returning ordered IDs. Default8 candidates; page or search again as needed. Then use search schemas mode with operations:[exact IDs], max2 per call. Only described operations can execute. Process intermediate data inside JavaScript, returning compact next-decision fields, IDs and errors (max16KiB), rather than raw datasets. No guest state or result cache persists; retain necessary IDs in the conversation. Same100 underlying attempts/task.':architecture==='V3.1'?'\nV3.1 provides search and execute. Both accept JavaScript async function bodies and expose catalogue, the complete operation array with id, domain, description and inputSchema. Search can filter and return metadata or schemas but cannot call operations. Execute can inspect catalogue and await tools.call(id,args), which returns parsed MCP JSON preserving data envelopes. Use exact available IDs and schemas; return or print results. Each call has fresh state with no process, filesystem, network or packages. Maximum 100 underlying attempts per task, including invalid calls.':architecture==='V3'?'\nV3 uses hierarchical discovery and sandboxed JavaScript. Available domains (names, purpose, operation counts):\n'+JSON.stringify(discovery!.domains)+'\nUse list_operations then get_operation_schema for exact operation IDs before execute_code. Never guess operation IDs or fields. Reuse returned schemas. execute_code takes a JavaScript async function body with await tools.call("domain.operation", args). It returns the original parsed JSON, usually {data:...}; inspect its shape. Batch dependent work with loops and conditionals, catch errors for recovery, and return or print useful results. Each execution has fresh state; no process, filesystem, network or packages. Maximum 100 underlying attempts across this task, including invalid calls.':discovery?'\nV2 uses hierarchical discovery. Available domains (names, purpose, operation counts):\n'+JSON.stringify(discovery.domains)+'\nUse list_operations, then get_operation_schema, then execute_operation. Request schemas only for exact operation IDs returned by list_operations; never guess IDs from domain names or naming patterns. Execute only operations whose schemas you have retrieved, using their exact argument names, required fields and allowed values. If an operation is missing or rejected, inspect the available operation list and schema instead of inventing alternatives. Reuse schemas already returned.':''),domains:discovery?.domains,operation_count:473};
+    if(msg.command==='catalog')out={tools:exposedCatalog,prompt:prompts[fixture.task-1],system:systemPrompt+(architecture==='V3.2'?'\nV3.2 has search and execute. First use search metadata mode: code explicitly filters and sorts catalogue metadata by relevance, returning ordered IDs. Default8 candidates; page or search again as needed. Then use search schemas mode with operations:[exact IDs], max2 per call. Only described operations can execute. Process intermediate data inside JavaScript, returning compact next-decision fields, IDs and errors (max16KiB), rather than raw datasets. No guest state or result cache persists; retain necessary IDs in the conversation. Same100 underlying attempts/task.':architecture==='V3.1'?'\nV3.1 provides search and execute. Both accept JavaScript async function bodies and expose catalogue, the complete operation array with id, domain, description and inputSchema. Search can filter and return metadata or schemas but cannot call operations. Execute can inspect catalogue and await tools.call(id,args), which returns parsed MCP JSON preserving data envelopes. Use exact available IDs and schemas; return or print results. Each call has fresh state with no process, filesystem, network or packages. Maximum 100 underlying attempts per task, including invalid calls.':architecture==='V3'?'\nV3 uses hierarchical discovery and sandboxed JavaScript. Available domains (names, purpose, operation counts):\n'+JSON.stringify(discovery!.domains)+'\nUse list_operations then get_operation_schema for exact operation IDs before execute_code. Never guess operation IDs or fields. Reuse returned schemas. execute_code takes a JavaScript async function body with await tools.call("domain.operation", args). It returns the original parsed JSON, usually {data:...}; inspect its shape. Batch dependent work with loops and conditionals, catch errors for recovery, and return or print useful results. Each execution has fresh state; no process, filesystem, network or packages. Maximum 100 underlying attempts across this task, including invalid calls.':maxTiered?'\n'+maxTiered.instructions:discovery?'\nV2 uses hierarchical discovery. Available domains (names, purpose, operation counts):\n'+JSON.stringify(discovery.domains)+'\nUse list_operations, then get_operation_schema, then execute_operation. Request schemas only for exact operation IDs returned by list_operations; never guess IDs from domain names or naming patterns. Execute only operations whose schemas you have retrieved, using their exact argument names, required fields and allowed values. If an operation is missing or rejected, inspect the available operation list and schema instead of inventing alternatives. Reuse schemas already returned.':''),domains:discovery?.domains,operation_count:473};
     else if(msg.command==='call'){
       let name=msg.name,args={...msg.arguments};
       // Scripted reference only: exercise real discovery calls before execution.
-      if(msg.canonical&&discovery){
+      if(msg.canonical&&maxTiered){
+        // Scripted reference for V2M: the discovery path Max's model takes.
+        let tool=name,action:string|undefined=args.action as string|undefined;
+        if(!catalog.some(t=>t.name===tool)){const group=catalog.find(t=>t.inputSchema.properties?.action?.enum?.includes(name));if(!group)throw Error(`No canonical mapping for ${name}`);tool=group.name;action=name;}
+        const id=maxTiered.operationId(tool,action);
+        if(!discoveredDomains.has(tool)){await call('request_tools',{domains:[tool]});discoveredDomains.add(tool);}
+        if(!discoveredSchemas.has(id)){await call('get_operation_schema',{operations:[id]});discoveredSchemas.add(id);}
+        delete args.action;name='invoke';args={domain:tool,...(action?{action}:{}),args};
+      }else if(msg.canonical&&discovery){
         const op=discovery.operations.find(op=>op.action&&op.tool===name&&op.action===args.action)||discovery.operations.find(op=>op.name===name);
         if(!op)throw Error(`No V2 mapping for ${name}`);
         if(architecture==='V3.2'){
