@@ -237,3 +237,27 @@ describe("prospect tool handlers", () => {
     expect(url.searchParams.has("bearer_token")).toBe(false);
   });
 });
+
+describe("duplicates and LinkedIn lookup", () => {
+  it("list_prospect_duplicates GETs /prospects/:id/duplicates", async () => {
+    const f = mockFetch({ data: [] });
+    await tool("list_prospect_duplicates").handler({ bearer_token: "t", id: PID });
+    expect(calledMethod(f) ?? "GET").toBe("GET");
+    expect(calledUrl(f).pathname).toBe(`/api/v1/prospects/${PID}/duplicates`);
+  });
+
+  it("lookup_prospects_by_linkedin POSTs the URL list and caps it at 100", async () => {
+    const schema = tool("lookup_prospects_by_linkedin").config.inputSchema as {
+      safeParse: (v: unknown) => { success: boolean };
+    };
+    expect(schema.safeParse({ linkedin_urls: [] }).success).toBe(false);
+    expect(schema.safeParse({ linkedin_urls: Array(101).fill("https://linkedin.com/in/a") }).success).toBe(false);
+
+    const f = mockFetch({ data: [] });
+    const urls = ["https://www.linkedin.com/in/jane-doe"];
+    await tool("lookup_prospects_by_linkedin").handler({ bearer_token: "t", linkedin_urls: urls });
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/prospects/lookup");
+    expect(calledBody(f)).toEqual({ linkedin_urls: urls });
+  });
+});

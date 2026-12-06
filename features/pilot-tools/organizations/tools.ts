@@ -89,4 +89,33 @@ export function registerOrganizationTools(server: McpServer): void {
     inputSchema: S.organizationShareLinkSchema,
     ...toolHints.destructive,
   }, async (input) => callApi(input.bearer_token, (t) => repo.revokeOrganizationShareLink(t, input.id)));
+
+  // ── Company selections ─────────────────────────────────────────────────────
+
+  server.registerTool("add_organizations_to_list", {
+    title: "Add companies to a company list",
+    description: "Add companies to an existing company list (list_id) or to a new one (list_name). A new list is created on every call with list_name, so do not retry blindly. Returns {data: list, added, not_found, total}.",
+    inputSchema: S.addOrganizationsToListSchema,
+  }, async (input) => {
+    if ((input.list_id === undefined) === (input.list_name === undefined)) {
+      return { content: [{ type: "text" as const, text: "Error: Give either list_id or list_name, not both." }], isError: true };
+    }
+    return callApi(input.bearer_token, (t) =>
+      repo.addOrganizationsToList(t, strip(input, "bearer_token")));
+  });
+
+  server.registerTool("find_people_at_organizations", {
+    title: "Find people at chosen companies (costs credits)",
+    description: "Build a people list from companies already in the workspace, filtered by job title, seniority, department or location. The default source CHARGES CREDITS (about 1 per person found, up to companies × max_per_company); a LinkedIn source costs none. The list fills in the background: follow it with the lists tool. Returns {data: list, targeted, skipped_without_domain, not_found, dropped_filters, notes}. 402 INSUFFICIENT_CREDITS when the balance is short.",
+    inputSchema: S.findPeopleAtOrganizationsSchema,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.findPeopleAtOrganizations(t, strip(input, "bearer_token"))));
+
+  server.registerTool("list_organization_people_ids", {
+    title: "List the people ids of companies",
+    description: "Ids of every person in the workspace who works at the given companies, to pass to another tool (add to a list or a campaign, enrich...). Returns {ids, truncated, organizations}.",
+    inputSchema: S.listOrganizationPeopleIdsSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.listOrganizationPeopleIds(t, strip(input, "bearer_token"))));
 }

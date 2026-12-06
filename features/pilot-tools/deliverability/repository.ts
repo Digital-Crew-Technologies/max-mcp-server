@@ -76,3 +76,18 @@ export const createMailpoolOrder = (token: string, body: Record<string, unknown>
   send(token, "POST", `/api/v1/mailpool/orders`, body, PURCHASE_CONFIG);
 export const syncMailpoolOrder = (token: string, id: string) =>
   send(token, "POST", `/api/v1/mailpool/orders/${id}/sync`, undefined, MAILPOOL_READ_CONFIG);
+
+// ── Spam checks (read) + warm-up readiness ──────────────────────────────────
+// Running or deleting a spam check is refused for API keys upstream (signed-in
+// members only), so only the reads are wrapped.
+export function listSpamChecks(token: string): Promise<Response> {
+  return get(token, `/api/v1/deliverability/spam-checks`, {}, MAILPOOL_READ_CONFIG);
+}
+
+export function getSpamCheck(token: string, id: string): Promise<Response> {
+  return get(token, `/api/v1/deliverability/spam-checks/${encodeURIComponent(id)}`, {}, MAILPOOL_READ_CONFIG);
+}
+
+export function listWarmupReadyMailboxes(token: string): Promise<Response> {
+  return get(token, `/api/v1/warmup/ready`);
+}

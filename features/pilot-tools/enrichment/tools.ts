@@ -1,4 +1,5 @@
 import { callApi, strip, toolHints, type McpServer } from "../shared";
+import { registerRegistryTools } from "./registry";
 import * as repo from "./repository";
 import * as S from "./schema";
 import { toPublishableShape } from "../mcp/publishable-schema";
@@ -164,4 +165,34 @@ export function registerEnrichmentTools(server: McpServer): void {
         repo.previewEnrichment(t, strip(input, "bearer_token")),
       ),
   );
+
+  server.registerTool(
+    "list_email_verification_jobs",
+    {
+      title: "List running email verifications for a prospect",
+      description:
+        "Email-verification jobs still running for one prospect: {data: [{job_id, status, total, provider, error_message, created_at, updated_at}]}. Empty when none is in progress. Check it before starting verify_emails again.",
+      inputSchema: S.listEmailVerificationJobsSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.listEmailVerificationJobs(t, input.prospect_id),
+      ),
+  );
+
+  server.registerTool(
+    "get_claire_enrich_quote",
+    {
+      title: "Get Claire enrichment prices",
+      description:
+        "Free price list for Claire lookups, in credits: {data: {usd_per_credit, source, person: {profile, linkedin, company, emails, phones}, company: {profile, news, jobs, similar}}}, each with {min, max, suggested}. With an API key these are reference prices (source reference), not live ones. Use it to set a price cap before a paid lookup.",
+      inputSchema: S.getClaireEnrichQuoteSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) => callApi(input.bearer_token, (t) => repo.getClaireEnrichQuote(t)),
+  );
+
+  // ── Legal registry (Pappers) ───────────────────────────────────────────────
+  registerRegistryTools(server);
 }

@@ -160,3 +160,17 @@ export const searchWorkspaceSchema = z.object({
     .describe("Entity kinds to search (default all enabled)"),
   limit: z.number().int().min(1).max(20).optional().describe("Hits per group (default 5, max 20)"),
 });
+
+export const listProspectDuplicatesSchema = z.object({
+  ...withToken,
+  id: z.guid().describe("Prospect UUID"),
+});
+
+export const lookupProspectsByLinkedinSchema = z.object({
+  ...withToken,
+  linkedin_urls: z
+    .array(z.string().max(400))
+    .min(1)
+    .max(100)
+    .describe("LinkedIn profile URLs to look for (1 to 100). URLs that are not profiles are ignored."),
+});

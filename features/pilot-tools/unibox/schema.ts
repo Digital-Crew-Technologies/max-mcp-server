@@ -101,3 +101,38 @@ export const syncUniboxSchema = z.object({
 });
 
 export const getSyncProgressSchema = z.object({ ...withToken });
+
+export const setReplyLabelSchema = z.object({
+  ...withToken,
+  chat_id: z.guid().describe("Chat UUID (from list_chats)"),
+  category: z
+    .enum([
+      "meeting_request",
+      "contact_shared",
+      "interested",
+      "question",
+      "referral",
+      "reschedule",
+      "not_now",
+      "objection",
+      "not_interested",
+      "do_not_contact",
+      "pitch_back",
+      "courtesy",
+      "out_of_office",
+      "bounce",
+      "auto_reply",
+      "other",
+      "warmup",
+    ])
+    .nullable()
+    .describe("Reply category. null clears the label and lets Max classify the reply again."),
+});
+
+export const setReplyOutcomeSchema = z.object({
+  ...withToken,
+  chat_id: z.guid().describe("Chat UUID (from list_chats)"),
+  outcome: z
+    .enum(["interested", "not_interested"])
+    .describe("interested moves the person to the Interested column. not_interested opts them out of EVERY campaign."),
+});

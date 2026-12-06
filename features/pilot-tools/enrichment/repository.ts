@@ -151,3 +151,17 @@ export async function previewEnrichment(
     PREVIEW_CONFIG,
   );
 }
+
+export async function getClaireEnrichQuote(token: string): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/claire/enrich-quote`), { headers: authHeaders(token) });
+}
+
+export async function listEmailVerificationJobs(
+  token: string,
+  prospectId: string,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`/api/v1/email-verification/jobs${buildQuery({ prospect_id: prospectId })}`),
+    { headers: authHeaders(token) },
+  );
+}

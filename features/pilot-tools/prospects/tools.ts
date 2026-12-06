@@ -209,4 +209,21 @@ export function registerProspectTools(server: McpServer): void {
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.searchWorkspace(t, omitKey(input, "bearer_token"))));
+
+  // ── Duplicates and LinkedIn lookup ─────────────────────────────────────────
+
+  server.registerTool("list_prospect_duplicates", {
+    title: "List a prospect's possible duplicates",
+    description: "People in the workspace who look like the same person, strongest match first (max 50): {data: [{match_type, confidence, dismissed, prospect}]}. match_type says what matched (linkedin_url, email, phone, name_company...). Read only: a signed-in member merges duplicates in Max.",
+    inputSchema: S.listProspectDuplicatesSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.listProspectDuplicates(t, input.id)));
+
+  server.registerTool("lookup_prospects_by_linkedin", {
+    title: "Find prospects by LinkedIn URL",
+    description: "Check which of up to 100 LinkedIn profile URLs are already people in the workspace. Returns {data: [{linkedin_slug, id, full_name, status, has_email, has_phone, contact_enrichment_status, created_at}]}; a profile that is absent is not in the workspace. Limited to 30 calls a minute per key.",
+    inputSchema: S.lookupProspectsByLinkedinSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.lookupProspectsByLinkedin(t, input.linkedin_urls)));
 }

@@ -70,3 +70,15 @@ export const getEntityAnalyticsSchema = z.object({
   ...periodShape,
   compare: compareSchema,
 });
+
+export const getFunnelStageLeadsSchema = z.object({
+  ...withToken,
+  stage: z
+    .enum(["contacted", "engaged", "replied", "meetings"])
+    .describe("Funnel stage to list the people of."),
+  limit: z.number().int().min(1).max(200).optional().describe("Max people (default 50, max 200)."),
+  from: z.string().optional().describe("Period start, ISO date or datetime."),
+  to: z.string().optional().describe("Period end, ISO date or datetime."),
+  campaign_ids: z.array(z.guid()).max(50).optional().describe("Only these campaigns."),
+  account_ids: z.array(z.guid()).max(50).optional().describe("Only these sending accounts."),
+});

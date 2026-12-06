@@ -1,14 +1,15 @@
 # Endpoint coverage: max-agent API → MCP tools
 
-Last verified against max-agent `main` on 2026-09-29.
+Last verified against max-agent `main` on 2026-09-29; the 2026-12-06 additions
+below were verified against max-agent `main` at `2b930325` on 2026-12-06.
 
 This is the current answer to "which max-agent endpoints can an MCP client
 reach, and which ones are left out on purpose". It replaces
 [`ENDPOINT_CHECKLIST.md`](ENDPOINT_CHECKLIST.md), a snapshot from the 64-tool era.
 The machine-generated list of every tool is [`tools.json`](tools.json).
 
-**Counts:** 446 tools carrying 472 operations with every flag on; 460 operations
-with the flags off. By default they are published as 46 tools (see
+**Counts:** 499 tools carrying 525 operations with every flag on; 513 operations
+with the flags off. By default they are published as 47 tools (see
 [ADR-006](adr/006-grouped-by-default-and-client-cap.md)).
 
 ## What "available" means
@@ -83,6 +84,24 @@ Paths are relative to `/api/v1`.
 | Analytics (`analytics`) | analytics/overview · analytics/conversations · analytics/entity |
 | CRM (`crm`) | `crm_status`, `crm_search_contacts`, `crm_get_contact`, `crm_upsert_contact`, `crm_upsert_company` now call max-agent's scoped CRM routes (GET crm/status, POST crm/search-contacts, …/get-contact, …/upsert-contact, …/upsert-company). Before, they fetched a HubSpot token from `crm/access-token`, a route max-agent no longer serves. `crm_export_import_csv` dedups through crm/get-contact for the same reason. `crm_list_deals`, `crm_get_deal`, `crm_list_activities`, `crm_list_owners`, `crm_list_pipeline_stages` and the tools built on them (`crm_pipeline_risk_scan`, `crm_weekly_brief_compose`, `crm_detect_forecast_changes`, `crm_assign_prospects`) call crm/list-deals, …/get-deal, …/list-activities, GET …/list-owners and …/list-pipeline-stages. |
 
+## Added on 2026-12-06
+
+40 operations that accept a scoped workspace API key and had no tool. Paths are
+relative to `/api/v1`.
+
+| Domain (group) | Tools → endpoints |
+|---|---|
+| Campaigns (`campaigns`) | `get_campaign_plan`, `save_campaign_plan` → GET/PUT campaigns/{id}/plan · `create_campaign_follow_ons` → POST …/follow-ons · `list_campaign_links`, `create_campaign_link`, `delete_campaign_link` → GET/POST …/links, DELETE …/links/{linkId} · `get_campaign_step`, `list_campaign_step_history`, `list_campaign_step_queue` → GET …/steps/{nodeId}, …/history, …/queue. Follow-ons and links switch on an automation, so they never retry. |
+| Classification (`classification`, new) | contact-classification: summary, own-domains (read), placement (read), classify, relabel and account-types (by id list), suggestions (list, decide, undo) · prospect-ranking: checks (read), rank (ids or `scope: "replied"`), rankings. `classify_prospects` and `rank_prospects` spend credits later and never retry. |
+| Prospects (`prospects`) | `list_prospect_duplicates` → GET prospects/{id}/duplicates · `lookup_prospects_by_linkedin` → POST prospects/lookup (30 calls a minute per key) |
+| Organizations (`organizations`) | `add_organizations_to_list` → POST organizations/add-to-list · `find_people_at_organizations` → POST organizations/find-people (costs credits; `idempotency_key` is required by the tool) · `list_organization_people_ids` → POST organizations/people-ids |
+| Deliverability (`deliverability`) | `list_spam_checks`, `get_spam_check` → GET deliverability/spam-checks, …/{id} · `list_warmup_ready_mailboxes` → GET warmup/ready |
+| Unibox (`unibox`) | `set_reply_label` → PATCH unibox/chats/{id}/reply-label · `set_reply_outcome` → POST …/reply-outcome (`not_interested` opts the person out of every campaign; marked destructive) |
+| Analytics (`analytics`) | `get_funnel_stage_leads` → GET analytics/funnel-stage |
+| Enrichment (`enrichment`) | `list_email_verification_jobs` → GET email-verification/jobs · `get_claire_enrich_quote` → GET claire/enrich-quote (reference prices with an API key) |
+| Legal registry (`enrichment`) | Pappers, France plus nine European countries: `get_registry_status` → GET enrichment/registry/status · `get_organization_registry` → GET enrichment/registry/organization/{id} (free read) · `search_organization_registry` → the same GET with `?search=1` (billed per result) · `enrich_organization_from_registry` → POST enrichment/registry/organization/{id} (billed per record) · `list_registry_events` → GET enrichment/registry/events. The read and the billed search share one route upstream; they are two tools so a read can never bill, and the two billed calls never retry. |
+| AI (`generate`) | `generate_step_prompt` → POST ai-agent/generate-step-prompt (costs credits; never retried) |
+
 ## Not exposed, by design
 
 | Endpoint(s) | Why |
@@ -111,12 +130,18 @@ Paths are relative to `/api/v1`.
 | mailpool/orders/{id}/mailboxes/{mailboxId} | Returns mailbox passwords and 2FA secrets |
 | deals attachments upload-url/complete/POST/GET bytes | File flows |
 | icp/import, icp/import/upload-url | File flow (uploaded PDF) |
-| documents/*, sales-agents/*, sign/*, shared/* | JWT-only or public token routes |
+| documents/* (documents, authored, templates, connections, settings) | `documentGate` refuses every API key ("Sign in to Max to access documents"): a key must not inherit its owner's contract access |
+| sales-agents/*, sign/*, shared/* | JWT-only or public token routes |
 | pipeline/transfer-destinations | Browser session only |
 | sales-os (GET/PUT whole desktop) | Personal keys can call it, but a read is up to 256 KiB and a save replaces the whole document; sales-os/items is the compact, one-item-at-a-time way in |
 | sales-os/presence, sales-os/presence/token, sales-os/files*, sales-os/shared-folders* | Browser session only; the token is a Realtime credential and the file routes move bytes |
 | agent/chat, agent/chat/stream, bridge/*, hermes/chat, onboarding chat/runs, prospect-lists/talk | Max chat itself: streaming, and calling it from Max's own toolbox would recurse |
 | api-keys/*, notifications/*, workspace membership/invitation/switch/share routes, auth/* | JWT-only |
+| deliverability/spam-checks POST, /bulk, DELETE | Signed-in member only; the two reads are exposed |
+| contact-classification own-domains writes, placement PATCH, and the `group` form of relabel / account-types | Signed-in admin only; the id-list forms are exposed |
+| prospect-ranking checks writes, rank with `scope: "all"` | Signed-in admin only |
+| organizations/{id}/claire-enrich | Needs a signed-in member session |
+| meeting-hub/dashboard, sessions/{id}/outcome | JWT-only |
 | `*/cron/*`, `unipile/webhook/*`, `worker/*`, `internal/*`, `extension/telemetry`, `test/*` | Infrastructure |
 
 ## One key, one workspace
@@ -140,3 +165,20 @@ tool mid-conversation. See `shared/auth/max-api-key.ts`.
 
 - **`connect_calendar`** posts to `calendar/connection`, which is signed-in-admin
   only. It works from the web chat but not with an API key.
+
+- **Key-capable endpoints with no tool yet.** These accept an API key but are
+  not wrapped: organizations/ids · organizations/search/linkedin/create-list ·
+  prospect-lists/getleads/count, /preview, /linkedin/search-accounts,
+  /linkedin/connections/create-list · enrichment/organization/{id}/review ·
+  meeting-hub/sessions/{id}/chapters/{index} (legacy-workspace
+  sessions only). Not yet checked for API-key support: mailpool domain
+  management (DNS, renewals, transfers, mailbox profile), integrations/*/status,
+  api-integrations/*, csv-imports/*, onboarding/*, max-settings/voice,
+  workspace-ai-models, workspace-ai-usage and the remaining workspace reads.
+- **Legal registry (Pappers): what the API itself does not offer.** No tool can
+  do these because max-agent has no route for them: remove a saved record
+  (fetching the right number replaces a wrong one), search by anything other
+  than the company's saved name, enrich several companies in one call, refresh
+  records on a schedule, or filter and page the events list (it returns the 100
+  newest). max-agent's Pappers client can also read filed annual accounts and
+  search BODACC notices and filed documents, with no route in front of them.

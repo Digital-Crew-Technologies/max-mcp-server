@@ -91,3 +91,16 @@ export const syncMailpoolOrderSchema = z.object({
   ...withToken,
   id: z.guid().describe("Order UUID (from list_mailpool_orders)"),
 });
+
+// ── Spam checks + warm-up readiness ─────────────────────────────────────────
+export const listSpamChecksSchema = z.object({ ...withToken });
+
+export const getSpamCheckSchema = z.object({
+  ...withToken,
+  id: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,128}$/, "Invalid spam check id")
+    .describe("Spam check id (from list_spam_checks)"),
+});
+
+export const listWarmupReadyMailboxesSchema = z.object({ ...withToken });

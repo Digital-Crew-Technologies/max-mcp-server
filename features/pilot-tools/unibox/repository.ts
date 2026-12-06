@@ -118,3 +118,28 @@ export async function syncUnibox(token: string, accountId?: string): Promise<Res
 export async function getSyncProgress(token: string): Promise<Response> {
   return fetchWithRetry(apiUrl(`/api/v1/unibox/sync/progress`), { headers: authHeaders(token) });
 }
+
+// ── Reply label and outcome ───────────────────────────────────────────────────
+export async function setReplyLabel(
+  token: string,
+  chatId: string,
+  category: string | null,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/unibox/chats/${encodeURIComponent(chatId)}/reply-label`), {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify({ category }),
+  });
+}
+
+export async function setReplyOutcome(
+  token: string,
+  chatId: string,
+  outcome: string,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/unibox/chats/${encodeURIComponent(chatId)}/reply-outcome`), {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ outcome }),
+  });
+}

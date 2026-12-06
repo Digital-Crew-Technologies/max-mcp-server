@@ -81,3 +81,15 @@ export async function getEntityAnalytics(
     { headers: authHeaders(token) },
   );
 }
+
+// campaign_ids / account_ids travel as repeated query params (buildQuery
+// appends one per array item), which is what the route reads.
+export async function getFunnelStageLeads(
+  token: string,
+  params: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`/api/v1/analytics/funnel-stage${buildQuery(params)}`),
+    { headers: authHeaders(token) },
+  );
+}

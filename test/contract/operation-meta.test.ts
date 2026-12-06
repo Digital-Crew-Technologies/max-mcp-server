@@ -68,10 +68,10 @@ describe("per-operation schemas in grouped tools' _meta", () => {
     }
   });
 
-  it("covers all 473 default operations", async () => {
+  it("covers all 513 default operations", async () => {
     const { wire } = await catalog();
     const total = wire.reduce((n, t) => n + (opsOf(t)?.length ?? 1), 0);
-    expect(total).toBe(473);
+    expect(total).toBe(513);
   });
 
   it("each published schema requires exactly what the server's strict union requires", async () => {

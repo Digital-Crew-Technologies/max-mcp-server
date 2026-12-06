@@ -114,3 +114,68 @@ describe("organization handlers", () => {
     }
   });
 });
+
+describe("company selections", () => {
+  const sentBody = (f: ReturnType<typeof mockFetch>) =>
+    JSON.parse(f.mock.calls[0][1]?.body as string) as Record<string, unknown>;
+
+  it("add_organizations_to_list refuses both or neither of list_id / list_name", async () => {
+    const f = mockFetch({ data: {} });
+    const none = await tool("add_organizations_to_list").handler({ bearer_token: "t", organization_ids: [ORG] });
+    const both = await tool("add_organizations_to_list").handler({
+      bearer_token: "t",
+      organization_ids: [ORG],
+      list_id: ORG,
+      list_name: "x",
+    });
+    expect(none.isError).toBe(true);
+    expect(both.isError).toBe(true);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("add_organizations_to_list POSTs once: a retry would create a second list", async () => {
+    const f = mockFetch({ error: "boom" }, { status: 503 });
+    await tool("add_organizations_to_list").handler({
+      bearer_token: "t",
+      organization_ids: [ORG],
+      list_name: "Target accounts",
+    });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/organizations/add-to-list");
+    expect(sentBody(f)).toEqual({ organization_ids: [ORG], list_name: "Target accounts" });
+  });
+
+  it("find_people_at_organizations requires an idempotency key and never retries", async () => {
+    const schema = tool("find_people_at_organizations").config.inputSchema as {
+      safeParse: (v: unknown) => { success: boolean };
+    };
+    expect(schema.safeParse({ organization_ids: [ORG], list_name: "CFOs" }).success).toBe(false);
+    expect(String(tool("find_people_at_organizations").config.description)).toContain("CHARGES CREDITS");
+
+    const f = mockFetch({ error: "boom" }, { status: 503 });
+    await tool("find_people_at_organizations").handler({
+      bearer_token: "t",
+      organization_ids: [ORG],
+      list_name: "CFOs",
+      idempotency_key: "k1",
+      job_titles: ["CFO"],
+    });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(calledUrl(f).pathname).toBe("/api/v1/organizations/find-people");
+    expect(sentBody(f)).toEqual({
+      organization_ids: [ORG],
+      list_name: "CFOs",
+      idempotency_key: "k1",
+      job_titles: ["CFO"],
+    });
+  });
+
+  it("list_organization_people_ids POSTs the id list to a read-only route", async () => {
+    expect(tool("list_organization_people_ids").config.annotations).toEqual({ readOnlyHint: true });
+    const f = mockFetch({ ids: [] });
+    await tool("list_organization_people_ids").handler({ bearer_token: "t", organization_ids: [ORG], limit: 5 });
+    expect(calledUrl(f).pathname).toBe("/api/v1/organizations/people-ids");
+    expect(sentBody(f)).toEqual({ organization_ids: [ORG], limit: 5 });
+  });
+});

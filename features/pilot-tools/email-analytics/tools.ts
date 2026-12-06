@@ -106,4 +106,19 @@ export function registerEmailAnalyticsTools(server: McpServer): void {
         repo.getEntityAnalytics(t, strip(input, "bearer_token")),
       ),
   );
+
+  server.registerTool(
+    "get_funnel_stage_leads",
+    {
+      title: "List the people in a funnel stage",
+      description:
+        "Who is behind a dashboard funnel number: the people contacted, engaged, replied or with a meeting in a period, each with their campaign, last activity and meetings. Returns {period, stage: {key, label, count}, meetings_total, leads, truncated}; truncated is true when there are more people than limit.",
+      inputSchema: S.getFunnelStageLeadsSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.getFunnelStageLeads(t, strip(input, "bearer_token")),
+      ),
+  );
 }

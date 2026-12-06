@@ -7,6 +7,7 @@ import {
   setCampaignStepAttachments,
   uploadCampaignAttachment,
 } from "./attachments";
+import { registerCampaignPlanTools } from "./plan";
 import * as repo from "./repository";
 import * as S from "./schema";
 
@@ -368,4 +369,7 @@ export function registerCampaignTools(server: McpServer): void {
     inputSchema: S.campaignShareLinkSchema,
     ...toolHints.destructive,
   }, async (input) => callApi(input.bearer_token, (t) => repo.revokeCampaignShareLink(t, input.id)));
+
+  // ── Architect plan, follow-on links, per-step drill-down ───────────────────
+  registerCampaignPlanTools(server);
 }
