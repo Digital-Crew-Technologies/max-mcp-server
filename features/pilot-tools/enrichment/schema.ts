@@ -136,3 +136,10 @@ export const previewEnrichmentSchema = z.object({
     .optional()
     .describe("Estimate only prospects missing a requested field."),
 });
+
+export const getClaireEnrichQuoteSchema = z.object({ ...withToken });
+
+export const listEmailVerificationJobsSchema = z.object({
+  ...withToken,
+  prospect_id: z.guid().describe("Prospect UUID"),
+});

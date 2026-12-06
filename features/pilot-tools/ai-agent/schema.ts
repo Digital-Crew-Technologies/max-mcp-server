@@ -36,3 +36,28 @@ export const suggestCampaignIdeasSchema = z.object({
   list_name: z.string().max(200).optional().describe("Prospect list name the ideas are for."),
   limit: z.number().int().min(3).max(8).optional().describe("Number of ideas, 3-8."),
 });
+
+export const generateStepPromptSchema = z.object({
+  ...withToken,
+  channel: z
+    .enum([
+      "send_email",
+      "send_linkedin_message",
+      "send_linkedin_inmail",
+      "send_whatsapp_message",
+      "send_physical_mail",
+    ])
+    .describe("The step's channel."),
+  current_prompt: z.string().max(4000).optional().describe("The step's current prompt, to improve it."),
+  campaign_brief: z.string().max(2000).optional().describe("What the campaign is about."),
+  campaign_name: z.string().max(200).optional(),
+  step_number: z.number().int().min(1).max(50).optional().describe("Position of this step (1-based)."),
+  step_count: z.number().int().min(1).max(50).optional().describe("Total message steps in the campaign."),
+  previous_prompts: z
+    .array(z.string().max(1000))
+    .max(8)
+    .optional()
+    .describe("Prompts of the earlier steps, so this one does not repeat them."),
+  audience_summary: z.string().max(2000).optional().describe("Who the campaign targets."),
+  locale: z.enum(["en", "fr", "zh"]).optional().describe("Language to write the prompt in."),
+});

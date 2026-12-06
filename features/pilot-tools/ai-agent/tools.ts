@@ -23,4 +23,11 @@ export function registerAiAgentTools(server: McpServer): void {
     inputSchema: S.suggestCampaignIdeasSchema,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.suggestCampaignIdeas(t, strip(input, "bearer_token"))));
+
+  server.registerTool("generate_step_prompt", {
+    title: "Generate a campaign step prompt (AI)",
+    description: "Write (or improve, with current_prompt) the instructions one campaign message step gives Max. Charges credits by usage (402 if insufficient); saves nothing. Returns {data: {prompt, grounded}} — put prompt in the step's data with update_campaign.",
+    inputSchema: S.generateStepPromptSchema,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.generateStepPrompt(t, strip(input, "bearer_token"))));
 }

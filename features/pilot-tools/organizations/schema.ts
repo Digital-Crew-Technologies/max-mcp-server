@@ -75,3 +75,66 @@ export const organizationShareLinkSchema = z.object({
   ...withToken,
   id: z.guid().describe("Organization UUID"),
 });
+
+const organizationIds = (max: number) =>
+  z.array(z.guid()).min(1).max(max).describe(`Organization UUIDs (1 to ${max}).`);
+
+export const addOrganizationsToListSchema = z.object({
+  ...withToken,
+  organization_ids: organizationIds(5000),
+  list_id: z.guid().optional().describe("Existing company list to add them to. Give this OR list_name."),
+  list_name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe("Name of a NEW company list to create. Give this OR list_id."),
+});
+
+export const findPeopleAtOrganizationsSchema = z.object({
+  ...withToken,
+  organization_ids: organizationIds(500).describe(
+    "Organization UUIDs (1 to 500; max 50 with a LinkedIn source). Companies without a domain or website are skipped.",
+  ),
+  list_name: z.string().trim().min(1).max(200).describe("Name of the people list to create."),
+  idempotency_key: z
+    .string()
+    .min(1)
+    .max(200)
+    .describe("A unique string for this request. Reuse it when retrying so the search is not run (and billed) twice."),
+  job_titles: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
+  seniorities: z
+    .array(z.enum(["c_suite", "vp", "director", "manager", "senior", "entry", "owner", "partner"]))
+    .max(8)
+    .optional(),
+  job_departments: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
+  person_locations: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
+  max_per_company: z
+    .number()
+    .int()
+    .min(1)
+    .max(25)
+    .optional()
+    .describe("People per company (default 3; data-supplier source only)."),
+  exclude_existing_prospects: z.boolean().optional().describe("Skip people already in the workspace (default true)."),
+  verified_emails_only: z.boolean().optional().describe("Only people with a verified email (default true; data-supplier source only)."),
+  source: z
+    .discriminatedUnion("kind", [
+      z.object({ kind: z.literal("getleads") }),
+      z.object({
+        kind: z.literal("linkedin"),
+        accountId: z.guid().describe("Connected LinkedIn account UUID (from list_accounts)."),
+        api: z.enum(["classic", "sales_navigator"]).optional().describe("LinkedIn search to use (default classic)."),
+      }),
+    ])
+    .optional()
+    .describe("Where to look. Default {kind:'getleads'} (costs credits). {kind:'linkedin'} uses a connected account's search quota and costs no credits."),
+  icp_id: z.guid().optional().describe("ICP to attach to the list."),
+});
+
+export const listOrganizationPeopleIdsSchema = z.object({
+  ...withToken,
+  organization_ids: organizationIds(5000),
+  limit: z.number().int().min(1).max(20000).optional().describe("Max ids (default 10000)."),
+});

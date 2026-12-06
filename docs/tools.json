@@ -18,6 +18,12 @@
     "operations": 1
   },
   {
+    "name": "add_organizations_to_list",
+    "title": "Add companies to a company list",
+    "description": "Add companies to an existing company list (list_id) or to a new one (list_name). A new list is created on every call with list_name, so do not retry blindly. Returns {data: list, added, not_found, total}.",
+    "operations": 1
+  },
+  {
     "name": "add_prospects_to_list",
     "title": "Add prospects to list",
     "description": "Add prospects to a prospect list by their UUIDs.",
@@ -378,6 +384,12 @@
     "operations": 1
   },
   {
+    "name": "classify_prospects",
+    "title": "Classify prospects (AI, costs credits)",
+    "description": "Queue up to 500 people for Max to work out who they are to the workspace (client, prospect, supplier...). Runs in the background and spends credits per person when it runs; with no credits they stay queued. Returns {data: {queued}}. Read the result with get_prospect or get_classification_summary.",
+    "operations": 1
+  },
+  {
     "name": "clear_failed_requests",
     "title": "Clear failed requests queue",
     "description": "Drain the dead-letter queue. Returns the number of entries removed. Use after manually replaying or after resolving the upstream issue.",
@@ -405,6 +417,18 @@
     "name": "create_campaign",
     "title": "Create campaign",
     "description": "Create a new campaign in draft state. Requires name, included_lists, and accounts. Won't send until launched.",
+    "operations": 1
+  },
+  {
+    "name": "create_campaign_follow_ons",
+    "title": "Create follow-on campaigns",
+    "description": "Create the follow-on campaigns of a campaign's plan as DRAFTS (same senders, schedule and exclusions). For no_reply, not_now and bounced it also creates and SWITCHES ON an automation that will later enroll people into the follow-on; confirm with the user first. Follow-ons that already exist are skipped. 404 when the campaign has no plan. Returns {data: {created: [{scenario, campaign_id, campaign_name, linked, link_error?}]}}.",
+    "operations": 1
+  },
+  {
+    "name": "create_campaign_link",
+    "title": "Link a campaign to a follow-on",
+    "description": "Send people from one campaign to another after an outcome (no reply, not now, bounced). This creates and SWITCHES ON an automation: people are enrolled in the target campaign, which messages them if it is running. Confirm with the user first. One link per scenario per source campaign (409 otherwise). Returns {data: Link}.",
     "operations": 1
   },
   {
@@ -642,6 +666,12 @@
     "operations": 1
   },
   {
+    "name": "decide_placement_suggestions",
+    "title": "Accept or reject placement suggestions",
+    "description": "Accept pending suggestions (the people move onto the suggested pipeline stage, whose entry rules then run) or reject them. Only pending suggestions change. An accepted placement can be undone with undo_placement_suggestions; a rejection cannot. Returns {data: {updated, placed}}.",
+    "operations": 1
+  },
+  {
     "name": "decline_meeting",
     "title": "Decline a pending booking request",
     "description": "Reject a pending Cal.com booking request by meeting_id, with an optional reason. Irreversible; Cal.com notifies the attendee. Returns {data: meeting row} with status 'rejected'; 409 if the meeting is not pending.",
@@ -663,6 +693,12 @@
     "name": "delete_campaign_attachment",
     "title": "Delete a campaign attachment",
     "description": "Remove a file from the campaign attachment library. Refused (409) while any campaign step — or a prospect already enrolled in one — still sends it; detach it with set_campaign_step_attachments first.",
+    "operations": 1
+  },
+  {
+    "name": "delete_campaign_link",
+    "title": "Delete campaign link",
+    "description": "Remove a follow-on link and delete its automation. People already enrolled in the target campaign stay there. Returns {data: {deleted: true}}.",
     "operations": 1
   },
   {
@@ -840,6 +876,12 @@
     "operations": 1
   },
   {
+    "name": "find_people_at_organizations",
+    "title": "Find people at chosen companies (costs credits)",
+    "description": "Build a people list from companies already in the workspace, filtered by job title, seniority, department or location. The default source CHARGES CREDITS (about 1 per person found, up to companies × max_per_company); a LinkedIn source costs none. The list fills in the background: follow it with the lists tool. Returns {data: list, targeted, skipped_without_domain, not_found, dropped_filters, notes}. 402 INSUFFICIENT_CREDITS when the balance is short.",
+    "operations": 1
+  },
+  {
     "name": "fullenrich_career",
     "title": "Find career with FullEnrich",
     "description": "Current/past employers, titles, seniority, job functions, role descriptions and employment dates. PAID LOOKUP: can charge workspace/provider credits, including email identity resolution; requesting another category can create another paid job. Coverage varies; unavailable fields may be empty. Returns a Max job (202 pending or 200 completed) with status, phase, categories, matched, result and credit totals. Poll fullenrich_get_job until completed or failed; do not repeat this paid tool to poll. Supply request_id to recover an identical request. Max stores the result in the job; this tool does not automatically update a saved prospect.",
@@ -903,6 +945,12 @@
     "name": "generate_message_preview",
     "title": "Generate message preview (AI)",
     "description": "Use AI to generate a personalized message for a prospect. Charges credits. Specify channel and prompt.",
+    "operations": 1
+  },
+  {
+    "name": "generate_step_prompt",
+    "title": "Generate a campaign step prompt (AI)",
+    "description": "Write (or improve, with current_prompt) the instructions one campaign message step gives Max. Charges credits by usage (402 if insufficient); saves nothing. Returns {data: {prompt, grounded}} — put prompt in the step's data with update_campaign.",
     "operations": 1
   },
   {
@@ -1002,6 +1050,12 @@
     "operations": 1
   },
   {
+    "name": "get_campaign_plan",
+    "title": "Get campaign plan",
+    "description": "Read the plan the campaign architect saved for a campaign: strategy, channel shape, touches and planned follow-ons, each with whether its campaign exists and is linked. Returns {data: {plan, saved_at, follow_ons}}; plan is null when the campaign has none.",
+    "operations": 1
+  },
+  {
     "name": "get_campaign_share_link",
     "title": "Get campaign share link",
     "description": "Read a campaign's public share link: { data: { token, enabled, view_count, ... } | null }. Public URL is <app>/share/<token>. Owner or workspace admin only.",
@@ -1011,6 +1065,12 @@
     "name": "get_campaign_stats",
     "title": "Get campaign stats",
     "description": "Aggregate performance stats — email open/reply rates, LinkedIn connection/reply rates, execution counts.",
+    "operations": 1
+  },
+  {
+    "name": "get_campaign_step",
+    "title": "Get campaign step status",
+    "description": "Summary of one workflow step: how many people wait at it (total, due now, processing, and why they wait) and how its runs went (total, last 24 h, by status). Returns {node_id, queue, history}.",
     "operations": 1
   },
   {
@@ -1029,6 +1089,18 @@
     "name": "get_circuit_status",
     "title": "Get circuit breaker status",
     "description": "Inspect the circuit-breaker state for each upstream host the MCP server has called. Shows whether requests are being fast-failed (state=open), probing (half-open), or flowing normally (closed).",
+    "operations": 1
+  },
+  {
+    "name": "get_claire_enrich_quote",
+    "title": "Get Claire enrichment prices",
+    "description": "Free price list for Claire lookups, in credits: {data: {usd_per_credit, source, person: {profile, linkedin, company, emails, phones}, company: {profile, news, jobs, similar}}}, each with {min, max, suggested}. With an API key these are reference prices (source reference), not live ones. Use it to set a price cap before a paid lookup.",
+    "operations": 1
+  },
+  {
+    "name": "get_classification_summary",
+    "title": "Get classification summary",
+    "description": "How the workspace's people are labelled: counts per relationship (client, prospect, supplier...), per source (rule, model, manual) and confidence band, how many wait to be classified, and the same for companies. Returns {data: {groups, queued, companies}}.",
     "operations": 1
   },
   {
@@ -1104,6 +1176,12 @@
     "operations": 1
   },
   {
+    "name": "get_funnel_stage_leads",
+    "title": "List the people in a funnel stage",
+    "description": "Who is behind a dashboard funnel number: the people contacted, engaged, replied or with a meeting in a period, each with their campaign, last activity and meetings. Returns {period, stage: {key, label, count}, meetings_total, leads, truncated}; truncated is true when there are more people than limit.",
+    "operations": 1
+  },
+  {
     "name": "get_icp",
     "title": "Get ICP",
     "description": "Get one ICP by id with its criteria, profile and stats. Returns {data: Icp}.",
@@ -1170,6 +1248,12 @@
     "operations": 1
   },
   {
+    "name": "get_placement_settings",
+    "title": "Get pipeline placement settings",
+    "description": "How Max places newly classified prospects in the pipeline: {data: {settings, appliedToday, pending, target: {pipeline_id, stage_key, stage_label}}}. An admin changes the settings in Max.",
+    "operations": 1
+  },
+  {
     "name": "get_prospect",
     "title": "Get prospect",
     "description": "Get full profile of a prospect — name, title, company, LinkedIn, email, location, enrichment data.",
@@ -1233,6 +1317,12 @@
     "name": "get_signal_proposal",
     "title": "Get a signal proposal",
     "description": "Fetch a single signal proposal by id, including its full recommendation (campaign name/description, workflow_config, target_prospect_ids, estimated contacts/credits, matched ICP, and entity). Returns {data: SignalProposal}, or a 404 error if not found.",
+    "operations": 1
+  },
+  {
+    "name": "get_spam_check",
+    "title": "Get spam check",
+    "description": "Get one spam check with its report: {data: {id, email, state, provider_state, created_at, report}}. report is null until the check completes.",
     "operations": 1
   },
   {
@@ -1476,6 +1566,24 @@
     "operations": 1
   },
   {
+    "name": "list_campaign_links",
+    "title": "List campaign links",
+    "description": "List the follow-on links of a campaign: outgoing (people leave it for another campaign) and incoming. Each link has scenario, from/to campaign ids and names, after_days, automation_id and automation_status. Returns {data: {outgoing, incoming}}.",
+    "operations": 1
+  },
+  {
+    "name": "list_campaign_step_history",
+    "title": "List campaign step history",
+    "description": "People a workflow step already ran for, newest first: status, time, sender, error message, and whether they connected or replied. Returns {data, count, page, pageSize}.",
+    "operations": 1
+  },
+  {
+    "name": "list_campaign_step_queue",
+    "title": "List campaign step queue",
+    "description": "People waiting at a workflow step, next check first: why each one waits (wait_reason), when Max checks again, and attempts so far. Use it to explain why a campaign is not sending. Returns {data, count, page, pageSize}.",
+    "operations": 1
+  },
+  {
     "name": "list_campaigns",
     "title": "List campaigns",
     "description": "List all outreach campaigns. Filter by status, search by name, paginate and sort.",
@@ -1566,6 +1674,12 @@
     "operations": 1
   },
   {
+    "name": "list_email_verification_jobs",
+    "title": "List running email verifications for a prospect",
+    "description": "Email-verification jobs still running for one prospect: {data: [{job_id, status, total, provider, error_message, created_at, updated_at}]}. Empty when none is in progress. Check it before starting verify_emails again.",
+    "operations": 1
+  },
+  {
     "name": "list_failed_requests",
     "title": "List failed write requests",
     "description": "Inspect the dead-letter queue — write requests (POST/PATCH/DELETE) that exhausted all retries. Useful for forensics or manual replay. Backed by Redis if REDIS_URL is set, otherwise an in-memory ring buffer of up to 500 entries.",
@@ -1632,15 +1746,39 @@
     "operations": 1
   },
   {
+    "name": "list_organization_people_ids",
+    "title": "List the people ids of companies",
+    "description": "Ids of every person in the workspace who works at the given companies, to pass to another tool (add to a list or a campaign, enrich...). Returns {ids, truncated, organizations}.",
+    "operations": 1
+  },
+  {
     "name": "list_organizations",
     "title": "List organizations",
     "description": "List all organizations/companies — search by name or domain, filter by industry/country.",
     "operations": 1
   },
   {
+    "name": "list_own_domains",
+    "title": "List the workspace's own domains",
+    "description": "Email domains Max treats as the workspace's own company (their people are colleagues, not prospects). Returns {data, meta: {counts, last_run, enabled}}. An admin edits them in Max.",
+    "operations": 1
+  },
+  {
+    "name": "list_placement_suggestions",
+    "title": "List pipeline placement suggestions",
+    "description": "People Max suggests putting on a pipeline stage (status pending), or already placed on its own (auto_applied): confidence, reason, stage, person and evidence (ICP fit, ranking tier, days since last contact). Returns {data: Suggestion[]}.",
+    "operations": 1
+  },
+  {
     "name": "list_prospect_campaigns",
     "title": "List prospect campaigns",
     "description": "Campaigns a prospect is enrolled in: campaign name/status, enrollment status, source, added/removed dates, next scheduled step.",
+    "operations": 1
+  },
+  {
+    "name": "list_prospect_duplicates",
+    "title": "List a prospect's possible duplicates",
+    "description": "People in the workspace who look like the same person, strongest match first (max 50): {data: [{match_type, confidence, dismissed, prospect}]}. match_type says what matched (linkedin_url, email, phone, name_company...). Read only: a signed-in member merges duplicates in Max.",
     "operations": 1
   },
   {
@@ -1680,9 +1818,21 @@
     "operations": 1
   },
   {
+    "name": "list_prospect_rankings",
+    "title": "List prospect rankings",
+    "description": "People ranked by Max, best score first, with tier (hot, warm, cool, cold) and the reasons. Filter by tier, or pass prospect_id for one person. Returns {data, count, page, pageSize}, or {data: ranking | null} for one person.",
+    "operations": 1
+  },
+  {
     "name": "list_prospects",
     "title": "List prospects",
     "description": "List prospects with rich filtering — search, status, org, titles, countries, industries, pagination, sorting.",
+    "operations": 1
+  },
+  {
+    "name": "list_ranking_checks",
+    "title": "List prospect ranking checks",
+    "description": "The questions Max scores each person against to rank them (hot, warm, cool, cold). Returns {data: RankingCheck[], meta: {max_active}}. An admin edits them in Max.",
     "operations": 1
   },
   {
@@ -1728,6 +1878,12 @@
     "operations": 1
   },
   {
+    "name": "list_spam_checks",
+    "title": "List spam checks",
+    "description": "List the content spam checks run on done-for-you mailboxes, with each report, plus which mailboxes can run one now (can_run, reason). Read only: a signed-in member starts a check in Max. Returns {data, mailboxes, fetched_at}.",
+    "operations": 1
+  },
+  {
     "name": "list_synced_calendar_accounts",
     "title": "List synced Google/Outlook calendars",
     "description": "List the workspace's connected Google/Outlook calendar accounts (synced via Unipile; separate from Cal.com). Returns {data: [{id, provider, externalAccountEmail, status, lastSyncedAt, syncIssue, needsReauth, scopeMissing, canReconnect}]}; id is the account_id the other synced-calendar tools take.",
@@ -1758,6 +1914,12 @@
     "operations": 1
   },
   {
+    "name": "list_warmup_ready_mailboxes",
+    "title": "List mailboxes that finished warm-up",
+    "description": "Mailboxes whose warm-up reached 45 warmed days in the last 14 days, so they are ready to send campaigns: {data: [{id, email, account_id, ready_at}]}. Empty when none, or when the key's owner has restricted access.",
+    "operations": 1
+  },
+  {
     "name": "list_warmups",
     "title": "List warm-ups",
     "description": "List the workspace's email warm-ups, the mailboxes eligible for warm-up (with a reason when not), and current pricing: {data, eligible, pricing}.",
@@ -1773,6 +1935,12 @@
     "name": "list_workspace_roles",
     "title": "List workspace roles",
     "description": "List custom roles with their object/field permissions and assignment counts. Returns {data: CustomRole[]}.",
+    "operations": 1
+  },
+  {
+    "name": "lookup_prospects_by_linkedin",
+    "title": "Find prospects by LinkedIn URL",
+    "description": "Check which of up to 100 LinkedIn profile URLs are already people in the workspace. Returns {data: [{linkedin_slug, id, full_name, status, has_email, has_phone, contact_enrichment_status, created_at}]}; a profile that is absent is not in the workspace. Limited to 30 calls a minute per key.",
     "operations": 1
   },
   {
@@ -2178,6 +2346,12 @@
     "operations": 1
   },
   {
+    "name": "rank_prospects",
+    "title": "Rank prospects (AI, costs credits)",
+    "description": "Queue people for ranking: up to 500 prospect_ids, or scope replied for everyone who has replied. Runs in the background and spends credits per person when it runs. Returns {data: {queued}}; read results with list_prospect_rankings. 503 RANKING_DISABLED when ranking is off.",
+    "operations": 1
+  },
+  {
     "name": "refresh_prospect_images",
     "title": "Refresh prospect images",
     "description": "Re-fetch the prospect's photo and their company's logo. Returns {photo_updated, logo_updated, photo_url, logo_url, warnings}.",
@@ -2298,6 +2472,12 @@
     "operations": 1
   },
   {
+    "name": "save_campaign_plan",
+    "title": "Save campaign plan",
+    "description": "Replace a campaign's architect plan and the strategy in its memory. It does NOT change the campaign's workflow steps (use update_campaign for those). Returns {data: {saved_at, stored}}.",
+    "operations": 1
+  },
+  {
     "name": "scan_duplicate_records",
     "title": "Scan for duplicate records",
     "description": "Rescan all workspace prospects and organizations for duplicates now (can be slow). Returns {data: {prospects_scanned, organizations_scanned, new_candidates}}; read pairs with list_duplicate_records.",
@@ -2361,6 +2541,30 @@
     "name": "set_inbox_autopilot",
     "title": "Configure inbox autopilot",
     "description": "Set the workspace's inbox autopilot configuration. enabled is the master kill switch (false = do nothing). When enabled, the autopilot reads each inbound email reply, drafts a suggested reply in the rep's voice, and NOTIFIES the user to review/approve it — it NEVER auto-sends; a human approves every reply (via list_inbox_drafts + approve_inbox_draft). mode: 'off' suppresses entirely; 'auto_safe' and 'draft_all' both draft-and-notify (auto-send is disabled in v1). daily_cap is reserved for a future auto-send mode. Returns the saved {data: inboxAutopilot}.",
+    "operations": 1
+  },
+  {
+    "name": "set_organizations_account_type",
+    "title": "Set companies' account type",
+    "description": "Type up to 500 companies by hand (customer, prospect, supplier, partner, investor, competitor, own_company), or clear it with null. Max then relabels each company's people to match. Returns {data: {updated}}.",
+    "operations": 1
+  },
+  {
+    "name": "set_prospects_relationship",
+    "title": "Set people's relationship label",
+    "description": "Label up to 500 people by hand (client, prospect, supplier, partner, employee...), or clear the label with null. Labels such as client keep people out of prospecting. Returns {data: {updated}}.",
+    "operations": 1
+  },
+  {
+    "name": "set_reply_label",
+    "title": "Set a chat's reply label",
+    "description": "Correct how a reply is classified (interested, question, not_now, out_of_office...). Only the label changes: no pipeline move and no opt-out. category null clears it and Max classifies the reply again. The label holds until the next inbound message. Returns {data: {reply_category, reply_lane, ...}}.",
+    "operations": 1
+  },
+  {
+    "name": "set_reply_outcome",
+    "title": "Mark a reply interested or not interested",
+    "description": "Record the outcome of a conversation. interested labels the reply and moves the person to the Interested pipeline column (its entry rules then run, e.g. open a deal). not_interested OPTS THE PERSON OUT OF EVERY CAMPAIGN in the workspace, stops their running sequences and adds them to the exclusion list; this API cannot undo it, so confirm with the user first. Sends no message. Returns {data: {outcome, label, stage, campaigns}}.",
     "operations": 1
   },
   {
@@ -2578,6 +2782,12 @@
     "title": "Tasks (grouped)",
     "description": "Read tasks and propose new ones. Agents propose, humans dispose: you can create suggestions and drive accepted work forward, but only a human can approve or reject a suggestion. The workspace comes from your bearer token.\n\nActions (set \"action\": \"<one of>\"):\n  • list — List the workspace's tasks, newest first. Filter by prospect_id, session_id, status, and assignee. Use status:[\"suggested\"] to see what is waiting on human review. Returns {data: TaskDto[], nextCursor}. Paginated — pass nextCursor back as cursor; null means the last page.\n  • get — Get one task by UUID. Returns {data: TaskDto} — including `updatedAt`, which is the expected_version token you must pass to update or complete. 404 if the task is not in your workspace.\n  • get_thread — Read the Unibox conversation a task came out of, plus the prospect's contact card. Returns {data: {chatId, channel, person, company, messages[{direction, subject, text, sentAt}], totalMessages} | null, contact}. data is null when no conversation is behind the task. Read-only: nothing is marked read.\n  • create_suggestion — Propose a task for human review. Always creates it with status='suggested' — you cannot create an approved task, and there is no tool to approve one; a human does that in the UI. Pass dedup_key to make retries idempotent (a known key returns the stored task with deduplicated:true instead of creating a duplicate). Returns {data: TaskDto}.\n  • update — Edit a task's fields, or move it to in_progress / completed / cancelled. Requires expected_version — the `updatedAt` you last read (get it from tasks/get). If someone changed the task since you read it the call returns 409 with the current task: re-read it, re-apply your edit, then retry. You cannot set status to approved or rejected — only a signed-in human can review a suggestion. Returns {data: TaskDto}.\n  • complete — Mark an approved or in-progress task completed. Requires expected_version — the `updatedAt` you last read; a mismatch returns 409 with the current task. An unreviewed suggestion cannot be completed (409 invalid_transition): a human approves it first. Returns {data: TaskDto}.",
     "operations": 6
+  },
+  {
+    "name": "undo_placement_suggestions",
+    "title": "Undo automatic pipeline placements",
+    "description": "Take people Max placed automatically back off the pipeline: by suggestion_ids, or everyone placed since a time (max 500 per call). Returns {data: {undone, leftInPlace}}.",
+    "operations": 1
   },
   {
     "name": "unlink_icp",

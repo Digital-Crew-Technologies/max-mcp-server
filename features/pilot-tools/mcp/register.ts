@@ -44,6 +44,7 @@ import { registerPipelineTools } from "../pipeline/tools";
 import { registerAutomationTools } from "../automations/tools";
 import { registerPipelineWebhookTools } from "../pipeline-webhooks/tools";
 import { registerViewTools } from "../views/tools";
+import { registerClassificationTools } from "../classification/tools";
 import { registerWorkspaceAdminTools } from "../workspace-admin/tools";
 import { registerSalesOsTools } from "../sales-os/tools";
 import { registerAdminTools } from "../admin/tools";
@@ -118,13 +119,13 @@ const GROUPS: GroupDef[] = [
   {
     name: "campaigns",
     blurb:
-      "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; audience (lists and people: add/remove/sync); A/B tests; stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links.",
+      "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; the architect plan, follow-on campaigns and links between campaigns; per-step queue and history (why a step is not sending); audience (lists and people: add/remove/sync); A/B tests; stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links.",
     register: registerCampaignTools,
   },
   {
     name: "prospects",
     blurb:
-      "Individual people in the workspace: list, read, create, update, delete, bulk import/delete; per-prospect campaigns, activity, qualification, profile hooks, Claire enrichment and intelligence watchers; public share links; and a global workspace search.",
+      "Individual people in the workspace: list, read, create, update, delete, bulk import/delete; per-prospect campaigns, activity, qualification, profile hooks, Claire enrichment and intelligence watchers; possible duplicates and lookup by LinkedIn URL; public share links; and a global workspace search.",
     register: registerProspectTools,
   },
   {
@@ -139,7 +140,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "organizations",
     blurb:
-      "Companies in the workspace: list, read, create, update, delete, bulk import/delete, geographic stats and map points, public share links, and search for new companies (GetLeads first; Explorium for buyer intent, website keywords or number of locations).",
+      "Companies in the workspace: list, read, create, update, delete, bulk import/delete, geographic stats and map points, public share links, adding companies to a company list, finding people at chosen companies (costs credits), the ids of their people, and search for new companies (GetLeads first; Explorium for buyer intent, website keywords or number of locations).",
     register: (s) => {
       registerOrganizationTools(s);
       registerOrganizationSearchTools(s);
@@ -184,13 +185,13 @@ const GROUPS: GroupDef[] = [
   {
     name: "deliverability",
     blurb:
-      "Email deliverability and done-for-you mailboxes: inbox placement checks and warm-up health; email warm-up (list, price, settings, cancel, sync); Mailpool domains and orders (search, price, list, sync). Buying warm-up or mailboxes is only exposed when the deployment sets ENABLE_PURCHASE_TOOLS=true.",
+      "Email deliverability and done-for-you mailboxes: inbox placement checks, spam checks (read) and warm-up health; mailboxes that finished warm-up; email warm-up (list, price, settings, cancel, sync); Mailpool domains and orders (search, price, list, sync). Buying warm-up or mailboxes is only exposed when the deployment sets ENABLE_PURCHASE_TOOLS=true.",
     register: registerDeliverabilityTools,
   },
   {
     name: "unibox",
     blurb:
-      "Unified inbox: list and read LinkedIn + email conversations, update or archive a chat, read and send messages, send a new email; per-account channels and history-import (sync) rules, run and track a history sync, read one full message, and AI reply suggestions (costs 1 credit).",
+      "Unified inbox: list and read LinkedIn + email conversations, update or archive a chat, read and send messages, send a new email; per-account channels and history-import (sync) rules, run and track a history sync, read one full message, AI reply suggestions (costs 1 credit), and correcting a reply label or marking a reply interested / not interested (not interested opts the person out of every campaign).",
     register: registerUniboxTools,
   },
   {
@@ -214,7 +215,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "enrichment",
     blurb:
-      "Contact and company enrichment: Claire research on one prospect/organization or in bulk; paid email/phone/LinkedIn lookup and email verification (async jobs — poll status), a free cost preview, status and remaining quota.",
+      "Contact and company enrichment: Claire research on one prospect/organization or in bulk; paid email/phone/LinkedIn lookup and email verification (async jobs — poll status), a free cost preview, the Claire price list, status and remaining quota.",
     register: registerEnrichmentTools,
   },
   {
@@ -282,7 +283,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "analytics",
     blurb:
-      "Reporting: email tracking events, per-prospect engagement timeline, link-click detail, campaign engagement summary, workspace overview, conversation intelligence, 360° analytics for one person or organization, and workspace dashboard KPIs.",
+      "Reporting: email tracking events, per-prospect engagement timeline, link-click detail, campaign engagement summary, the people behind each funnel stage, workspace overview, conversation intelligence, 360° analytics for one person or organization, and workspace dashboard KPIs.",
     register: (s) => {
       registerEmailAnalyticsTools(s);
       registerDashboardTools(s);
@@ -297,7 +298,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "generate",
     blurb:
-      "AI generation helpers: generate a campaign workflow from a brief, preview a generated message for a prospect, and suggest campaign ideas for an audience.",
+      "AI generation helpers: generate a campaign workflow from a brief, preview a generated message for a prospect, write the prompt of a campaign step, and suggest campaign ideas for an audience.",
     register: registerAiAgentTools,
   },
   {
@@ -305,6 +306,12 @@ const GROUPS: GroupDef[] = [
     blurb:
       "Saved list views: named filter/sort/column presets per surface (prospects, organizations, campaigns, accounts, prospect-lists, pipeline, deals) — list, read, create, update, delete.",
     register: registerViewTools,
+  },
+  {
+    name: "classification",
+    blurb:
+      "Who people and companies are to the workspace, and how hot they are: relationship labels (client, prospect, supplier...) and company account types, set by hand or classified by Max (costs credits); the workspace's own domains; Max's suggestions for placing people in the pipeline (list, accept, reject, undo); and prospect ranking (checks, rank people, read rankings by tier).",
+    register: registerClassificationTools,
   },
   {
     name: "workspace",

@@ -81,3 +81,42 @@ export async function revokeOrganizationShareLink(token: string, id: string): Pr
     headers: authHeaders(token),
   });
 }
+
+// ── Company selections: add to a list, find people, people ids ───────────────
+
+// Both create a list. add-to-list has no idempotency key upstream, and
+// find-people starts a paid search, so neither retries.
+const CREATE_ONCE = { timeoutMs: 60_000, maxRetries: 0 };
+
+export async function addOrganizationsToList(
+  token: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`/api/v1/organizations/add-to-list`),
+    { method: "POST", headers: authHeaders(token), body: JSON.stringify(body) },
+    CREATE_ONCE,
+  );
+}
+
+export async function findPeopleAtOrganizations(
+  token: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`/api/v1/organizations/find-people`),
+    { method: "POST", headers: authHeaders(token), body: JSON.stringify(body) },
+    CREATE_ONCE,
+  );
+}
+
+export async function listOrganizationPeopleIds(
+  token: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/organizations/people-ids`), {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(body),
+  });
+}

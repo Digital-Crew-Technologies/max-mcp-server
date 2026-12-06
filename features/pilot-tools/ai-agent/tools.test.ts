@@ -97,3 +97,28 @@ describe("ai-agent tools", () => {
     expect(calledBody(fetchMock)).toEqual({ prompt: "3-step email" });
   });
 });
+
+describe("generate_step_prompt", () => {
+  it("requires a known channel", () => {
+    const schema = tool("generate_step_prompt").config.inputSchema as {
+      safeParse: (v: unknown) => { success: boolean };
+    };
+    expect(schema.safeParse({}).success).toBe(false);
+    expect(schema.safeParse({ channel: "send_sms" }).success).toBe(false);
+    expect(schema.safeParse({ channel: "send_email", locale: "fr" }).success).toBe(true);
+  });
+
+  it("POSTs the body once: a billed completion is never retried", async () => {
+    const f = mockFetch({ error: "boom" }, { status: 503 });
+    const res = await tool("generate_step_prompt").handler({
+      bearer_token: "t",
+      channel: "send_email",
+      step_number: 2,
+    });
+    expect(res.isError).toBe(true);
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/ai-agent/generate-step-prompt");
+    expect(calledBody(f)).toEqual({ channel: "send_email", step_number: 2 });
+  });
+});

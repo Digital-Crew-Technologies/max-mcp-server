@@ -138,3 +138,21 @@ describe("contact enrichment tools", () => {
     expect(calledBody(fetchMock)).toEqual({ list_id: UUID, fields: ["phone"] });
   });
 });
+
+describe("verification job list and Claire price list", () => {
+  it("list_email_verification_jobs GETs the jobs of one prospect", async () => {
+    const f = mockFetch({ data: [] });
+    await tool("list_email_verification_jobs").handler({ bearer_token: "t", prospect_id: UUID });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe("/api/v1/email-verification/jobs");
+    expect(calledUrl(f).searchParams.get("prospect_id")).toBe(UUID);
+  });
+
+  it("get_claire_enrich_quote is a read-only GET", async () => {
+    expect(tool("get_claire_enrich_quote").config.annotations).toEqual({ readOnlyHint: true });
+    const f = mockFetch({ data: { source: "reference" } });
+    await tool("get_claire_enrich_quote").handler({ bearer_token: "t" });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe("/api/v1/claire/enrich-quote");
+  });
+});

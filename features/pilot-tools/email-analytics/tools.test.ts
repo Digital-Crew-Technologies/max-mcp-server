@@ -135,3 +135,30 @@ describe("workspace analytics tools", () => {
     expect(url.searchParams.get("campaign_id")).toBe(UUID);
   });
 });
+
+describe("funnel stage leads", () => {
+  it("requires a known stage", () => {
+    const schema = tool("get_funnel_stage_leads").config.inputSchema as {
+      safeParse: (v: unknown) => { success: boolean };
+    };
+    expect(schema.safeParse({}).success).toBe(false);
+    expect(schema.safeParse({ stage: "won" }).success).toBe(false);
+    expect(schema.safeParse({ stage: "replied", limit: 201 }).success).toBe(false);
+  });
+
+  it("sends campaign_ids as repeated query params, without the token", async () => {
+    const f = mockFetch({ leads: [] });
+    await tool("get_funnel_stage_leads").handler({
+      bearer_token: "t",
+      stage: "meetings",
+      limit: 10,
+      campaign_ids: [UUID, UUID2],
+    });
+    const url = calledUrl(f);
+    expect(calledMethod(f)).toBe("GET");
+    expect(url.pathname).toBe("/api/v1/analytics/funnel-stage");
+    expect(url.searchParams.get("stage")).toBe("meetings");
+    expect(url.searchParams.getAll("campaign_ids")).toEqual([UUID, UUID2]);
+    expect(url.searchParams.has("bearer_token")).toBe(false);
+  });
+});

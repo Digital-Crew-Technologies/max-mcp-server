@@ -34,3 +34,16 @@ export async function suggestCampaignIdeas(token: string, body: Record<string, u
     SUGGEST_IDEAS_CONFIG,
   );
 }
+
+// One billed LLM completion: a retry would bill twice, so no retries.
+export async function generateStepPrompt(token: string, body: Record<string, unknown>): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`/api/v1/ai-agent/generate-step-prompt`),
+    {
+      method: "POST",
+      headers: authHeaders(token),
+      body: JSON.stringify(body),
+    },
+    SUGGEST_IDEAS_CONFIG,
+  );
+}

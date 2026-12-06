@@ -142,3 +142,35 @@ describe("unibox handlers", () => {
     expect(calledUrl(fetchMock).pathname).toBe("/api/v1/unibox/sync/progress");
   });
 });
+
+describe("reply label and outcome", () => {
+  it("set_reply_label PATCHes the category, and null clears it", async () => {
+    const f = mockFetch({ data: {} });
+    await tool("set_reply_label").handler({ bearer_token: "t", chat_id: CHAT, category: "not_now" });
+    expect(calledMethod(f)).toBe("PATCH");
+    expect(calledUrl(f).pathname).toBe(`/api/v1/unibox/chats/${CHAT}/reply-label`);
+    expect(calledBody(f)).toEqual({ category: "not_now" });
+
+    const g = mockFetch({ data: {} });
+    await tool("set_reply_label").handler({ bearer_token: "t", chat_id: CHAT, category: null });
+    expect(calledBody(g)).toEqual({ category: null });
+  });
+
+  it("set_reply_label needs the category key", () => {
+    const schema = tool("set_reply_label").config.inputSchema as {
+      safeParse: (v: unknown) => { success: boolean };
+    };
+    expect(schema.safeParse({ chat_id: CHAT }).success).toBe(false);
+    expect(schema.safeParse({ chat_id: CHAT, category: "spam" }).success).toBe(false);
+  });
+
+  it("set_reply_outcome is marked destructive and POSTs the outcome", async () => {
+    expect(tool("set_reply_outcome").config.annotations).toEqual({ destructiveHint: true });
+    expect(String(tool("set_reply_outcome").config.description)).toContain("EVERY CAMPAIGN");
+    const f = mockFetch({ data: {} });
+    await tool("set_reply_outcome").handler({ bearer_token: "t", chat_id: CHAT, outcome: "not_interested" });
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe(`/api/v1/unibox/chats/${CHAT}/reply-outcome`);
+    expect(calledBody(f)).toEqual({ outcome: "not_interested" });
+  });
+});

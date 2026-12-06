@@ -143,4 +143,26 @@ export function registerDeliverabilityTools(server: McpServer): void {
     inputSchema: S.syncMailpoolOrderSchema,
     ...toolHints.idempotent,
   }, async (input) => callApi(input.bearer_token, (t) => repo.syncMailpoolOrder(t, input.id)));
+
+  // ── Spam checks + warm-up readiness (read only) ───────────────────────────
+  server.registerTool("list_spam_checks", {
+    title: "List spam checks",
+    description: "List the content spam checks run on done-for-you mailboxes, with each report, plus which mailboxes can run one now (can_run, reason). Read only: a signed-in member starts a check in Max. Returns {data, mailboxes, fetched_at}.",
+    inputSchema: S.listSpamChecksSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.listSpamChecks(t)));
+
+  server.registerTool("get_spam_check", {
+    title: "Get spam check",
+    description: "Get one spam check with its report: {data: {id, email, state, provider_state, created_at, report}}. report is null until the check completes.",
+    inputSchema: S.getSpamCheckSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.getSpamCheck(t, input.id)));
+
+  server.registerTool("list_warmup_ready_mailboxes", {
+    title: "List mailboxes that finished warm-up",
+    description: "Mailboxes whose warm-up reached 45 warmed days in the last 14 days, so they are ready to send campaigns: {data: [{id, email, account_id, ready_at}]}. Empty when none, or when the key's owner has restricted access.",
+    inputSchema: S.listWarmupReadyMailboxesSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.listWarmupReadyMailboxes(t)));
 }

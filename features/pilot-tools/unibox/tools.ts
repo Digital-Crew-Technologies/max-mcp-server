@@ -103,4 +103,20 @@ export function registerUniboxTools(server: McpServer): void {
     inputSchema: S.getSyncProgressSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) => repo.getSyncProgress(t)));
+
+  server.registerTool("set_reply_label", {
+    title: "Set a chat's reply label",
+    description: "Correct how a reply is classified (interested, question, not_now, out_of_office...). Only the label changes: no pipeline move and no opt-out. category null clears it and Max classifies the reply again. The label holds until the next inbound message. Returns {data: {reply_category, reply_lane, ...}}.",
+    inputSchema: S.setReplyLabelSchema,
+    ...toolHints.idempotent,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.setReplyLabel(t, input.chat_id, input.category)));
+
+  server.registerTool("set_reply_outcome", {
+    title: "Mark a reply interested or not interested",
+    description: "Record the outcome of a conversation. interested labels the reply and moves the person to the Interested pipeline column (its entry rules then run, e.g. open a deal). not_interested OPTS THE PERSON OUT OF EVERY CAMPAIGN in the workspace, stops their running sequences and adds them to the exclusion list; this API cannot undo it, so confirm with the user first. Sends no message. Returns {data: {outcome, label, stage, campaigns}}.",
+    inputSchema: S.setReplyOutcomeSchema,
+    ...toolHints.destructive,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.setReplyOutcome(t, input.chat_id, input.outcome)));
 }

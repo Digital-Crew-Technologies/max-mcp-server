@@ -211,3 +211,34 @@ describe("deliverability handlers", () => {
     }
   });
 });
+
+describe("spam checks and warm-up readiness", () => {
+  const schema = (n: string) => tool(n).config.inputSchema as { safeParse: (v: unknown) => { success: boolean } };
+
+  it("registers the two spam-check reads but no tool that runs or deletes a check", () => {
+    const names = capture().map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(["list_spam_checks", "get_spam_check", "list_warmup_ready_mailboxes"]));
+    expect(names.filter((n) => /spam/.test(n)).sort()).toEqual(["get_spam_check", "list_spam_checks"]);
+  });
+
+  it("list_spam_checks GETs the collection and is read-only", async () => {
+    expect(tool("list_spam_checks").config.annotations).toEqual({ readOnlyHint: true });
+    const f = mockFetch({ data: [], mailboxes: [] });
+    await tool("list_spam_checks").handler({ bearer_token: "t" });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe("/api/v1/deliverability/spam-checks");
+  });
+
+  it("get_spam_check rejects an id the route would refuse and encodes a valid one", async () => {
+    expect(schema("get_spam_check").safeParse({ id: "a/b" }).success).toBe(false);
+    const f = mockFetch({ data: {} });
+    await tool("get_spam_check").handler({ bearer_token: "t", id: "chk_1-A" });
+    expect(calledUrl(f).pathname).toBe("/api/v1/deliverability/spam-checks/chk_1-A");
+  });
+
+  it("list_warmup_ready_mailboxes GETs /warmup/ready", async () => {
+    const f = mockFetch({ data: [] });
+    await tool("list_warmup_ready_mailboxes").handler({ bearer_token: "t" });
+    expect(calledUrl(f).pathname).toBe("/api/v1/warmup/ready");
+  });
+});

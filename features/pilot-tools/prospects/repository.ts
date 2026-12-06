@@ -198,3 +198,21 @@ export async function revokePeopleShareLink(token: string): Promise<Response> {
 export async function searchWorkspace(token: string, params: Record<string, unknown>): Promise<Response> {
   return fetchWithRetry(apiUrl(`/api/v1/search${buildQuery(params)}`), { headers: authHeaders(token) });
 }
+
+// ── Duplicates and LinkedIn lookup ───────────────────────────────────────────
+
+export async function listProspectDuplicates(token: string, id: string): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/prospects/${encodeURIComponent(id)}/duplicates`), {
+    headers: authHeaders(token),
+  });
+}
+
+// A read, sent as POST only to carry the URL list. Upstream allows 30 calls a
+// minute per API key.
+export async function lookupProspectsByLinkedin(token: string, urls: string[]): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/prospects/lookup`), {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ linkedin_urls: urls }),
+  });
+}
