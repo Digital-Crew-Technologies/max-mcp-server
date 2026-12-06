@@ -1,4 +1,5 @@
 import { callApi, strip, toolHints, type McpServer } from "../shared";
+import { registerRegistryTools } from "./registry";
 import * as repo from "./repository";
 import * as S from "./schema";
 import { toPublishableShape } from "../mcp/publishable-schema";
@@ -191,4 +192,7 @@ export function registerEnrichmentTools(server: McpServer): void {
     },
     async (input) => callApi(input.bearer_token, (t) => repo.getClaireEnrichQuote(t)),
   );
+
+  // ── Legal registry (Pappers) ───────────────────────────────────────────────
+  registerRegistryTools(server);
 }

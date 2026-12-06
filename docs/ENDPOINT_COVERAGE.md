@@ -8,7 +8,7 @@ reach, and which ones are left out on purpose". It replaces
 [`ENDPOINT_CHECKLIST.md`](ENDPOINT_CHECKLIST.md), a snapshot from the 64-tool era.
 The machine-generated list of every tool is [`tools.json`](tools.json).
 
-**Counts:** 494 tools carrying 520 operations with every flag on; 508 operations
+**Counts:** 499 tools carrying 525 operations with every flag on; 513 operations
 with the flags off. By default they are published as 47 tools (see
 [ADR-006](adr/006-grouped-by-default-and-client-cap.md)).
 
@@ -86,7 +86,7 @@ Paths are relative to `/api/v1`.
 
 ## Added on 2026-12-06
 
-35 operations that accept a scoped workspace API key and had no tool. Paths are
+40 operations that accept a scoped workspace API key and had no tool. Paths are
 relative to `/api/v1`.
 
 | Domain (group) | Tools → endpoints |
@@ -99,6 +99,7 @@ relative to `/api/v1`.
 | Unibox (`unibox`) | `set_reply_label` → PATCH unibox/chats/{id}/reply-label · `set_reply_outcome` → POST …/reply-outcome (`not_interested` opts the person out of every campaign; marked destructive) |
 | Analytics (`analytics`) | `get_funnel_stage_leads` → GET analytics/funnel-stage |
 | Enrichment (`enrichment`) | `list_email_verification_jobs` → GET email-verification/jobs · `get_claire_enrich_quote` → GET claire/enrich-quote (reference prices with an API key) |
+| Legal registry (`enrichment`) | Pappers, France plus nine European countries: `get_registry_status` → GET enrichment/registry/status · `get_organization_registry` → GET enrichment/registry/organization/{id} (free read) · `search_organization_registry` → the same GET with `?search=1` (billed per result) · `enrich_organization_from_registry` → POST enrichment/registry/organization/{id} (billed per record) · `list_registry_events` → GET enrichment/registry/events. The read and the billed search share one route upstream; they are two tools so a read can never bill, and the two billed calls never retry. |
 | AI (`generate`) | `generate_step_prompt` → POST ai-agent/generate-step-prompt (costs credits; never retried) |
 
 ## Not exposed, by design
@@ -168,10 +169,16 @@ tool mid-conversation. See `shared/auth/max-api-key.ts`.
 - **Key-capable endpoints with no tool yet.** These accept an API key but are
   not wrapped: organizations/ids · organizations/search/linkedin/create-list ·
   prospect-lists/getleads/count, /preview, /linkedin/search-accounts,
-  /linkedin/connections/create-list · enrichment/organization/{id}/review and
-  enrichment/registry/* (the registry lookups cost Pappers credits, including
-  one GET) · meeting-hub/sessions/{id}/chapters/{index} (legacy-workspace
+  /linkedin/connections/create-list · enrichment/organization/{id}/review ·
+  meeting-hub/sessions/{id}/chapters/{index} (legacy-workspace
   sessions only). Not yet checked for API-key support: mailpool domain
   management (DNS, renewals, transfers, mailbox profile), integrations/*/status,
   api-integrations/*, csv-imports/*, onboarding/*, max-settings/voice,
   workspace-ai-models, workspace-ai-usage and the remaining workspace reads.
+- **Legal registry (Pappers): what the API itself does not offer.** No tool can
+  do these because max-agent has no route for them: remove a saved record
+  (fetching the right number replaces a wrong one), search by anything other
+  than the company's saved name, enrich several companies in one call, refresh
+  records on a schedule, or filter and page the events list (it returns the 100
+  newest). max-agent's Pappers client can also read filed annual accounts and
+  search BODACC notices and filed documents, with no route in front of them.

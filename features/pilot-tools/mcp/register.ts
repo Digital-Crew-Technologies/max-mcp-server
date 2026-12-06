@@ -215,7 +215,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "enrichment",
     blurb:
-      "Contact and company enrichment: Claire research on one prospect/organization or in bulk; paid email/phone/LinkedIn lookup and email verification (async jobs — poll status), a free cost preview, the Claire price list, status and remaining quota.",
+      "Contact and company enrichment: Claire research on one prospect/organization or in bulk; paid email/phone/LinkedIn lookup and email verification (async jobs — poll status), a free cost preview, the Claire price list, status and remaining quota; and the legal company registry (Pappers: France plus nine European countries) — read a company's saved record, search the register by name and fetch a record (both cost credits), and list registry events such as insolvency proceedings or filed accounts.",
     register: registerEnrichmentTools,
   },
   {

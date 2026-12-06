@@ -834,6 +834,12 @@
     "operations": 1
   },
   {
+    "name": "enrich_organization_from_registry",
+    "title": "Fetch and save a company's legal registry record (costs credits)",
+    "description": "CHARGES CREDITS (cost.record_credits in get_organization_registry) once the registry served the record. Fetches the record of company_number from the country's register and saves it on the organization, replacing any earlier one. Confirm the number with the user first. Never retry blindly: after an error or timeout, read get_organization_registry to see whether it was saved. Returns {data: record}. Errors: 422 REGISTRY_INVALID_SIREN / REGISTRY_INVALID_NUMBER / REGISTRY_COUNTRY_NOT_COVERED, 404 REGISTRY_COMPANY_NOT_FOUND (not charged), 402 REGISTRY_INSUFFICIENT_CREDITS, 429 REGISTRY_RATE_LIMITED.",
+    "operations": 1
+  },
+  {
     "name": "enrich_prospect",
     "title": "Enrich a prospect with Claire research",
     "description": "Run Claire deep-research on a prospect and save the result onto the record. SYNCHRONOUS — waits for Claire (may take 30-180s) and returns {status} ('complete' with the research, 'skipped' if the prospect has no name, or 'busy' if another enrichment is already running). Counts against the workspace's daily enrichment quota; returns a 429 quota error when exhausted. Set force=true to re-enrich an already-complete record. Call this BEFORE crafting personalized outreach.",
@@ -1236,6 +1242,12 @@
     "operations": 1
   },
   {
+    "name": "get_organization_registry",
+    "title": "Get a company's legal registry record",
+    "description": "Free read of what is saved for a company: {data: {siren, record, country, uncovered_country, cost}}. record holds the legal profile (name, legal form, activity code, VAT number, founding date, capital, headcount band, address, open insolvency proceeding, officers), revenue / net income / headcount per year, and up to 50 dated events; null when the company was never enriched. cost gives the price of a search and of a record in credits. Calls no registry and charges nothing.",
+    "operations": 1
+  },
+  {
     "name": "get_organization_share_link",
     "title": "Get organization share link",
     "description": "Read an organization's public share link: { data: { token, enabled, view_count, ... } | null }. Public URL is <app>/share/<token>. Owner or workspace admin only.",
@@ -1293,6 +1305,12 @@
     "name": "get_prospect_share_link",
     "title": "Get prospect share link",
     "description": "Get a prospect's public share link {token, enabled, view_count} or null. Owner or admin only.",
+    "operations": 1
+  },
+  {
+    "name": "get_registry_status",
+    "title": "Get legal registry status",
+    "description": "Whether legal-registry enrichment (Pappers) is switched on for this deployment: {data: {configured}}. When false, every other registry tool answers REGISTRY_NOT_CONFIGURED.",
     "operations": 1
   },
   {
@@ -1833,6 +1851,12 @@
     "name": "list_ranking_checks",
     "title": "List prospect ranking checks",
     "description": "The questions Max scores each person against to rank them (hot, warm, cool, cold). Returns {data: RankingCheck[], meta: {max_active}}. An admin edits them in Max.",
+    "operations": 1
+  },
+  {
+    "name": "list_registry_events",
+    "title": "List legal registry events",
+    "description": "Registry events of every enriched company in the workspace, newest first (max 100): {data: [{kind, sourceType, occurredAt, detail, organizationId, companyName}]}. kind is company_created, corporate_change, business_transfer, insolvency_proceeding, accounts_filed, company_struck_off or other. Events are as of each company's last fetch; there is no scheduled refresh.",
     "operations": 1
   },
   {
@@ -2493,6 +2517,12 @@
     "name": "search_mailpool_domains",
     "title": "Search Mailpool domains",
     "description": "Check availability and annual price of a domain name across TLDs, plus suggestions and mailbox pricing. Read-only; buys nothing.",
+    "operations": 1
+  },
+  {
+    "name": "search_organization_registry",
+    "title": "Search the legal registry by company name (costs credits)",
+    "description": "CHARGES CREDITS per result returned (up to 5; see cost.search_credits_max in get_organization_registry). Searches a country's register for companies whose name matches this company's saved name and returns {data: {candidates: [{siren, name, legalForm, activity, postalCode, city, foundedOn, ceased}], ...}}; siren is the company number to pass on. Nothing is saved. Show the candidates to the user and let them choose: a wrong match attaches another company's data. Skip it when the user already gave the number. 429 REGISTRY_RATE_LIMITED after 200 registry calls a day.",
     "operations": 1
   },
   {
