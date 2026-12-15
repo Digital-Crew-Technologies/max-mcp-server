@@ -22,7 +22,21 @@ export function oracleAgent(task: Task): Agent {
       if (!call) throw new Error(`operation "${name}" is not in the ${session.profile.id} catalog`);
       session.step();
       const result = await session.call(call.name, call.args);
-      return { ok: !result.isError, data: parse(result.text), text: result.text };
+      const data = parse(result.text);
+      if (result.isError || data === null || typeof data !== "object") return { ok: !result.isError, data, text: result.text };
+      // A lean catalog may cut long lists and drop empty ones. The oracle asks
+      // for whole lists, so it follows the continuation the result carries.
+      if (data.data === undefined && ("count" in data || "nextCursor" in data || "page" in data)) data.data = [];
+      for (let pages = 0; data._page?.next && pages < 20; pages++) {
+        const next = session.profile.resolve(data._page.next.operation, data._page.next.arguments ?? {});
+        if (!next) break;
+        session.step();
+        const more = parse((await session.call(next.name, next.args)).text);
+        const list = data._page.list ?? "data";
+        data[list] = [...(data[list] ?? []), ...(more?.[list] ?? [])];
+        data._page = more?._page;
+      }
+      return { ok: true, data, text: result.text };
     };
     const api: OracleApi = {
       async op(name, args = {}) {
