@@ -24,6 +24,7 @@
 - `middleware.ts` (+ `middleware.test.ts`): authentication gateway in front of `/mcp` and `/chat`.
 - `features/pilot-tools/<domain>/`: one domain per folder, usually `tools.ts` (registration), `schema.ts` (Zod), `repository.ts` (API calls), `tools.test.ts`.
 - `features/pilot-tools/mcp/register.ts`: registration entry point and the `GROUPS` list (one grouped tool per domain).
+- `features/pilot-tools/mcp/light/`: the `light` catalog profile (`?catalog=light` or `X-MCP-Catalog: light` on `/mcp`, default `full`): search, schema lookup and two dispatchers over the same operations. `features/pilot-tools/mcp/catalog.ts` registers the profile a request asked for. See ADR-008.
 - `features/pilot-tools/shared.ts`, `http.ts`, `circuit-breaker.ts`, `dead-letter.ts`: HTTP client, retries, circuit breaker, dead-letter queue.
 - `features/workspace-profile/`: workspace profile tools.
 - `shared/auth/`, `shared/http/`: Max API keys, gateway scope, Digital Crew client, chat rate limit.
@@ -33,6 +34,7 @@
 ## Rules
 - Adding, renaming or removing a tool: run `pnpm docs:tools` and commit `docs/tools.json` and the README table (between `<!-- TOOLS:START -->` and `<!-- TOOLS:END -->`). Do not edit these two outputs by hand: `docs:check` fails CI when they drift.
 - Grouped mode is the default (`GROUPED_TOOLS` unset). A grouped tool name must not contain `_`. The default catalog must fit in 101 tools (`MCP_TOOL_BUDGET` = 128 − 27 slots max-agent reserves for its own tools, `features/pilot-tools/mcp/client-cap.ts`). `test/contract/tool-inventory.test.ts` checks it. See ADR-006.
+- The light catalog must fit in 10 tools and 4,000 tokens of definitions and must reach every full-catalog operation (`test/contract/light-catalog.test.ts`). Do not change the `full` catalog's shape or `_meta` when working on light: max-agent depends on them.
 - Input schemas must stay visible once published by the MCP SDK (`test/contract/published-schema.test.ts`). After a schema change, check that this test passes.
 - Sensitive tools sit behind a flag, off by default: purchases (`ENABLE_PURCHASE_TOOLS`), admin (`ENABLE_ADMIN_TOOLS`), webhook simulators (`ENABLE_WEBHOOK_SIMULATORS`). Do not remove these safeguards and do not turn them on by default.
 - Authentication: a bearer token per request. The fallback to an environment token is only active when `ALLOW_ENV_TOKEN_FALLBACK=true` (ADR-002). Do not make it a default.

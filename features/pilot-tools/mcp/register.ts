@@ -49,6 +49,9 @@ import { registerWorkspaceAdminTools } from "../workspace-admin/tools";
 import { registerSalesOsTools } from "../sales-os/tools";
 import { registerAdminTools } from "../admin/tools";
 import { registerWebhookTools } from "../webhooks/tools";
+import { registerWorkspaceProfileTools } from "../../workspace-profile/mcp/register";
+import { registerLightCatalog } from "./light/tools";
+import type { CatalogProfile } from "./light/profile";
 
 /**
  * Tool registration entry point.
@@ -333,9 +336,33 @@ function registerAllFlat(server: McpServer): void {
   registerLinkedinTools(server);
 }
 
-export function registerPilotMcpTools(server: McpServer): void {
-  const mode = resolveToolMode();
+/**
+ * `catalog: "light"` registers the WHOLE light catalog instead (a handful of
+ * tools over the same operations, workspace profile included — do not also
+ * call registerWorkspaceProfileTools). Omitted or "full" is the catalog below,
+ * unchanged. A connection picks one with `?catalog=` / `X-MCP-Catalog`; see
+ * ./catalog.ts and ADR-008.
+ */
+export type RegisterOptions = { catalog?: CatalogProfile };
 
+export function registerPilotMcpTools(
+  server: McpServer,
+  options: RegisterOptions = {},
+): void {
+  if (options.catalog === "light") {
+    // Light indexes the grouped catalog whatever GROUPED_TOOLS says, so its
+    // operation ids do not depend on a deployment's packaging choice.
+    registerLightCatalog(server, registerWorkspaceProfileTools, registerGroupedCatalog);
+    return;
+  }
+  registerFullCatalog(server, resolveToolMode());
+}
+
+/** One stable function: the light index is cached per registrar. */
+const registerGroupedCatalog = (server: McpServer): void =>
+  registerFullCatalog(server, "grouped");
+
+function registerFullCatalog(server: McpServer, mode: ToolMode): void {
   if (mode === "flat") {
     registerAllFlat(server);
   } else if (mode === "linkedin-only") {

@@ -45,3 +45,71 @@ describe("POST /mcp", () => {
     expect(res.status).toBe(200);
   });
 });
+
+// The catalog profile is chosen per request (ADR-008): `?catalog=light|full`
+// or `X-MCP-Catalog`, default `full`.
+describe("POST /mcp catalog profile", () => {
+  const list = async (url: string, headers: Record<string, string> = {}) => {
+    const res = await POST(
+      new Request(url, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          ...headers,
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      }),
+    );
+    const text = await res.text();
+    const json = text.startsWith("{")
+      ? text
+      : (text.split("\n").find((l) => l.startsWith("data:")) ?? "").slice(5);
+    return { status: res.status, payload: JSON.parse(json) };
+  };
+  const names = (payload: { result: { tools: Array<{ name: string }> } }) =>
+    payload.result.tools.map((t) => t.name);
+
+  const LIGHT = [
+    "search_operations",
+    "get_operation_schemas",
+    "get_data",
+    "run_operation",
+    "get_workspace_profile",
+    "search_workspace",
+    "list_campaigns",
+    "list_deals",
+    "list_chats",
+  ];
+
+  it("serves the full catalog by default", async () => {
+    const { status, payload } = await list("https://mcp.example/mcp");
+    expect(status).toBe(200);
+    expect(names(payload)).toContain("deals");
+    expect(names(payload)).not.toContain("search_operations");
+    expect(names(payload).length).toBeGreaterThan(40);
+  }, 20_000);
+
+  it("serves the light catalog for ?catalog=light", async () => {
+    const { status, payload } = await list("https://mcp.example/mcp?catalog=light");
+    expect(status).toBe(200);
+    expect(names(payload)).toEqual(LIGHT);
+  }, 20_000);
+
+  it("serves the light catalog for the X-MCP-Catalog header", async () => {
+    const { payload } = await list("https://mcp.example/mcp", { "X-MCP-Catalog": "light" });
+    expect(names(payload)).toEqual(LIGHT);
+  }, 20_000);
+
+  it("serves the full catalog for ?catalog=full", async () => {
+    const { payload } = await list("https://mcp.example/mcp?catalog=full", { "X-MCP-Catalog": "light" });
+    expect(names(payload)).toContain("deals");
+  }, 20_000);
+
+  it("answers an unknown catalog with a 400 that names the valid ones", async () => {
+    const { status, payload } = await list("https://mcp.example/mcp?catalog=lite");
+    expect(status).toBe(400);
+    expect(payload.error.code).toBe(-32602);
+    expect(payload.error.message).toContain("catalog=light");
+  });
+});
