@@ -87,11 +87,12 @@ async function run(): Promise<void> {
   let tasks: Task[] = all;
   const tiers = flag("tiers")?.split(",");
   if (tiers) tasks = tasks.filter((t) => tiers.includes(t.spec.tier));
-  const only = flag("tasks")?.split(",");
-  if (only) tasks = tasks.filter((t) => only.includes(t.spec.id) || only.includes(t.spec.template));
+  // The sample defines the population; --tasks then narrows within it.
   const sampleSize = flag("sample") ? Number(flag("sample")) : null;
   const sampleSeed = Number(flag("seed") ?? 1);
   if (sampleSize) tasks = sampleTasks(tasks, sampleSize, sampleSeed);
+  const only = flag("tasks")?.split(",");
+  if (only) tasks = tasks.filter((t) => only.includes(t.spec.id) || only.includes(t.spec.template));
 
   const out = flag("out") ?? join("benchmark", "runs", flag("name") ?? "latest");
   mkdirSync(out, { recursive: true });
