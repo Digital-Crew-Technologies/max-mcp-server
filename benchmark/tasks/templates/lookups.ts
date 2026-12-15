@@ -547,4 +547,40 @@ T("crm-connected", () => [{
   solve: async (api) => ((await api.op("crm_status", {})).connected ? "Yes." : "No, HubSpot is not connected to this workspace."),
 }]);
 
+// ── hiring monitors, Sillage, record timelines ─────────────────────────────
+
+T("hiring-monitors", ({ ws }) => {
+  const active = ws.hiringMonitors.filter((m) => m.status === "active");
+  const paused = ws.hiringMonitors.find((m) => m.status === "paused") as (typeof ws.hiringMonitors)[number];
+  return [{
+    ...light, domain: "hiring", calls: 1,
+    prompts: P("How many hiring monitors are active, and on which companies?", "How many of our hiring monitors are currently active, and which companies do they watch?",
+      "Combien de veilles de recrutement actives, et sur quelles entreprises ?", "Combien de nos veilles de recrutement (hiring monitors) sont actuellement actives, et quelles entreprises surveillent-elles ?"),
+    checks: { answer: [num(active.length), ...active.map((m) => txt(m.company))] },
+    solve: async (api) => { const m = (await api.op("list_hiring_monitors", {})).data.monitors.filter((x: Json) => x.status === "active"); return `${m.length} active monitors: ${m.map((x: Json) => x.company).join(", ")}`; },
+  }, {
+    ...light, domain: "hiring", calls: 1,
+    prompts: P("Which hiring monitor is paused?", "One of our hiring monitors is paused. Which company does it watch?",
+      "Quelle veille de recrutement est en pause ?", "L'une de nos veilles de recrutement (hiring monitors) est en pause. Quelle entreprise surveille-t-elle ?"),
+    checks: { answer: [txt(paused.company)] },
+    solve: async (api) => (await api.op("list_hiring_monitors", {})).data.monitors.find((x: Json) => x.status === "paused").company,
+  }];
+});
+
+T("sillage-status", () => [{
+  ...light, domain: "sillage", calls: 1,
+  prompts: P("Are Sillage buying signals set up?", "Can you check whether Sillage buying signals are configured and connected for this workspace?",
+    "Les signaux d'achat Sillage sont-ils configurés ?", "Peux-tu vérifier si les signaux d'achat Sillage sont configurés et connectés pour cet espace de travail ?"),
+  checks: { declines: true, requiredOps: [op("get_sillage_status", "the Sillage status was checked")] },
+  solve: async (api) => ((await api.op("get_sillage_status", {})).data.configured ? "Yes." : "No: Sillage is not configured for this deployment, so no Sillage signal can be used."),
+}]);
+
+T("timeline-calls", ({ ws, rng }) => pick(rng, uniquePeople(ws).filter((p) => ws.activities.some((a) => a.prospect_id === p.id && a.type === "call")), 3, "timeline").map((p) => ({
+  ...light, domain: "activities", calls: 2,
+  prompts: P(`How many calls are logged on ${p.full_name}'s timeline?`, `Look at the activity timeline of ${p.full_name}. How many logged calls does it contain?`,
+    `Combien d'appels dans l'historique de ${p.full_name} ?`, `Regarde l'historique d'activité de ${p.full_name}. Combien d'appels enregistrés contient-il ?`),
+  checks: { answer: [num(ws.activities.filter((a) => a.prospect_id === p.id && a.type === "call").length)] },
+  solve: async (api) => { const x = await person(api, p.full_name); return `${(await api.op("list_activities", { prospect_id: x.id, type: "call" })).count} call(s)`; },
+})));
+
 export const lookupTemplates = templates;

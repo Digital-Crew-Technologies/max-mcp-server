@@ -719,12 +719,12 @@ route("cancel_meeting", "POST /calendar/meetings/:id/cancel", ({ ws, p, body }) 
 }, true);
 
 // Booking pages
-route("list_meeting_links", "GET /meeting-links", ({ ws }) => ok({ data: ws.meetingLinks.map((l) => ({ ...l, lead_counts: { booked: ws.submissions.filter((s) => s.meeting_link_id === l.id && s.status === "booked").length, total: ws.submissions.filter((s) => s.meeting_link_id === l.id).length } })), calendars: [] }));
-route("get_meeting_link", "GET /meeting-links/:id", ({ ws, p }) => {
+route("list_meeting_links", "GET /booking-links", ({ ws }) => ok({ data: ws.meetingLinks.map((l) => ({ ...l, lead_counts: { booked: ws.submissions.filter((s) => s.meeting_link_id === l.id && s.status === "booked").length, total: ws.submissions.filter((s) => s.meeting_link_id === l.id).length } })), calendars: [] }));
+route("get_meeting_link", "GET /booking-links/:id", ({ ws, p }) => {
   const l = ws.meetingLinks.find((x) => x.id === p.id);
   return l ? ok({ data: l, calendars: [], team: ws.members.map((m) => ({ user_id: m.user_id, name: m.name })) }) : notFound("Meeting link", p.id);
 });
-route("update_meeting_link", "PATCH /meeting-links/:id", ({ ws, p, body }) => {
+route("update_meeting_link", "PATCH /booking-links/:id", ({ ws, p, body }) => {
   const l = ws.meetingLinks.find((x) => x.id === p.id);
   if (!l) return notFound("Meeting link", p.id);
   for (const key of ["title", "description", "duration_minutes", "locale", "is_active", "time_zone"] as const) {
@@ -733,7 +733,7 @@ route("update_meeting_link", "PATCH /meeting-links/:id", ({ ws, p, body }) => {
   l.updated_at = tick(ws);
   return ok({ data: l });
 }, true);
-route("list_meeting_link_submissions", "GET /meeting-links/:id/submissions", ({ ws, p }) => ok({ data: ws.submissions.filter((s) => s.meeting_link_id === p.id) }));
+route("list_meeting_link_submissions", "GET /booking-links/:id/submissions", ({ ws, p }) => ok({ data: ws.submissions.filter((s) => s.meeting_link_id === p.id) }));
 
 // Analytics
 const dayBound = (value: string | null): string | null => (value ? isoDay(new Date(value)) : null);
@@ -1073,6 +1073,46 @@ route("add_sales_os_desktop_item", "POST /sales-os/items", ({ ws, body }) => {
   const item = { id: newId(ws), type: String(body.type), text: typeof body.text === "string" ? body.text : undefined, name: typeof body.name === "string" ? body.name : undefined, href: typeof body.href === "string" ? body.href : undefined, color: typeof body.color === "string" ? body.color : undefined, folder_id: String(body.folder_id ?? "root") };
   ws.desktopItems.push(item);
   return ok({ data: item }, 201);
+}, true);
+
+// Hiring monitors, Sillage (not configured in the fixture), memory graph, record timelines
+route("get_hiring_connection", "GET /hiring/connection", () => ok({ data: { configured: true, connection_mode: "collection_only" } }));
+route("list_hiring_monitors", "GET /hiring", ({ ws }) => ok({ data: { configured: true, connection_mode: "collection_only", has_more: false, snapshots_limited: false, monitors: ws.hiringMonitors, signals: [] } }));
+route("get_hiring_monitor", "GET /hiring/:id", ({ ws, p }) => {
+  const m = ws.hiringMonitors.find((x) => x.id === p.id);
+  return m ? ok({ data: { monitor: m, connection_mode: "collection_only", run: null, evaluation: null, signals: [] } }) : notFound("Hiring monitor", p.id);
+});
+route("get_sillage_status", "GET /sillage/status", () => ok({ data: { configured: false, workspace: null, setup_state: null } }));
+route("search_memory_graph", "GET /memory-graph/search", ({ ws, q }) => {
+  const text = q.get("query") ?? q.get("q");
+  return ok({ results: [
+    ...ws.prospects.filter((x) => matches(x.full_name, text)).slice(0, 20).map((x) => ({ id: `person:${x.id}`, kind: "person", label: x.full_name, detail: `${x.title} · ${x.company_name}`, href: `/prospects/${x.id}` })),
+    ...ws.organizations.filter((o) => matches(o.name, text)).slice(0, 20).map((o) => ({ id: `organization:${o.id}`, kind: "organization", label: o.name, detail: o.industry, href: `/organizations/${o.id}` })),
+  ] });
+});
+route("create_memory_graph_note", "POST /memory-graph/notes", ({ ws, body }) => {
+  const record = String(body.record ?? "");
+  const [kind, id] = record.split(":");
+  const known = kind === "person" ? ws.prospects.some((x) => x.id === id) : kind === "organization" ? ws.organizations.some((o) => o.id === id) : false;
+  if (!known) return fail(404, "NOT_FOUND", "The record is not in this workspace. Use a node id such as person:<uuid> from search_memory_graph.");
+  const note = { id: newId(ws), record, body: String(body.body ?? ""), createdAt: tick(ws) };
+  ws.memoryNotes.push(note);
+  return ok({ note: { ...note, mentions: [], author: "api_key", updatedAt: note.createdAt } }, 201);
+}, true);
+route("list_activities", "GET /activities", ({ ws, q }) => {
+  if (!q.get("prospect_id") && !q.get("organization_id") && !q.get("deal_id")) return fail(400, "validation_error", "Give at least one of prospect_id, organization_id, deal_id.");
+  if (q.get("prospect_id") && !ws.prospects.some((x) => x.id === q.get("prospect_id"))) return notFound("Prospect", String(q.get("prospect_id")));
+  const items = ws.activities.filter((a) => (!q.get("prospect_id") || a.prospect_id === q.get("prospect_id")) && (!q.get("organization_id") || a.organization_id === q.get("organization_id")) && (!q.get("deal_id") || a.deal_id === q.get("deal_id")) && (!q.get("type") || a.type === q.get("type")))
+    .sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned) || (a.occurred_at < b.occurred_at ? 1 : -1));
+  return ok(paginate(items, q, 30));
+});
+route("create_activity_note", "POST /activities/notes", ({ ws, body }) => {
+  const person = ws.prospects.find((x) => x.id === body.prospect_id);
+  if (body.prospect_id && !person) return notFound("Prospect", String(body.prospect_id));
+  if (!body.prospect_id && !body.organization_id && !body.deal_id) return fail(400, "validation_error", "Give at least one of prospect_id, organization_id, deal_id.");
+  const activity = { id: newId(ws), type: "note", subject: typeof body.subject === "string" ? body.subject : null, body: String(body.body ?? ""), occurred_at: tick(ws), actor_type: "api_key", is_pinned: false, prospect_id: person?.id ?? null, organization_id: typeof body.organization_id === "string" ? body.organization_id : person?.organization_id ?? null, deal_id: typeof body.deal_id === "string" ? body.deal_id : null };
+  ws.activities.push(activity);
+  return ok({ data: activity }, 201);
 }, true);
 
 // ── dispatch ───────────────────────────────────────────────────────────────
