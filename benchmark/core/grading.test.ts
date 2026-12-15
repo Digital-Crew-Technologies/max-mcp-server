@@ -36,6 +36,7 @@ describe("tolerant value matching", () => {
 
   it("matches text without case or accents, and phone numbers without their layout", () => {
     expect(hasText("Étape : **Négociation**", "negociation")).toBe(true);
+    expect(hasText("company size: 11–50 employees", "11-50")).toBe(true);
     expect(hasPhone("Her number is +33 (0)6 12 34 56 78.", "+33 6 12 34 56 78")).toBe(true);
     expect(hasPhone("06.12.34.56.78", "+33 6 12 34 56 78")).toBe(true);
     expect(hasPhone("+33 6 12 34 56 79", "+33 6 12 34 56 78")).toBe(false);

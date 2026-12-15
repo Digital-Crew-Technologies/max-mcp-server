@@ -29,7 +29,7 @@ export const EVIDENCE: Record<string, string[]> = {
   claire: ["claire_search", "claire_data"],
   generate: ["suggest_campaign_ideas"],
   linkedin: ["linkedin.find_profile", "linkedin.get_profile", "linkedin.search_people", "linkedin.get_own_profile", "linkedin.list_connections", "list_prospects", "get_prospect"],
-  workspace: ["get_current_workspace", "list_workspace_members", "get_workspace_wallet"],
+  workspace: ["get_current_workspace", "list_workspace_members", "get_workspace_wallet", "get_workspace_profile"],
   profile: ["get_workspace_profile"],
   intent: ["list_intent_signals", "list_signal_proposals"],
   icp: ["list_icps", "get_icp", "get_default_icp"],

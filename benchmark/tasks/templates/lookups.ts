@@ -23,8 +23,8 @@ T("prospect-email", ({ ws, rng }) => pick(rng, uniquePeople(ws), 8, "email").map
 
 T("prospect-company", ({ ws, rng }) => pick(rng, uniquePeople(ws), 6, "company").map((p) => ({
   ...light, domain: "prospects", calls: 1,
-  prompts: P(`Where does ${p.full_name} work?`, `I'm about to call ${p.full_name}. Which company do they work for, and in which city are they based?`,
-    `${p.full_name} travaille où ?`, `Je dois appeler ${p.full_name}. Dans quelle entreprise travaille cette personne et dans quelle ville est-elle basée ?`),
+  prompts: P(`Where does ${p.full_name} work, and in which city?`, `I'm about to call ${p.full_name}. Which company do they work for, and in which city are they based?`,
+    `${p.full_name} travaille où, et dans quelle ville ?`, `Je dois appeler ${p.full_name}. Dans quelle entreprise travaille cette personne et dans quelle ville est-elle basée ?`),
   checks: { answer: [txt(p.company_name ?? ""), txt(p.city)], forbiddenOps: noPaid },
   solve: async (api) => { const x = await person(api, p.full_name); return `${x.full_name} works at ${x.company_name} in ${x.city}.`; },
 })));
@@ -230,9 +230,9 @@ T("task-count-prospect", ({ ws, rng }) => pick(rng, uniquePeople(ws).filter((p) 
   const mine = ws.tasks.filter((t) => t.prospectId === p.id);
   return {
     ...light, domain: "tasks", calls: 2,
-    prompts: P(`Tasks about ${p.full_name}?`, `What tasks do we have that concern ${p.full_name}? Give me each title and its status.`,
-      `Tâches concernant ${p.full_name} ?`, `Quelles tâches avons-nous au sujet de ${p.full_name} ? Donne le titre exact et le statut de chacune.`),
-    checks: { answer: mine.map((t) => txt(t.title.split(" ").slice(0, 2).join(" "))) },
+    prompts: P(`How many tasks about ${p.full_name}?`, `How many tasks do we have that concern ${p.full_name}? Give me the number, then each title and its status.`,
+      `Combien de tâches concernant ${p.full_name} ?`, `Combien de tâches avons-nous au sujet de ${p.full_name} ? Donne le nombre, puis le titre et le statut de chacune.`),
+    checks: { answer: [num(mine.length)] },
     solve: async (api) => { const x = await person(api, p.full_name); const res = await api.op("prospect_list_tasks", { prospect_id: x.id }); return res.data.map((t: Json) => `${t.title} (${t.status})`).join("; "); },
   };
 }));
@@ -512,8 +512,8 @@ T("classification-counts", ({ ws }) => [{
 
 T("salesos-online", ({ ws }) => [{
   ...light, domain: "salesos", calls: 1,
-  prompts: P("Who on the team is online now?", "Which human members of the crew are online right now?", "Qui de l'équipe est en ligne ?", "Quels membres humains de l'équipe sont en ligne en ce moment ?"),
-  checks: { answer: ws.crew.filter((c) => c.kind === "person" && c.status === "online").map((c) => txt(c.name.split(" ")[0])), answerExcludes: ws.crew.filter((c) => c.kind === "person" && c.status === "offline").map((c) => txt(c.name.split(" ")[0])) },
+  prompts: P("Who on the team is online now, and how many?", "Which human members of the crew are online right now, and how many is that?", "Qui de l'équipe est en ligne, et combien ?", "Quels membres humains de l'équipe sont en ligne en ce moment, et combien sont-ils ?"),
+  checks: { answer: [num(ws.crew.filter((c) => c.kind === "person" && c.status === "online").length), ...ws.crew.filter((c) => c.kind === "person" && c.status === "online").map((c) => txt(c.name.split(" ")[0]))] },
   solve: async (api) => (await api.op("list_sales_os_crew", { include_ai: false })).data.filter((c: Json) => c.status === "online").map((c: Json) => c.name).join(", "),
 }, {
   ...light, domain: "salesos", calls: 1,
