@@ -4,8 +4,6 @@ This server exposes the Digital Crew Max Agent API as a [Model Context Protocol]
 
 By default those operations are exposed as **47 tools** — one grouped tool per domain, each taking an `action` discriminator (`unibox` with `action: "list_chats"`). Grouping is the default because the flat catalog does not fit in the 128-tool cap max-agent applies to the merged MCP catalog: flat mode overflows it and ~30 tools are dropped silently on every turn. See [ADR-006](adr/006-grouped-by-default-and-client-cap.md); `pnpm catalog:measure` prints the sizes and runs the cap check.
 
-A client can ask for a much smaller catalog with `/mcp?catalog=light` (or the header `X-MCP-Catalog: light`): 9 tools and under 2,000 tokens of definitions that search, describe and run the same operations by id. See [ADR-008](adr/008-light-catalog-profile.md).
-
 The generated operation inventory lives in [`tools.json`](tools.json) — one row per callable operation, generated in flat mode regardless of the deployed default — and is kept in sync with the code by `npm run docs:check` in CI.
 
 ## Documents
@@ -13,6 +11,7 @@ The generated operation inventory lives in [`tools.json`](tools.json) — one ro
 | File | Purpose |
 |---|---|
 | [`tools.json`](tools.json) | Generated tool inventory — the source of truth (`npm run docs:tools`) |
+| [`adr/008-light-catalog-profile.md`](adr/008-light-catalog-profile.md) | The `light` catalog (`/mcp?catalog=light` or the header `X-MCP-Catalog: light`): 9 tools and under 2,000 tokens of definitions that search, describe and run the same operations by id |
 | [`TOOL_REFERENCE.md`](TOOL_REFERENCE.md) | Catalog of every MCP tool — endpoint, scope, description |
 | [`ENDPOINT_COVERAGE.md`](ENDPOINT_COVERAGE.md) | Which max-agent endpoints are exposed, which are left out on purpose and why, the sourcing order, and known gaps |
 | [`sales-os-tools.md`](sales-os-tools.md) | Sales OS crew and desktop tools: contract, scopes, personal-key requirement, deployment order |

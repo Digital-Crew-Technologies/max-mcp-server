@@ -42,7 +42,8 @@ describe("search_operations ranking (real catalog)", () => {
     ["show my deals", "deals.list_deals", 1],
     ["who replied", "unibox.list_chats", 1],
     ["find new leads", "lists.auto_create_prospect_list", 1],
-    ["trouver le contact Jean Dupont", "prospects.search_workspace", 1],
+    // Top 3, not top 1: the composite lookup_contact outranks it once it lands.
+    ["trouver le contact Jean Dupont", "prospects.search_workspace", 3],
     ["ajouter un prospect à une liste", "lists.add_prospects_to_list", 1],
     ["delete a prospect", "prospects.delete_prospect", 1],
     ["send a linkedin message", "linkedin.send_message", 1],

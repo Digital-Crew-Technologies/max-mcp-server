@@ -137,8 +137,8 @@ describe("light tools", () => {
 });
 
 describe("direct tools are data-driven", () => {
-  const withComposites = (extraShape: Record<string, z.ZodTypeAny> = {}, alternate = true) => (server: McpServer) => {
-    const deals = [
+  const withComposites = (extraShape: Record<string, z.ZodTypeAny> = {}) => (server: McpServer) => {
+    registerGroupedTool(server, "deals", "Deals.", [
       {
         action: "get_pipeline_review",
         title: "Pipeline review",
@@ -147,16 +147,7 @@ describe("direct tools are data-driven", () => {
         ...toolHints.readOnly,
         handler: noop,
       },
-      {
-        action: "pipeline_review",
-        title: "Pipeline review (other spelling)",
-        description: "Same review under another id.",
-        inputShape: {},
-        ...toolHints.readOnly,
-        handler: noop,
-      },
-    ];
-    registerGroupedTool(server, "deals", "Deals.", alternate ? deals : deals.slice(0, 1));
+    ]);
     registerGroupedTool(server, "prospects", "People.", [
       {
         action: "lookup_contact",
@@ -169,7 +160,7 @@ describe("direct tools are data-driven", () => {
     ]);
   };
 
-  it("publishes a listed operation when it is registered, under its tool name, once", () => {
+  it("publishes a listed operation when it is registered, under its tool name", () => {
     const { tools, names } = build(withComposites());
     expect(names).toEqual([
       LIGHT_TOOL.search,
@@ -192,7 +183,7 @@ describe("direct tools are data-driven", () => {
     for (let i = 0; i < 120; i += 1) {
       huge[`filter_${i}`] = z.string().optional().describe("A long description of this filter. ".repeat(5));
     }
-    const { tools, names, call } = build(withComposites(huge, false));
+    const { tools, names, call } = build(withComposites(huge));
     expect(names).not.toContain("get_pipeline_review");
     expect(estimateTokens(definitionChars(tools))).toBeLessThanOrEqual(LIGHT_MAX_TOKENS);
     const reached = await call(LIGHT_TOOL.read, { operation: "deals.get_pipeline_review" });

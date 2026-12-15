@@ -338,7 +338,7 @@ export const OPERATION_KEYWORDS: Record<string, string[]> = {
   "enrichment.enrich_contact_details": ["phone", "email", "mobile", "number", "find"],
   fullenrich_phones: ["phone", "number", "mobile"],
   fullenrich_emails: ["email", "address"],
-  "prospects.lookup_contact": ["contact", "find", "person", "phone", "email"],
+  "prospects.lookup_contact": ["contact", "find", "person", "phone", "email", "name"],
   "prospects.search_workspace": ["find", "lookup", "contact", "person", "company", "name"],
   "prospects.list_prospects": ["contact", "people", "lead"],
   "lists.auto_create_prospect_list": ["find", "new", "lead", "sourcing", "prospecting", "source"],

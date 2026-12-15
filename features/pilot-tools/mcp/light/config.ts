@@ -32,17 +32,11 @@ export const LIGHT_TOOL = {
  */
 export const DIRECT_OPERATIONS: ReadonlyArray<{ operation: string; tool: string }> = [
   { operation: "get_workspace_profile", tool: "get_workspace_profile" },
-  // Composite reads (branch claude/max-audit-composite-tools). Several
-  // spellings are listed because that branch was not published when this was
-  // written; absent ids are skipped and the first that exists per tool wins.
+  // Composite reads, added by branch claude/max-audit-composite-tools. Until
+  // that branch merges they are absent and skipped.
   { operation: "deals.get_pipeline_review", tool: "get_pipeline_review" },
-  { operation: "deals.pipeline_review", tool: "get_pipeline_review" },
   { operation: "campaigns.get_campaign_report", tool: "get_campaign_report" },
-  { operation: "campaigns.campaign_report", tool: "get_campaign_report" },
-  { operation: "analytics.get_campaign_report", tool: "get_campaign_report" },
   { operation: "prospects.lookup_contact", tool: "lookup_contact" },
-  { operation: "prospects.contact_lookup", tool: "lookup_contact" },
-  { operation: "prospects.get_contact_lookup", tool: "lookup_contact" },
   // The everyday reads, after the composites so those take the slots first.
   { operation: "prospects.search_workspace", tool: "search_workspace" },
   { operation: "campaigns.list_campaigns", tool: "list_campaigns" },
