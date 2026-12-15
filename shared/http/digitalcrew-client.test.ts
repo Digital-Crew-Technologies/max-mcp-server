@@ -24,6 +24,50 @@ describe("resolveBearerToken — precedence order", () => {
     });
   });
 
+  it("refuses a bearer_token argument that differs from the connection's credential", () => {
+    const req = new Request("https://mcp.local", {
+      headers: { Authorization: "Bearer max_live_mine" },
+    });
+    runWithMcpRequest(req, () => {
+      expect(() => resolveBearerToken("max_live_someone_else")).toThrow(
+        /does not match the credential on this MCP connection/,
+      );
+      // A prefix or a longer token is still a different token.
+      expect(() => resolveBearerToken("max_live_min")).toThrow(/does not match/);
+      expect(() => resolveBearerToken("max_live_mine2")).toThrow(/does not match/);
+    });
+  });
+
+  it("accepts a bearer_token argument that repeats the connection's credential", () => {
+    const req = new Request("https://mcp.local", {
+      headers: { Authorization: "Bearer max_live_mine" },
+    });
+    runWithMcpRequest(req, () => {
+      expect(resolveBearerToken(" max_live_mine ")).toBe("max_live_mine");
+    });
+  });
+
+  it("still takes bearer_token on a connection that carries no credential", () => {
+    const req = new Request("https://mcp.local", {
+      headers: { "X-MCP-Gateway-Key": "secret" },
+    });
+    runWithMcpRequest(req, () => {
+      expect(resolveBearerToken("script-token")).toBe("script-token");
+    });
+  });
+
+  it("never lets the env token stand in for a mismatched argument", () => {
+    process.env.ALLOW_ENV_TOKEN_FALLBACK = "true";
+    process.env.DIGITALCREW_API_TOKEN = "env-token";
+    const req = new Request("https://mcp.local", {
+      headers: { Authorization: "Bearer max_live_mine" },
+    });
+    runWithMcpRequest(req, () => {
+      expect(() => resolveBearerToken("other")).toThrow(/does not match/);
+      expect(resolveBearerToken()).toBe("max_live_mine");
+    });
+  });
+
   it("does not use env tokens unless ALLOW_ENV_TOKEN_FALLBACK=true", () => {
     process.env.DIGITALCREW_API_TOKEN = "env-token";
     expect(() => resolveBearerToken()).toThrow(/Bearer token missing/);

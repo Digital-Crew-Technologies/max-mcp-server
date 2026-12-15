@@ -120,3 +120,12 @@ export async function listOrganizationPeopleIds(
     body: JSON.stringify(body),
   });
 }
+
+export async function listOrganizationIds(
+  token: string,
+  params: Record<string, unknown> = {},
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/organizations/ids${buildQuery(params)}`), {
+    headers: authHeaders(token),
+  });
+}

@@ -290,6 +290,57 @@ export const createMeetingSchema = z.object({
 
 export const disableShareLinkSchema = z.object({ ...withToken, id: sessionId });
 
+// ── coaching trend + chapter correction ─────────────────────────────────────
+
+/** Mirrors max-agent's DEFAULT_TREND_CALLS / MAX_TREND_CALLS. */
+export const TREND_DEFAULT_CALLS = 10;
+export const TREND_MAX_CALLS = 20;
+
+export const getCoachingTrendSchema = z.object({
+  ...withToken,
+  session_id: z
+    .guid()
+    .optional()
+    .describe("Meeting session UUID: the trend of that meeting's rep, up to and including it. Give this OR rep_user_id."),
+  rep_user_id: z
+    .guid()
+    .optional()
+    .describe("Workspace member's user id: that rep's latest calls. Give this OR session_id."),
+  limit: z
+    .number()
+    .int()
+    .min(2)
+    .max(TREND_MAX_CALLS)
+    .optional()
+    .describe(`Calls in the series, 2-${TREND_MAX_CALLS} (default ${TREND_DEFAULT_CALLS}).`),
+});
+
+export const correctChapterSchema = z.object({
+  ...withToken,
+  id: sessionId,
+  chapter_index: z
+    .number()
+    .int()
+    .min(0)
+    .describe("0-based position of the chapter in get_summary's data.topicChapters."),
+  summary_id: z.guid().describe("get_summary's data.id; 409 stale_summary if the summary was regenerated since."),
+  expected_revision: z
+    .number()
+    .int()
+    .min(0)
+    .describe("get_summary's data.topicChaptersRevision; a stale value returns 409 revision_conflict."),
+  title: z.string().trim().min(1).max(200).optional().describe("New chapter title, 1-200 chars."),
+  start_ms: z
+    .number()
+    .int()
+    .min(0)
+    .nullable()
+    .optional()
+    .describe(
+      "New start, in ms: must equal the startMs of a segment of the summary's source transcript and keep chapters in order. null removes the boundary.",
+    ),
+});
+
 // ── Vexa bots ───────────────────────────────────────────────────────────────
 
 /** Platforms Vexa can send a bot to (max-agent's VexaBotPlatform). */

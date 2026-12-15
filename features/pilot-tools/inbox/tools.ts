@@ -10,6 +10,10 @@ import * as S from "./schema";
 // single inbound message through the pipeline. All tools proxy max-agent's
 // /api/v1/inbox/* routes with the user's standard bearer token (workspace-
 // scoped by the auth gate).
+//
+// set_inbox_autopilot: max-agent gates PUT /api/v1/inbox/autopilot with
+// requireWorkspaceAdmin(gate) WITHOUT { allowApiKey: true }, so no API key can
+// use it — only a signed-in admin (JWT). The description says so.
 
 export function registerInboxTools(server: McpServer): void {
   server.registerTool(
@@ -17,7 +21,7 @@ export function registerInboxTools(server: McpServer): void {
     {
       title: "Configure inbox autopilot",
       description:
-        "Set the workspace's inbox autopilot configuration. enabled is the master kill switch (false = do nothing). When enabled, the autopilot reads each inbound email reply, drafts a suggested reply in the rep's voice, and NOTIFIES the user to review/approve it — it NEVER auto-sends; a human approves every reply (via list_inbox_drafts + approve_inbox_draft). mode: 'off' suppresses entirely; 'auto_safe' and 'draft_all' both draft-and-notify (auto-send is disabled in v1). daily_cap is reserved for a future auto-send mode. Returns the saved {data: inboxAutopilot}.",
+        "NOT USABLE WITH AN API KEY: Max only accepts this from a signed-in workspace admin (Max's own chat or Settings); every API key, the shared Max MCP key included, gets 403 \"Workspace management requires a signed-in admin\". Sets the workspace's inbox autopilot configuration (only the fields sent change). enabled is the master kill switch (false = do nothing). When enabled, the autopilot reads each inbound email reply, drafts a suggested reply in the rep's voice, and NOTIFIES the user to review/approve it — it NEVER auto-sends; a human approves every reply (via list_inbox_drafts + approve_inbox_draft). mode: 'off' suppresses entirely; 'auto_safe' and 'draft_all' both draft-and-notify (auto-send is disabled in v1). daily_cap is reserved for a future auto-send mode. Returns the saved {data: inboxAutopilot}.",
       inputSchema: S.setInboxAutopilotSchema,
     },
     async (input) =>

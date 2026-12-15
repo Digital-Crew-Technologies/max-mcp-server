@@ -1,16 +1,20 @@
 # Endpoint coverage: max-agent API → MCP tools
 
-Last verified against max-agent `main` on 2026-09-29; the 2026-12-06 additions
-below were verified against max-agent `main` at `2b930325` on 2026-12-06.
+Last verified against max-agent `main` at `abcbdd3` on 2026-12-15: every
+`/api/v1` route and method was compared with what the tools call, and the
+handler behind each route without a tool was read to see whether an API key
+gets through.
 
 This is the current answer to "which max-agent endpoints can an MCP client
 reach, and which ones are left out on purpose". It replaces
 [`ENDPOINT_CHECKLIST.md`](ENDPOINT_CHECKLIST.md), a snapshot from the 64-tool era.
 The machine-generated list of every tool is [`tools.json`](tools.json).
 
-**Counts:** 502 tools carrying 528 operations with every flag on; 516 operations
-with the flags off. By default they are published as 47 tools (see
-[ADR-006](adr/006-grouped-by-default-and-client-cap.md)).
+**Counts:** 582 tools carrying 610 operations with every flag on; 598 operations
+with the flags off. By default they are published as 51 tools (see
+[ADR-006](adr/006-grouped-by-default-and-client-cap.md)). max-agent serves
+1,153 route-methods under `/api/v1`; about 545 are reached by a tool, 544 refuse
+API keys (signed-in member or admin only), and 121 are infrastructure.
 
 ## What "available" means
 
@@ -102,6 +106,51 @@ relative to `/api/v1`.
 | Legal registry (`enrichment`) | Pappers, France plus nine European countries: `get_registry_status` → GET enrichment/registry/status · `get_organization_registry` → GET enrichment/registry/organization/{id} (free read) · `search_organization_registry` → the same GET with `?search=1` (billed per result) · `enrich_organization_from_registry` → POST enrichment/registry/organization/{id} (billed per record) · `list_registry_events` → GET enrichment/registry/events. The read and the billed search share one route upstream; they are two tools so a read can never bill, and the two billed calls never retry. |
 | AI (`generate`) | `generate_step_prompt` → POST ai-agent/generate-step-prompt (costs credits; never retried) |
 
+## Added on 2026-12-15
+
+82 operations that accept a scoped workspace API key and had no tool. Paths are
+relative to `/api/v1`.
+
+| Domain (group) | Tools → endpoints |
+|---|---|
+| Hiring signals (`hiring`, new) | hiring (GET list, POST create) · hiring/{id} (GET, PATCH: pause, resume, archive) · hiring/prepare · hiring/{id}/scan · hiring/{id}/evaluation · hiring/signals/{id}/jobs, /events · hiring/connection. `campaigns:read` / `campaigns:write`. Prepare, create and scan never retry. |
+| Sillage signals (`sillage`, new) | sillage/status · templates · setups (GET, POST), setups/{id} (PATCH, DELETE), setups/{id}/run · runs, runs/{id} · signals · leads · personas (GET, POST). Sillage bills the partner account per run; 30 runs and 100 changes a day per workspace. |
+| Memory graph (`memory`, new) | memory-graph (GET) · search · records · history, history/{id}/undo · notes (POST), notes/{id} (PATCH, DELETE) · relations (POST), relations/{id} (DELETE) · relation-types (GET) |
+| Activities (`activities`, new) | activities (GET) · activities/notes (POST) · activities/calls (POST) · activities/{id} (PATCH, DELETE). The scope follows the parent record: prospects, organizations or deals. |
+| Classification (`classification`) | `list_deal_suggestions`, `validate_deal_suggestion`, `reject_deal_suggestions` → contact-classification/deal-suggestions, /validate, /reject. Max never accepts one on its own: the description says to validate only what the user asked for. |
+| Campaigns (`campaigns`) | `list_campaign_senders`, `add_campaign_sender`, `remove_campaign_sender` → GET/POST campaigns/{id}/senders, DELETE …/senders/{accountId} · `get_campaign_home` → GET campaigns/{id}/home |
+| Booking pages (`meetinglinks`) | Now calls `booking-links` (max-agent keeps `meeting-links` as a deprecated alias). Added: options (GET, PUT) · {id}/duplicate · {id}/email-draft (one AI call, billed) · {id}/share-link (DELETE only) |
+| Meeting hub (`meetings`) | `get_coaching_trend` → GET meeting-hub/coaching-trend · `correct_chapter` → PATCH sessions/{id}/chapters/{index}. A key reaches workspace-visible meetings only. |
+| Deliverability (`deliverability`) | mailpool/domains/renewals · domains/{id}/dns (GET) · domains/{id}/transfer-out (GET) · mailbox-subscriptions · domains/availability · domains/alternatives · sender-names · deliverability/saturation. Reads only: none sits behind `ENABLE_PURCHASE_TOOLS`. |
+| Enrichment (`enrichment`) | enrichment/organization/{id}/review (GET, POST, DELETE) · enrichment/suppliers |
+| CRM (`crm`) | `crm_list_deal_page` → POST crm/list-deal-page |
+| Workspace (`workspace`) | `get_integration_status` → GET integrations/{hubspot,notion,lob}/status · `get_onboarding_progress` → GET onboarding · `parse_icp_brief` → POST onboarding/parse-icp (one AI call, billed) |
+| Sourcing (`organizations`, `lists`) | `list_organization_ids` → GET organizations/ids · `create_linkedin_organization_list` → POST organizations/search/linkedin/create-list · `count_getleads_prospects` → POST prospect-lists/getleads/count · `preview_prospect_search` → POST prospect-lists/preview · `list_linkedin_search_accounts` → GET prospect-lists/linkedin/search-accounts · `create_linkedin_connections_prospect_list` → POST prospect-lists/linkedin/connections/create-list |
+| Outbound webhooks (`webhooks`) | webhooks/outbound (GET) · {id} (GET, PATCH, DELETE) · {id}/deliveries · deliveries/{deliveryId}/replay · {id}/test. Personal key only, see below. The tool cannot change `target_url`. |
+
+## Which key can do what
+
+A request with no valid credential gets nothing: the gateway answers 401
+before any tool is listed. Past the gateway, a key acts as the member who
+created it, so max-agent applies that member's role and record access to every
+call. Three kinds of key behave differently:
+
+| Key | Reaches |
+|---|---|
+| The workspace's shared **Max MCP** key | Everything above except admin-gated routes |
+| A **personal key created by a workspace admin** (no custom role) | The same, plus: `update_workspace_profile`, `list_wallet_budgets`, `list_wallet_consumption`, `list_wallet_gifts`, `generate_workspace_intel`, the `outbound_webhook_*` tools, and the Sales OS desktop items |
+| A key whose creator has Limited access or a custom role | Only the objects that role allows; several domains (memory graph, company-research review, CRM deal pages) answer 403 |
+
+`set_inbox_autopilot` and `connect_calendar` work for a signed-in admin through
+Max's own chat only: no API key can call them. Each of these tools says so in
+its description.
+
+A connection acts as one credential. A `bearer_token` tool argument that names
+a different credential than the connection's is refused
+(`shared/http/digitalcrew-client.ts`): tool arguments are written by the
+model, and a model steered by text it read must not be able to write this
+workspace's data into another one.
+
 ## Not exposed, by design
 
 | Endpoint(s) | Why |
@@ -115,7 +164,15 @@ relative to `/api/v1`.
 | meeting-hub notes upload-url/complete/file, recordings/{id}/signed-url | File flows |
 | vexa/bots (POST), vexa/capture-identity | Need a signed-in user with an email; API keys get 401 |
 | vexa/token, vexa/browser-session*, vexa/orchestrator/* | Credential or infrastructure |
-| webhooks/outbound/* | `requireWorkspaceAdmin` without `allowApiKey`, so every API key gets 403 (the `webhooks:*` scopes do not help) |
+| webhooks/outbound POST, {id}/rotate | Return the signing secret in plaintext. The other outbound routes are exposed for a personal admin key |
+| webhooks/outbound/{id} PATCH `target_url` | Decides where whole records are exported: the tool drops the field, so moving it stays a signed-in action |
+| sales-os/pages/*, crew-messenger/*, memory/* (library, ask, search), csv-imports/*, api-integrations/*, sales-agents/*, privacy/*, translations | Browser session or signed-in admin only |
+| sillage/connect, sillage/workspace, memory-graph/relation-types writes | Signed-in admin only |
+| memory-graph/views | Personal UI state of the key's creator |
+| prospects/{id}/relationship, organizations/{id}/account-type | Same service call as `set_prospects_relationship` / `set_organizations_account_type` with one id |
+| onboarding PATCH, voice-sample, voice-presets, extract-icp, scrape, competitors | PATCH notifies the workspace and can start a billed ICP draft; the others are file flows, need a signed-in user, or only serve the onboarding screen |
+| mailpool domain writes (DNS, DMARC, redirect, auto-renew, renew), mailbox profile | Change live sending infrastructure or spend money; reads are exposed |
+| organizations/talk, booking-links/{id}/share-link GET/POST, booking-links/{id}/media/upload-url | Streaming, a public access token, a file flow |
 | webhooks/ingest/*, webhooks/automations/*, automations/{id}/webhook-token/rotate | Inbound receivers, or return a plaintext credential |
 | calendar event-types, schedules, team, team-event-types | Signed-in admin only |
 | booking/{slug}, /lead, /answers, /slots, /book | A booking page's public visitor flow: no key, per-network rate limits, and later steps authorized by the visitor's own token. An agent never fills a page in on a lead's behalf |
@@ -166,15 +223,19 @@ tool mid-conversation. See `shared/auth/max-api-key.ts`.
 - **`connect_calendar`** posts to `calendar/connection`, which is signed-in-admin
   only. It works from the web chat but not with an API key.
 
-- **Key-capable endpoints with no tool yet.** These accept an API key but are
-  not wrapped: organizations/ids · organizations/search/linkedin/create-list ·
-  prospect-lists/getleads/count, /preview, /linkedin/search-accounts,
-  /linkedin/connections/create-list · enrichment/organization/{id}/review ·
-  meeting-hub/sessions/{id}/chapters/{index} (legacy-workspace
-  sessions only). Not yet checked for API-key support: mailpool domain
-  management (DNS, renewals, transfers, mailbox profile), integrations/*/status,
-  api-integrations/*, csv-imports/*, onboarding/*, max-settings/voice,
-  workspace-ai-models, workspace-ai-usage and the remaining workspace reads.
+- **Key-capable endpoints with no tool yet.** integrations/wechat/status and
+  integrations/workchat/status (they report server configuration only) ·
+  workspace (GET), workspace/branding, max-settings/voice (overlap
+  `get_current_workspace` or carry little) · campaigns/{id}/home POST and
+  sales-os/folder-activity (personal key, desktop state).
+- **Booking page fields.** `update_meeting_link` does not yet take the newer
+  upstream fields (`flow`, `style`, six more locales, `google_meet` as a
+  location), so an email drafted by `draft_meeting_link_email` cannot be saved
+  on the page through a tool.
+- **`update_workspace_profile`** requires `industry`, `company_size`,
+  `main_products_services` and `key_customer_pain_points`, which the upstream
+  PUT ignores; it stores the company name, website, description and agent
+  settings only.
 - **Legal registry (Pappers): what the API itself does not offer.** No tool can
   do these because max-agent has no route for them: remove a saved record
   (fetching the right number replaces a wrong one), search by anything other

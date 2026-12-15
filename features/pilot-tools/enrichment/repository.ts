@@ -165,3 +165,56 @@ export async function listEmailVerificationJobs(
     { headers: authHeaders(token) },
   );
 }
+
+// ── Company research review (staged result of enrich_organization) ──────────
+// GET, POST and DELETE on one route. Every method, the read included, needs
+// prospects:write and a key whose creator has full Organization access.
+
+function reviewUrl(organizationId: string): string {
+  return apiUrl(`/api/v1/enrichment/organization/${encodeURIComponent(organizationId)}/review`);
+}
+
+export async function getCompanyResearchReview(
+  token: string,
+  organizationId: string,
+): Promise<Response> {
+  return fetchWithRetry(reviewUrl(organizationId), { headers: authHeaders(token) });
+}
+
+// Approval consumes the draft: a replay after a lost answer would get 409
+// "already saved" for a save that worked, so it is sent once.
+export async function approveCompanyResearchReview(
+  token: string,
+  organizationId: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(
+    reviewUrl(organizationId),
+    { method: "POST", headers: authHeaders(token), body: JSON.stringify(body) },
+    { maxRetries: 0 },
+  );
+}
+
+export async function discardCompanyResearchReview(
+  token: string,
+  organizationId: string,
+  draftId: string,
+): Promise<Response> {
+  return fetchWithRetry(reviewUrl(organizationId), {
+    method: "DELETE",
+    headers: authHeaders(token),
+    body: JSON.stringify({ draft_id: draftId }),
+  });
+}
+
+// ── Contact suppliers a saved step can use (read-only price list) ───────────
+// `fields` is ONE comma-separated query value upstream, not a repeated key.
+export async function listEnrichmentSuppliers(
+  token: string,
+  fields?: string[],
+): Promise<Response> {
+  const query = buildQuery({ fields: fields?.length ? fields.join(",") : undefined });
+  return fetchWithRetry(apiUrl(`/api/v1/enrichment/suppliers${query}`), {
+    headers: authHeaders(token),
+  });
+}

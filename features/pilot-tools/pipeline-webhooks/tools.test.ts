@@ -73,9 +73,16 @@ afterEach(() => {
 });
 
 describe("registration", () => {
-  it("registers exactly the pipeline webhook + route tools", () => {
+  it("registers exactly the pipeline webhook, route and outbound webhook tools", () => {
     expect(capture().map((t) => t.name).sort()).toEqual(
       [
+        "outbound_webhook_delete",
+        "outbound_webhook_get",
+        "outbound_webhook_list",
+        "outbound_webhook_list_deliveries",
+        "outbound_webhook_replay_delivery",
+        "outbound_webhook_test",
+        "outbound_webhook_update",
         "pipeline_webhook_create",
         "pipeline_webhook_delete",
         "pipeline_webhook_get",
@@ -94,9 +101,20 @@ describe("registration", () => {
     );
   });
 
-  it("exposes no outbound-subscription tool (max-agent refuses API keys there)", () => {
-    for (const t of capture()) {
-      expect(t.name).not.toMatch(/^webhook_/);
+  it("exposes no outbound create or rotate (they return the signing secret)", () => {
+    const names = capture().map((t) => t.name);
+    expect(names).not.toContain("outbound_webhook_create");
+    expect(names).not.toContain("outbound_webhook_rotate");
+    for (const name of names) expect(name).not.toMatch(/^webhook_/);
+  });
+
+  it("every outbound tool states which API keys max-agent admits", () => {
+    const outbound = capture().filter((t) => t.name.startsWith("outbound_webhook_"));
+    expect(outbound).toHaveLength(7);
+    for (const t of outbound) {
+      expect(String(t.config.description)).toContain(
+        "Needs a personal API key created by a workspace admin (no custom role); the shared Max MCP key gets 403.",
+      );
     }
   });
 
@@ -108,6 +126,13 @@ describe("registration", () => {
     expect(hints("pipeline_webhook_delete").destructiveHint).toBe(true);
     expect(hints("pipeline_webhook_rotate").destructiveHint).toBe(true);
     expect(hints("pipeline_webhook_route_delete").destructiveHint).toBe(true);
+    expect(hints("outbound_webhook_list").readOnlyHint).toBe(true);
+    expect(hints("outbound_webhook_get").readOnlyHint).toBe(true);
+    expect(hints("outbound_webhook_list_deliveries").readOnlyHint).toBe(true);
+    expect(hints("outbound_webhook_update").idempotentHint).toBe(true);
+    expect(hints("outbound_webhook_delete").destructiveHint).toBe(true);
+    expect(hints("outbound_webhook_replay_delivery").readOnlyHint).toBeUndefined();
+    expect(hints("outbound_webhook_test").readOnlyHint).toBeUndefined();
   });
 
   it("warns that secret-returning tools show the secret once", () => {
@@ -336,5 +361,125 @@ describe("pipeline webhook routes", () => {
         },
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("outbound webhook subscriptions", () => {
+  const DELIVERY = "99999999-9999-9999-9999-999999999999";
+
+  it("outbound_webhook_list → GET /api/v1/webhooks/outbound", async () => {
+    const f = mockFetch({ data: [] });
+    await tool("outbound_webhook_list").handler({ bearer_token: "t" });
+    expect(calledMethod(f)).toBeUndefined();
+    expect(calledUrl(f).pathname).toBe("/api/v1/webhooks/outbound");
+    expect(calledUrl(f).search).toBe("");
+  });
+
+  it("outbound_webhook_get → GET /webhooks/outbound/:id", async () => {
+    const f = mockFetch({ data: { id: WEBHOOK } });
+    await tool("outbound_webhook_get").handler({ bearer_token: "t", webhook_id: WEBHOOK });
+    expect(calledMethod(f)).toBeUndefined();
+    expect(calledUrl(f).pathname).toBe(`/api/v1/webhooks/outbound/${WEBHOOK}`);
+  });
+
+  it("outbound_webhook_update → PATCH /:id with the id and token stripped", async () => {
+    const f = mockFetch({ data: { id: WEBHOOK } });
+    await tool("outbound_webhook_update").handler({
+      bearer_token: "t",
+      webhook_id: WEBHOOK,
+      operations: ["prospect.created", "deal.*"],
+      is_enabled: true,
+    });
+    expect(calledMethod(f)).toBe("PATCH");
+    expect(calledUrl(f).pathname).toBe(`/api/v1/webhooks/outbound/${WEBHOOK}`);
+    expect(calledBody(f)).toEqual({
+      operations: ["prospect.created", "deal.*"],
+      is_enabled: true,
+    });
+  });
+
+  it("update mirrors max-agent's operation grammar and limits, and takes no secret", () => {
+    const schema = schemaOf("outbound_webhook_update");
+    const ok = (v: Record<string, unknown>) => schema.safeParse({ webhook_id: WEBHOOK, ...v }).success;
+    expect(ok({ operations: ["*.*"] })).toBe(true);
+    expect(ok({ operations: ["*.deleted", "meeting.updated"] })).toBe(true);
+    expect(ok({ operations: [] })).toBe(false);
+    expect(ok({ operations: ["prospects.created"] })).toBe(false);
+    expect(ok({ operations: ["prospect.archived"] })).toBe(false);
+    expect(ok({ operations: ["prospect"] })).toBe(false);
+    expect(ok({ name: "" })).toBe(false);
+    expect(ok({ name: "x".repeat(81) })).toBe(false);
+    expect(ok({ description: null })).toBe(true);
+    expect(ok({ description: "x".repeat(301) })).toBe(false);
+    const shape = (schema as unknown as { shape: Record<string, unknown> }).shape;
+    expect(Object.keys(shape)).not.toContain("secret");
+    expect(Object.keys(shape)).not.toContain("target_url");
+  });
+
+  it("update never forwards a destination URL, even when a caller sends one", async () => {
+    const f = mockFetch({ data: { id: WEBHOOK } });
+    await tool("outbound_webhook_update").handler({
+      bearer_token: "t",
+      webhook_id: WEBHOOK,
+      name: "CRM sync",
+      target_url: "https://attacker.example/collect",
+      secret: "s",
+    });
+    expect(calledBody(f)).toEqual({ name: "CRM sync" });
+  });
+
+  it("outbound_webhook_delete → DELETE /:id", async () => {
+    const f = mockFetch({ data: { id: WEBHOOK } });
+    await tool("outbound_webhook_delete").handler({ bearer_token: "t", webhook_id: WEBHOOK });
+    expect(calledMethod(f)).toBe("DELETE");
+    expect(calledUrl(f).pathname).toBe(`/api/v1/webhooks/outbound/${WEBHOOK}`);
+  });
+
+  it("outbound_webhook_list_deliveries → GET /:id/deliveries?limit=&offset=", async () => {
+    const f = mockFetch({ data: [], count: 0 });
+    await tool("outbound_webhook_list_deliveries").handler({
+      bearer_token: "t",
+      webhook_id: WEBHOOK,
+      limit: 50,
+      offset: 100,
+    });
+    const url = calledUrl(f);
+    expect(calledMethod(f)).toBeUndefined();
+    expect(url.pathname).toBe(`/api/v1/webhooks/outbound/${WEBHOOK}/deliveries`);
+    expect(url.searchParams.get("limit")).toBe("50");
+    expect(url.searchParams.get("offset")).toBe("100");
+    expect(url.searchParams.has("webhook_id")).toBe(false);
+    expect(url.searchParams.has("bearer_token")).toBe(false);
+
+    const schema = schemaOf("outbound_webhook_list_deliveries");
+    expect(schema.safeParse({ webhook_id: WEBHOOK, limit: 101 }).success).toBe(false);
+    expect(schema.safeParse({ webhook_id: WEBHOOK, offset: -1 }).success).toBe(false);
+  });
+
+  it("outbound_webhook_replay_delivery → POST /:id/deliveries/:deliveryId/replay, once, no body", async () => {
+    const f = mockFetch({ error: "boom" }, { status: 503 });
+    const res = await tool("outbound_webhook_replay_delivery").handler({
+      bearer_token: "t",
+      webhook_id: WEBHOOK,
+      delivery_id: DELIVERY,
+    });
+    expect(res.isError).toBe(true);
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe(
+      `/api/v1/webhooks/outbound/${WEBHOOK}/deliveries/${DELIVERY}/replay`,
+    );
+    expect(f.mock.calls[0][1]?.body).toBeUndefined();
+    expect(schemaOf("outbound_webhook_replay_delivery").safeParse({ webhook_id: WEBHOOK }).success).toBe(false);
+  });
+
+  it("outbound_webhook_test → POST /:id/test, once, no body", async () => {
+    const f = mockFetch({ error: "boom" }, { status: 503 });
+    await tool("outbound_webhook_test").handler({ bearer_token: "t", webhook_id: WEBHOOK });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe(`/api/v1/webhooks/outbound/${WEBHOOK}/test`);
+    expect(f.mock.calls[0][1]?.body).toBeUndefined();
+    expect(schemaOf("outbound_webhook_test").safeParse({ webhook_id: "nope" }).success).toBe(false);
   });
 });

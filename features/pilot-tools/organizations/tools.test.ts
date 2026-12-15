@@ -179,3 +179,42 @@ describe("company selections", () => {
     expect(sentBody(f)).toEqual({ organization_ids: [ORG], limit: 5 });
   });
 });
+
+describe("list_organization_ids", () => {
+  it("GETs /organizations/ids with repeated array params and booleans", async () => {
+    expect(tool("list_organization_ids").config.annotations).toEqual({ readOnlyHint: true });
+    const f = mockFetch({ ids: [ORG], count: 1, truncated: false });
+    await tool("list_organization_ids").handler({
+      bearer_token: "t",
+      search: "acme",
+      industries: ["Software", "SaaS"],
+      list_ids: [ORG],
+      has_people: false,
+      founded_from: 2015,
+      limit: 200,
+    });
+    const url = calledUrl(f);
+    expect(calledMethod(f)).toBe("GET");
+    expect(url.pathname).toBe("/api/v1/organizations/ids");
+    expect(url.searchParams.get("search")).toBe("acme");
+    expect(url.searchParams.getAll("industries")).toEqual(["Software", "SaaS"]);
+    expect(url.searchParams.getAll("list_ids")).toEqual([ORG]);
+    expect(url.searchParams.get("has_people")).toBe("false");
+    expect(url.searchParams.get("founded_from")).toBe("2015");
+    expect(url.searchParams.get("limit")).toBe("200");
+    expect(url.searchParams.has("bearer_token")).toBe(false);
+  });
+
+  it("mirrors max-agent's limits", () => {
+    const schema = tool("list_organization_ids").config.inputSchema as {
+      safeParse: (v: unknown) => { success: boolean };
+    };
+    expect(schema.safeParse({}).success).toBe(true);
+    expect(schema.safeParse({ limit: 10001 }).success).toBe(false);
+    expect(schema.safeParse({ ids: ["not-a-uuid"] }).success).toBe(false);
+    expect(schema.safeParse({ account_types: ["friend"] }).success).toBe(false);
+    expect(schema.safeParse({ enrichment_status: ["done"] }).success).toBe(false);
+    expect(schema.safeParse({ created_from: "yesterday" }).success).toBe(false);
+    expect(schema.safeParse({ created_from: "2026-01-01T00:00:00Z" }).success).toBe(true);
+  });
+});

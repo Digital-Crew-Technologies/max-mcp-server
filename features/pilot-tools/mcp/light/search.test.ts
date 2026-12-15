@@ -34,7 +34,9 @@ describe("search_operations ranking (real catalog)", () => {
     ["relance", "campaigns.create_campaign_follow_ons"],
     ["relance", "unibox.send_chat_message"],
     ["numéro de téléphone", "enrichment.enrich_contact_details"],
-    ["numéro de téléphone", "fullenrich_phones"],
+    // Top 8: it ties with three enrichment operations and sorts after them in
+    // catalog order; still on the first page of results.
+    ["numéro de téléphone", "fullenrich_phones", 8],
     ["taux de réponse", "campaigns.get_campaign_stats"],
     ["reply rate", "campaigns.get_campaign_stats"],
     ["créer une campagne", "campaigns.create_campaign", 1],

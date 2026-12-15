@@ -18,6 +18,10 @@ import * as S from "./schema";
 // overlay (JWT only), and the Google/Microsoft calendar connect flows (need a
 // signed-in user to own the grant).
 //
+// connect_calendar is in the same position: POST /api/v1/calendar/connection
+// runs requireWorkspaceAdmin(gate) without { allowApiKey: true }, so only a
+// signed-in admin (JWT) passes. It stays registered; its description says so.
+//
 // SECURITY: connect_calendar takes an api_key, but the api_key is NEVER echoed
 // back in any tool output — max-agent stores it and never returns it.
 
@@ -27,7 +31,7 @@ export function registerCalendarTools(server: McpServer): void {
     {
       title: "Connect the workspace's Cal.com instance",
       description:
-        "Connect the workspace's self-hosted Cal.com instance so Max can read availability and book meetings. Validates the credentials by calling Cal.com listEventTypes before storing them. Pass base_url (the instance API base, e.g. https://cal.example.com or .../api/v2), api_key, and optionally default_event_type_id. Returns {data: CalendarStatus} with connected:true, baseUrl, username, label, defaultEventTypeId, and the list of eventTypes. The api_key is never returned.",
+        "NOT USABLE WITH AN API KEY: Max only accepts this from a signed-in workspace admin (Max's own chat or Settings); every API key, the shared Max MCP key included, gets 403 \"Only workspace admins can manage scheduling connections\". Connects the workspace's self-hosted Cal.com instance so Max can read availability and book meetings. Validates the credentials by calling Cal.com listEventTypes before storing them. Pass base_url (the instance API base, e.g. https://cal.example.com or .../api/v2), api_key, and optionally default_event_type_id. Returns {data: CalendarStatus} with connected:true, baseUrl, username, label, defaultEventTypeId, and the list of eventTypes. The api_key is never returned.",
       inputSchema: S.connectCalendarSchema,
     },
     async (input) =>

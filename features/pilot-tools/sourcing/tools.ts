@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { callApi, strip, type McpServer } from "../shared";
+import { callApi, strip, toolHints, type McpServer } from "../shared";
 import * as repo from "./repository";
 import * as S from "./schema";
 
@@ -26,6 +26,26 @@ export function registerAutoProspectSourcingTools(server: McpServer): void {
     body.idempotency_key = input.idempotency_key ?? randomUUID();
     return callApi(input.bearer_token, (t) => repo.autoCreateProspectList(t, body));
   });
+
+  server.registerTool("count_getleads_prospects", {
+    title: "Count GetLeads matches (free)",
+    description: "FREE reach check to run before buying a GetLeads list (the cheapest provider, tried first): how many contacts a GetLeads search with these criteria would match. Nothing is stored or charged. Returns {data: {total_matching, filters, dropped_filters, notes, above_stable_cap, cached}}. 400 MISSING_TARGETING_FILTER / NO_SUPPORTED_TARGETING when GetLeads has nothing to target on, 429 RATE_LIMITED after a few checks a minute, 502 GETLEADS_REJECTED when GetLeads refuses the filters.",
+    inputSchema: S.countGetleadsProspectsSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.countGetleadsProspects(t, strip(input, "bearer_token"))));
+
+  server.registerTool("preview_prospect_search", {
+    title: "Preview people search (may cost credits)",
+    description: "Show 5 real people for a people search before a list is created (name, title, company, location, LinkedIn URL; never an email or phone). Nothing is stored. Cost by source, cheapest first: linkedin = no credits, one unit of the account's daily search quota; personal = the workspace's own GetLeads key, never charged; managed (default) = GetLeads' free preview, and ONLY IF that returns no one, one paid GetLeads page (up to 5 contacts charged). Do not retry. Returns {data: {rows, provider, via, tokens_charged, total_matching, dropped_filters, notes, attempts, cached, searches_left_today?}}; via 'api' means the paid page ran. 400 MISSING_TARGETING_FILTER, 409 ACCOUNT_NOT_CONNECTED, 429 RATE_LIMITED / LINKEDIN_SEARCH_LIMIT, 502 GETLEADS_REJECTED.",
+    inputSchema: S.previewProspectSearchSchema,
+  }, async (input) => {
+    if (input.source === "linkedin" && !input.criteria?.linkedin) {
+      return { content: [{ type: "text" as const, text: "Error: source 'linkedin' needs criteria.linkedin.accountId." }], isError: true };
+    }
+    return callApi(input.bearer_token, (t) =>
+      repo.previewProspectSearch(t, strip(input, "bearer_token")));
+  });
 }
 
 export function registerOrganizationSearchTools(server: McpServer): void {
@@ -45,4 +65,11 @@ export function registerOrganizationSearchTools(server: McpServer): void {
     body.idempotency_key = input.idempotency_key ?? randomUUID();
     return callApi(input.bearer_token, (t) => repo.autoCreateOrganizationList(t, body));
   });
+
+  server.registerTool("create_linkedin_organization_list", {
+    title: "Build company list from a LinkedIn company search",
+    description: "Create a company (organization) list filled by a company search run on a connected LinkedIn account (classic or Sales Navigator). Costs NO credits, only the account's own LinkedIn search quota, so prefer it over the paid providers when a LinkedIn account is connected (list_linkedin_search_accounts). Creates a list on every call: do not retry without the same idempotency_key. Async: returns {data: pending list, dropped_filters, notes}; poll wait_for_prospect_list. 400 MISSING_TARGETING_FILTER / INVALID_SEARCH_URL / SALES_NAVIGATOR_REQUIRED, 409 ACCOUNT_NOT_CONNECTED.",
+    inputSchema: S.createLinkedInOrganizationListSchema,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.createLinkedInOrganizationList(t, strip(input, "bearer_token"))));
 }

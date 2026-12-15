@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { withToken } from "../shared";
+import { urlString } from "../string-formats";
 
 const modeSchema = z
   .enum(["lite", "full"])
@@ -142,4 +143,78 @@ export const getClaireEnrichQuoteSchema = z.object({ ...withToken });
 export const listEmailVerificationJobsSchema = z.object({
   ...withToken,
   prospect_id: z.guid().describe("Prospect UUID"),
+});
+
+// ── Company research review ─────────────────────────────────────────────────
+// Mirrors max-agent src/features/enrichment/company-review.ts
+// (companyReviewFieldsSchema, companyReviewSaveSchema): every field key is
+// required and unknown keys are refused; null means "leave empty".
+
+const reviewOrganizationId = z.guid().describe("Organization UUID.");
+const draftId = z
+  .guid()
+  .describe("Id of the staged draft (data.draft.id from get_company_research_review).");
+const reviewText = (max: number, what: string) =>
+  z.string().trim().max(max).nullable().describe(`${what} (null = empty).`);
+
+const companyReviewFields = z
+  .strictObject({
+    name: z.string().trim().min(1).max(500).describe("Company name."),
+    website_url: urlString()
+      .max(2000)
+      .regex(/^https?:\/\//i, "Use an HTTP or HTTPS company website")
+      .nullable()
+      .describe("Company website (http/https, on the researched domain) or null."),
+    short_description: reviewText(10000, "Description"),
+    founded_year: z.number().int().min(1800).max(2100).nullable().describe("Founding year or null."),
+    estimated_num_employees: reviewText(100, "Headcount or range as text, e.g. '51-200'"),
+    annual_revenue: z
+      .number()
+      .int()
+      .nonnegative()
+      .max(Number.MAX_SAFE_INTEGER)
+      .nullable()
+      .describe("Annual revenue in USD (whole number) or null."),
+    phone: reviewText(100, "Phone"),
+    street_address: reviewText(1000, "Street address"),
+    city: reviewText(500, "City"),
+    state: reviewText(500, "State or region"),
+    postal_code: reviewText(100, "Postal code"),
+    country: reviewText(500, "Country"),
+  })
+  .describe(
+    "The company fields to save, ALL twelve keys present. Start from data.draft.fields and change only what the user corrected.",
+  );
+
+export const getCompanyResearchReviewSchema = z.object({
+  ...withToken,
+  organization_id: reviewOrganizationId,
+});
+
+export const approveCompanyResearchReviewSchema = z.object({
+  ...withToken,
+  organization_id: reviewOrganizationId,
+  draft_id: draftId,
+  fields: companyReviewFields,
+  summary: z
+    .string()
+    .trim()
+    .max(10000)
+    .describe("Research summary to save (data.draft.result.summary, edited or not)."),
+});
+
+export const discardCompanyResearchReviewSchema = z.object({
+  ...withToken,
+  organization_id: reviewOrganizationId,
+  draft_id: draftId,
+});
+
+export const listEnrichmentSuppliersSchema = z.object({
+  ...withToken,
+  fields: z
+    .array(z.enum(["email", "phone"]))
+    .min(1)
+    .max(2)
+    .optional()
+    .describe("Contact data to price (default both email and phone)."),
 });

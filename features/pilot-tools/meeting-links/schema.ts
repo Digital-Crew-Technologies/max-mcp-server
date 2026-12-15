@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { withToken } from "../shared";
 
-// Meeting links: Max's own booking pages (Meetings › Meeting links in the app,
-// public at <app>/book/<slug>). Mirrors max-agent
-// src/features/meeting-links/meeting-links.schema.ts. Field-level limits are
+// Meeting links, renamed booking links in max-agent: Max's own booking pages,
+// public at <app>/book/<slug>. Mirrors max-agent
+// src/features/booking-links/booking-links.schema.ts. Field-level limits are
 // repeated here so the model gets them in the schema; the cross-field rules
 // (overlapping hours, a video room link, dropdown answers, host calendars) are
 // max-agent's, which answers 400 with {error, code:'invalid_settings', issues}.
@@ -113,7 +113,7 @@ const settings = {
     .min(0)
     .max(43200)
     .describe("Earliest bookable start, in minutes from now. Default 240."),
-  max_days_ahead: z.number().int().min(1).max(180).describe("Booking window in days. Default 30."),
+  max_days_ahead: z.number().int().min(1).max(180).describe("Booking window in days. Default on create: the workspace's default_max_days_ahead (get_meeting_link_options)."),
   time_zone: z
     .string()
     .min(1)
@@ -197,3 +197,63 @@ export const suggestMeetingLinkSlugSchema = z.object({
   ...withToken,
   title: z.string().min(1).max(120).describe("The page title the address is drawn from."),
 });
+
+export const getMeetingLinkOptionsSchema = z.object({ ...withToken });
+
+export const updateMeetingLinkOptionsSchema = z.object({
+  ...withToken,
+  default_max_days_ahead: z
+    .number()
+    .int()
+    .min(1)
+    .max(180)
+    .describe("Booking window, in days, that a new booking page starts with."),
+  apply_to_existing: z
+    .boolean()
+    .optional()
+    .describe("true also sets this window on EVERY booking page the workspace already has. Default false."),
+});
+
+export const duplicateMeetingLinkSchema = z.object({
+  ...withToken,
+  meeting_link_id: meetingLinkId,
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .optional()
+    .describe("Title of the copy. Default: the page's title plus \"(copy)\"."),
+});
+
+export const draftMeetingLinkEmailSchema = z.object({
+  ...withToken,
+  meeting_link_id: meetingLinkId,
+  step_id: answerId.describe(
+    "Id of the confirmation or reminder module the email is for, from the page's `flow` (get_meeting_link).",
+  ),
+  kind: z.enum(["confirmation", "reminder"]).describe("Which of the lead's emails to draft."),
+  minutes_before: z
+    .number()
+    .int()
+    .min(15)
+    .max(2880)
+    .nullable()
+    .optional()
+    .describe("reminder only: how long before the call it is sent, in minutes."),
+  instructions: z
+    .string()
+    .max(2000)
+    .optional()
+    .describe("What the email should say, its tone, https links it may use."),
+  message: z.string().max(1000).optional().describe("The module's plain message, which the design replaces."),
+  design: z
+    .record(z.string(), z.unknown())
+    .nullable()
+    .optional()
+    .describe(
+      "A design to refine: the `design` object a previous call returned. One that is not valid is ignored and the email is drafted afresh.",
+    ),
+});
+
+export const revokeMeetingLinkShareLinkSchema = z.object({ ...withToken, meeting_link_id: meetingLinkId });

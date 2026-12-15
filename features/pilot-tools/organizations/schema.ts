@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { withToken } from "../shared";
+import { isoDateTime } from "../string-formats";
 
 export const listOrganizationsSchema = z.object({
   ...withToken,
@@ -137,4 +138,52 @@ export const listOrganizationPeopleIdsSchema = z.object({
   ...withToken,
   organization_ids: organizationIds(5000),
   limit: z.number().int().min(1).max(20000).optional().describe("Max ids (default 10000)."),
+});
+
+// Mirrors max-agent getOrganizationIdsParamsSchema (organization.schema.ts +
+// organization-list-filters.ts): the directory's search and filters, no paging.
+// Values within one filter are OR'd; different filters are AND'd.
+const names = (what: string) => z.array(z.string().min(1)).optional().describe(what);
+const uuids = (max: number, what: string) => z.array(z.guid()).max(max).optional().describe(what);
+
+export const listOrganizationIdsSchema = z.object({
+  ...withToken,
+  search: z.string().optional().describe("Free-text search on name or domain."),
+  limit: z.number().int().min(1).max(10000).optional().describe("Max ids (default 5000, max 10000)."),
+  industry: names("Industry, exact match (any of)."),
+  country: z.string().optional().describe("Country, exact match."),
+  city: z.string().optional().describe("City, exact match."),
+  state: z.string().optional().describe("State, exact match."),
+  created_by: z.array(z.guid()).optional().describe("Created by any of these member user UUIDs."),
+  industries: names("Industry contains any of these (case-insensitive)."),
+  company_sizes: names("Employee bands, e.g. 51-200, 10001+. An unknown band is a 400."),
+  revenue_ranges: names("Annual revenue bands, e.g. 1M-5M. An unknown band is a 400."),
+  funding_ranges: names("Total funding bands, same vocabulary as revenue."),
+  founded_from: z.number().int().min(0).max(9999).optional().describe("Founded in or after this year."),
+  founded_to: z.number().int().min(0).max(9999).optional().describe("Founded in or before this year."),
+  technologies: names("Technology stack contains any of these."),
+  keywords: names("Company keywords contain any of these."),
+  locations: names("Headquarters country, state or city contains any of these."),
+  domains: names("Primary domain contains any of these, e.g. acme.com or .de."),
+  has_domain: z.boolean().optional().describe("Has (true) or lacks (false) a primary domain."),
+  has_website: z.boolean().optional().describe("Has or lacks a website."),
+  has_linkedin: z.boolean().optional().describe("Has or lacks a LinkedIn page."),
+  has_phone: z.boolean().optional().describe("Has or lacks a phone number."),
+  has_people: z.boolean().optional().describe("true = at least one person works there; false = nobody yet."),
+  list_ids: uuids(50, "In any of these company lists (max 50)."),
+  people_list_ids: uuids(50, "Employs someone in any of these people lists (max 50)."),
+  assigned_to: uuids(100, "Assigned to any of these member user UUIDs (max 100)."),
+  has_assignee: z.boolean().optional().describe("true = has an owner; false = unassigned."),
+  ids: uuids(200, "Restrict to these organization UUIDs (max 200)."),
+  has_research: z.boolean().optional().describe("Claire company research is saved (true) or not yet (false)."),
+  enrichment_status: z
+    .array(z.enum(["pending", "running", "complete", "failed", "skipped"]))
+    .optional()
+    .describe("Claire research lifecycle, any of."),
+  account_types: z
+    .array(z.enum(["customer", "prospect", "supplier", "partner", "investor", "competitor", "own_company", "unknown"]))
+    .optional()
+    .describe("What the company is to the workspace, any of."),
+  created_from: isoDateTime({ offset: true }).optional().describe("ISO date-time, inclusive lower bound on record creation."),
+  created_to: isoDateTime({ offset: true }).optional().describe("ISO date-time, inclusive upper bound on record creation."),
 });

@@ -114,6 +114,15 @@ describe("calendar tool registration", () => {
   });
 });
 
+describe("connect_calendar", () => {
+  it("says no API key can use it (max-agent: requireWorkspaceAdmin without allowApiKey)", () => {
+    const text = String(tool("connect_calendar").config.description);
+    expect(text).toMatch(/^NOT USABLE WITH AN API KEY/);
+    expect(text).toContain("signed-in workspace admin");
+    expect(text).toContain("403");
+  });
+});
+
 describe("Cal.com booking lifecycle", () => {
   it("confirm_meeting POSTs to /meetings/{id}/confirm", async () => {
     const fetchMock = mockFetch({ data: { id: MEETING, status: "scheduled" } });

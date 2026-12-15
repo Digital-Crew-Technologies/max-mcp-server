@@ -25,6 +25,8 @@
 //   POST   /meeting-hub/sessions/[id]/summary/regenerate        → regenerate_summary
 //   POST   /meeting-hub/sessions                                → create
 //   DELETE /meeting-hub/sessions/[id]/share-link                → disable_share_link
+//   GET    /meeting-hub/coaching-trend                          → get_coaching_trend
+//   PATCH  /meeting-hub/sessions/[id]/chapters/[index]          → correct_chapter
 //   GET    /vexa/bots/activity                                  → list_bots
 //   GET    /vexa/meetings                                       → list_bot_meetings
 //   GET    /vexa/transcripts/[platform]/[nativeMeetingId]       → get_bot_transcript
@@ -44,6 +46,13 @@
 //     revoke direction is exposed.
 //   • note file upload/complete/download, recordings signed-url: binary flows.
 //   • PATCH segments/[seq]: a length-1 batch — correct_transcript covers it.
+//
+// ── API KEYS AND PRIVATE MEETINGS ───────────────────────────────────────────
+// max-agent's meeting access policy (meeting-hub/services/meeting-access.core)
+// gives an API key no member identity: it can view and edit a meeting whose
+// access mode is `legacy_workspace` and can never open a `private` one, which
+// reads back as 404. get_coaching_trend and correct_chapter go through that
+// policy and say so in their descriptions.
 //
 // ── TOKEN CONTROL ───────────────────────────────────────────────────────────
 // A transcript version is one flat list of segments; a long meeting is
@@ -104,6 +113,8 @@ const CAP_MEETINGS_NOTES_WRITE = "meetings.notes.write";
 const CAP_MEETINGS_TRANSCRIPT_CORRECT = "meetings.transcript.correct";
 /** Re-run the summary against the current transcript. */
 const CAP_MEETINGS_SUMMARY_REGENERATE = "meetings.summary.regenerate";
+/** Rename a summary chapter or move its start — mints a new chapters revision. */
+const CAP_MEETINGS_CHAPTERS_CORRECT = "meetings.chapters.correct";
 /** Turn a meeting's public share link off. */
 const CAP_MEETINGS_SHARE_REVOKE = "meetings.share.revoke";
 /** Read Vexa bot activity and provider transcripts. */
@@ -127,6 +138,11 @@ type ToolResult = {
   content: Array<{ type: "text"; text: string }>;
   isError?: boolean;
 };
+
+/** An argument error caught here, shaped like callApi's own errors. */
+function inputError(text: string): ToolResult {
+  return { content: [{ type: "text" as const, text: `Error: ${text}` }], isError: true };
+}
 
 /** Re-serialize `value` as the tool's single text content block. */
 function jsonResult(value: unknown): ToolResult {
@@ -443,6 +459,28 @@ const MEETING_ACTIONS: MeetingAction[] = [
     },
   },
 
+  {
+    action: "get_coaching_trend",
+    capability: CAP_MEETINGS_READ,
+    title: "Get a rep's coaching trend",
+    description:
+      "One rep's recent calls, oldest first, each scored on the coaching habits. Give session_id (that meeting's rep, up to and including it) OR rep_user_id (their latest calls). Returns {data: {repUserId, repName, calls: [{sessionId, title, startedAt, habits: [{key: next_step|talk_ratio|team_questions|team_monologue|buyer_story, status: on_target|watch|improve|unknown, value}]}]}}; data null when the meeting has no rep. With an API key only workspace-visible (legacy_workspace) meetings count: private ones are left out, and a private session_id is a 404.",
+    inputShape: S.getCoachingTrendSchema.shape,
+    ...toolHints.readOnly,
+    handler: async (input) => {
+      if ((input.session_id === undefined) === (input.rep_user_id === undefined)) {
+        return inputError("Give exactly one of session_id or rep_user_id.");
+      }
+      return callApi(input.bearer_token as string | undefined, (t) =>
+        repo.getCoachingTrend(t, {
+          sessionId: input.session_id as string | undefined,
+          repUserId: input.rep_user_id as string | undefined,
+          limit: input.limit as number | undefined,
+        }),
+      );
+    },
+  },
+
   // ── notes ─────────────────────────────────────────────────────────────────
   {
     action: "list_notes",
@@ -517,6 +555,28 @@ const MEETING_ACTIONS: MeetingAction[] = [
       callApi(input.bearer_token as string | undefined, (t) =>
         repo.regenerateSummary(t, input.id as string),
       ),
+  },
+
+  {
+    action: "correct_chapter",
+    capability: CAP_MEETINGS_CHAPTERS_CORRECT,
+    title: "Correct a summary chapter",
+    description:
+      "Rename one chapter of a meeting's current summary and/or move where it starts (title, start_ms; at least one). Read get_summary first for summary_id (data.id), expected_revision (data.topicChaptersRevision) and the chapter's position. Returns {topicChapters, topicChaptersRevision}. 409 revision_conflict (carries currentRevision), stale_summary or stale_transcript: re-read and retry; 400 when start_ms is not a transcript segment start or breaks chapter order. With an API key only workspace-visible (legacy_workspace) meetings can be edited: a private meeting is a 404.",
+    inputShape: S.correctChapterSchema.shape,
+    handler: async (input) => {
+      if (input.title === undefined && input.start_ms === undefined) {
+        return inputError("Give title, start_ms, or both.");
+      }
+      return callApi(input.bearer_token as string | undefined, (t) =>
+        repo.correctChapter(t, input.id as string, input.chapter_index as number, {
+          summaryId: input.summary_id as string,
+          expectedRevision: input.expected_revision as number,
+          ...(input.title !== undefined ? { title: input.title as string } : {}),
+          ...(input.start_ms !== undefined ? { startMs: input.start_ms as number | null } : {}),
+        }),
+      );
+    },
   },
 
   // ── meeting record ────────────────────────────────────────────────────────

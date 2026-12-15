@@ -104,3 +104,54 @@ export const getSpamCheckSchema = z.object({
 });
 
 export const listWarmupReadyMailboxesSchema = z.object({ ...withToken });
+
+// ── Mailpool domain + mailbox reads, buy-flow lookups, saturation rule ───────
+// Mirrors mailpool-domain-settings.handler.ts (domain id), mailpool-domain-
+// transfer.handler.ts (numeric id), mailpool-domain-alternatives.handler.ts and
+// mailpool-sender-names.handler.ts (+ helpers/sender-names.ts).
+export const listMailpoolDomainRenewalsSchema = z.object({ ...withToken });
+
+export const getMailpoolDomainDnsSchema = z.object({
+  ...withToken,
+  domain_id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "Invalid domain id")
+    .describe("mailpool_domain_id of a domain the workspace bought (from list_mailpool_domain_renewals)"),
+});
+
+export const getMailpoolDomainTransferStatusSchema = z.object({
+  ...withToken,
+  domain_id: z.string().regex(/^\d{1,18}$/, "Invalid domain id")
+    .describe("Numeric mailpool_domain_id (from list_mailpool_domain_renewals)"),
+});
+
+export const listMailpoolMailboxSubscriptionsSchema = z.object({ ...withToken });
+
+export const checkMailpoolDomainAvailabilitySchema = z.object({
+  ...withToken,
+  domains: z.array(domain).min(1).max(25)
+    .describe("Exact domains to check (1-25), e.g. ['getacme.com']"),
+});
+
+export const suggestMailpoolDomainAlternativesSchema = z.object({
+  ...withToken,
+  query: z.string().trim().min(2).max(253)
+    .regex(/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i, "Invalid characters")
+    .describe("Brand to build variations of, e.g. 'acme' or 'acme.com'"),
+  tlds: z.array(z.string().trim().regex(/^\.[a-z]{2,24}$/i, "Invalid TLD")).min(1).max(10).optional()
+    .describe("Domain endings with leading dot (default ['.com', '.org'])"),
+  limit: z.number().int().min(1).max(100).optional()
+    .describe("Max candidate domains (1-100, default 100)"),
+});
+
+export const suggestMailpoolSenderNamesSchema = z.object({
+  ...withToken,
+  country: z.enum(["US", "GB", "CA", "AU", "FR", "DE", "ES", "IT", "NL", "PT", "BR", "MX", "IN"])
+    .describe("Country the names should fit (ISO code)"),
+  gender: z.enum(["any", "female", "male"]).optional().describe("Default any"),
+  age: z.enum(["any", "25-34", "35-44", "45-54", "55-64"]).optional()
+    .describe("Age range the names should fit (default any)"),
+  count: z.number().int().min(1).max(10).optional().describe("How many names (1-10, default 5)"),
+  exclude: z.array(z.string()).max(200).optional()
+    .describe("Full names not to suggest again (the first 60 valid ones are used)"),
+});
+
+export const getProspectSaturationSchema = z.object({ ...withToken });

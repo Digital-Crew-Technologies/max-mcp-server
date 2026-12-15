@@ -97,11 +97,13 @@ describe("meetings capability names", () => {
       "meetings.get_conversation_analysis": "meetings.read",
       "meetings.list_feedback": "meetings.read",
       "meetings.get_live_transcript": "meetings.read",
+      "meetings.get_coaching_trend": "meetings.read",
       "meetings.list_notes": "meetings.read",
       "meetings.add_note": "meetings.notes.write",
       "meetings.delete_note": "meetings.notes.write",
       "meetings.correct_transcript": "meetings.transcript.correct",
       "meetings.regenerate_summary": "meetings.summary.regenerate",
+      "meetings.correct_chapter": "meetings.chapters.correct",
       "meetings.create": "meetings.create",
       "meetings.disable_share_link": "meetings.share.revoke",
       "meetings.list_bots": "vexa.bot.read",
@@ -817,6 +819,139 @@ describe("meetings summary / create / share-link writes", () => {
     await tool("meetings").handler({ action: "disable_share_link", bearer_token: "t", id: SID });
     expect(calledInit(fetchMock).method).toBe("DELETE");
     expect(calledUrl(fetchMock).pathname).toBe(`/api/v1/meeting-hub/sessions/${SID}/share-link`);
+  });
+});
+
+describe("meetings.get_coaching_trend", () => {
+  const REP = "44444444-4444-4444-4444-444444444444";
+
+  it("GETs /meeting-hub/coaching-trend with camelCase sessionId + limit", async () => {
+    const fetchMock = mockFetch({ data: { repUserId: REP, repName: "Ada", calls: [] } });
+    await tool("meetings").handler({
+      action: "get_coaching_trend",
+      bearer_token: "t",
+      session_id: SID,
+      limit: 5,
+    });
+    expect(calledInit(fetchMock).method ?? "GET").toBe("GET");
+    const url = calledUrl(fetchMock);
+    expect(url.pathname).toBe("/api/v1/meeting-hub/coaching-trend");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ sessionId: SID, limit: "5" });
+  });
+
+  it("sends repUserId alone when asked for a rep's latest calls", async () => {
+    const fetchMock = mockFetch({ data: null });
+    await tool("meetings").handler({
+      action: "get_coaching_trend",
+      bearer_token: "t",
+      rep_user_id: REP,
+    });
+    expect(Object.fromEntries(calledUrl(fetchMock).searchParams)).toEqual({ repUserId: REP });
+  });
+
+  it.each([
+    ["neither", {}],
+    ["both", { session_id: SID, rep_user_id: REP }],
+  ])("refuses %s of session_id / rep_user_id before calling upstream", async (_label, args) => {
+    const fetchMock = mockFetch({ data: null });
+    const res = await tool("meetings").handler({
+      action: "get_coaching_trend",
+      bearer_token: "t",
+      ...args,
+    });
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("exactly one");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([1, 21, 2.5])("rejects limit %s at the argument gate", async (limit) => {
+    const fetchMock = mockFetch({ data: null });
+    const res = await tool("meetings").handler({
+      action: "get_coaching_trend",
+      bearer_token: "t",
+      session_id: SID,
+      limit,
+    });
+    expect(res.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("tells the model that API keys only reach workspace-visible meetings", () => {
+    const description = String(tool("meetings").config.description);
+    expect(description).toContain("get_coaching_trend");
+    expect(description).toContain("legacy_workspace");
+  });
+});
+
+describe("meetings.correct_chapter", () => {
+  const SUMMARY = "55555555-5555-5555-5555-555555555555";
+  const base = {
+    action: "correct_chapter",
+    bearer_token: "t",
+    id: SID,
+    chapter_index: 2,
+    summary_id: SUMMARY,
+    expected_revision: 0,
+  };
+
+  it("PATCHes /sessions/:id/chapters/:index with the camelCase body, once", async () => {
+    const fetchMock = mockFetch({ error: "boom" }, { status: 503 });
+    const res = await tool("meetings").handler({ ...base, title: "Pricing", start_ms: 61_000 });
+    expect(res.isError).toBe(true);
+    // No retry: a correction that had committed would 409 against itself.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(calledInit(fetchMock).method).toBe("PATCH");
+    expect(calledUrl(fetchMock).pathname).toBe(
+      `/api/v1/meeting-hub/sessions/${SID}/chapters/2`,
+    );
+    expect(calledBody(fetchMock)).toEqual({
+      summaryId: SUMMARY,
+      expectedRevision: 0,
+      title: "Pricing",
+      startMs: 61_000,
+    });
+  });
+
+  it("sends only the field being corrected, and null to clear a boundary", async () => {
+    const fetchMock = mockFetch({ topicChapters: [], topicChaptersRevision: 1 });
+    await tool("meetings").handler({ ...base, start_ms: null });
+    expect(calledBody(fetchMock)).toEqual({
+      summaryId: SUMMARY,
+      expectedRevision: 0,
+      startMs: null,
+    });
+  });
+
+  it("refuses a correction with neither title nor start_ms before calling upstream", async () => {
+    const fetchMock = mockFetch({});
+    const res = await tool("meetings").handler(base);
+    expect(res.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a negative index", { chapter_index: -1, title: "x" }],
+    ["a fractional index", { chapter_index: 1.5, title: "x" }],
+    ["a non-UUID summary_id", { summary_id: "nope", title: "x" }],
+    ["a negative revision", { expected_revision: -1, title: "x" }],
+    ["an empty title", { title: "  " }],
+    ["a 201-char title", { title: "x".repeat(201) }],
+    ["a negative start_ms", { start_ms: -5 }],
+  ])("rejects %s at the argument gate", async (_label, args) => {
+    const fetchMock = mockFetch({});
+    const res = await tool("meetings").handler({ ...base, ...args });
+    expect(res.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("surfaces a 409 revision_conflict untouched", async () => {
+    mockFetch(
+      { error: "Chapters changed while you were editing", code: "revision_conflict", currentRevision: 4 },
+      { status: 409 },
+    );
+    const res = await tool("meetings").handler({ ...base, title: "Pricing" });
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("revision_conflict");
   });
 });
 

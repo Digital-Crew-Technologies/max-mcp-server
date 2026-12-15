@@ -174,3 +174,18 @@ export const createLinkedInProspectListSchema = z.object({
   idempotency_key: z.string().optional().describe("Replay guard: a second create with the same key is refused"),
   icp_id: z.guid().optional().describe("ICP the criteria came from (provenance only)"),
 });
+
+export const listLinkedInSearchAccountsSchema = z.object({ ...withToken });
+
+// Mirrors max-agent linkedin-connections-import.schema.ts.
+export const createLinkedInConnectionsProspectListSchema = z.object({
+  ...withToken,
+  account_id: z
+    .guid()
+    .describe("Connected LinkedIn account UUID (list_linkedin_search_accounts, an account with mine=true)"),
+  list_name: z.string().trim().min(1).max(200).describe("Name for the new list"),
+  idempotency_key: z
+    .string()
+    .optional()
+    .describe("Replay guard: a second call with the same key returns the list the first one created"),
+});

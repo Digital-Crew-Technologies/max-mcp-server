@@ -304,3 +304,38 @@ export async function deleteCampaignAttachment(token: string, attachmentId: stri
     headers: authHeaders(token),
   });
 }
+
+// ── Senders of a launched campaign, home board data ────────────────────────
+
+export async function listCampaignSenders(token: string, id: string): Promise<Response> {
+  return fetchWithRetry(apiUrl(campaignPath(id, "/senders")), { headers: authHeaders(token) });
+}
+
+// Adding a sender that is already in rotation changes nothing upstream, so
+// this POST keeps the default retries.
+export async function addCampaignSender(
+  token: string,
+  id: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(campaignPath(id, "/senders")), {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(body),
+  });
+}
+
+export async function removeCampaignSender(
+  token: string,
+  id: string,
+  accountId: string,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(campaignPath(id, `/senders/${encodeURIComponent(accountId)}`)), {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+}
+
+export async function getCampaignHome(token: string, id: string): Promise<Response> {
+  return fetchWithRetry(apiUrl(campaignPath(id, "/home")), { headers: authHeaders(token) });
+}

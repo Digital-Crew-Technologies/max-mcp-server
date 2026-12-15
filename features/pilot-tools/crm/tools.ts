@@ -1,8 +1,8 @@
-import { resolveBearerToken, type McpServer } from "../shared";
+import { resolveBearerToken, toolHints, type McpServer } from "../shared";
 import { responseBodyText, sanitizeUpstreamError } from "@/shared/http/response";
 import * as S from "./schema";
 import * as repo from "./repository";
-import { HUBSPOT_REAUTH_MESSAGE, MaxCrmReader, type CrmReader } from "./max-crm-reader";
+import { HUBSPOT_REAUTH_MESSAGE, MaxCrmReader, toCrmDeal, type CrmReader } from "./max-crm-reader";
 
 // CRM (HubSpot) tools. Two paths:
 //
@@ -15,6 +15,8 @@ import { HUBSPOT_REAUTH_MESSAGE, MaxCrmReader, type CrmReader } from "./max-crm-
 //     scoped read routes (POST /api/v1/crm/{list-deals,get-deal,
 //     list-activities}, GET /api/v1/crm/{list-owners,list-pipeline-stages})
 //     via MaxCrmReader. HubSpot credentials never leave max-agent.
+//     POST /api/v1/crm/list-deal-page (every deal, with a cursor) is called
+//     directly because its answer carries paging next to the deals.
 //
 // Error mapping → standard MCP envelope:
 //   not connected (409 / HUBSPOT_NOT_CONNECTED) → friendly "connect HubSpot" message
@@ -198,6 +200,36 @@ export function registerCrmTools(server: McpServer): void {
           limit: input.limit,
         }),
       ),
+  );
+
+  server.registerTool(
+    "crm_list_deal_page",
+    {
+      title: "List every CRM deal, page by page",
+      description:
+        "One page of ALL HubSpot deals, unfiltered, ordered by id, with a cursor: use it when the complete deal list is needed (crm_list_deals is filtered and capped at 200 with no way to continue). Returns {data: deals[], paging: {next_after}} with the same deal fields as crm_list_deals; pass next_after as `after` until it is null. Needs the crm:read scope and a key whose creator is a full-access workspace member; a key created by a restricted collaborator gets 403.",
+      inputSchema: S.crmListDealPageSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) => {
+      const res = await viaMaxAgent(input.bearer_token, (t) =>
+        repo.listDealPage(t, { after: input.after, limit: input.limit }),
+      );
+      if (res.isError) return res;
+      // Same deal shape as crm_list_deals: max-agent's `name` → `dealname`.
+      try {
+        const page = JSON.parse(res.content[0].text) as {
+          data?: Parameters<typeof toCrmDeal>[0][];
+          paging?: { next_after?: string | null };
+        };
+        return ok({
+          data: (page.data ?? []).map(toCrmDeal),
+          paging: { next_after: page.paging?.next_after ?? null },
+        });
+      } catch {
+        return err("HubSpot read failed: invalid JSON from /api/v1/crm/list-deal-page");
+      }
+    },
   );
 
   server.registerTool(

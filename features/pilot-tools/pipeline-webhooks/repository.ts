@@ -4,9 +4,12 @@ import { apiUrl, authHeaders, buildQuery, fetchWithRetry } from "../shared";
 // branches, via max-agent's /api/v1/pipeline/webhooks/* and
 // /api/v1/pipeline/webhook-routes/* routes (scopes prospects:read / :write).
 //
-// The /api/v1/webhooks/outbound/* routes are deliberately NOT wrapped: every
-// handler there calls requireWorkspaceAdmin(gate) without { allowApiKey: true },
-// so a workspace API key is always refused with 403.
+// Outbound subscriptions (/api/v1/webhooks/outbound/*, scopes webhooks:read /
+// webhooks:write) are at the bottom of this file. max-agent's
+// gateOutboundWebhooks admits an API key only through
+// requireAdminOwnedUnrestrictedKey: a personal key whose creator is a current
+// workspace admin and that carries no custom role. The shared "Max MCP" key,
+// ownerless keys, keys of non-admins and role-limited keys get 403.
 //
 // NO_RETRY: calls whose response carries a one-time secret (a retry after a lost
 // response would hand back null or a different secret) and calls that can create
@@ -171,4 +174,89 @@ export async function deletePipelineWebhookRoute(
     method: "DELETE",
     headers: authHeaders(token),
   });
+}
+
+// ── Outbound webhook subscriptions ─────────────────────────────────────────
+//
+// POST /webhooks/outbound (create) and POST /:id/rotate are NOT wrapped: they
+// are the only two responses that carry the signing secret. Every read below
+// selects max-agent's OUTBOUND_WEBHOOK_PUBLIC_COLUMNS, which never include it.
+
+const OUTBOUND = "/api/v1/webhooks/outbound";
+
+function outboundPath(webhookId: string): string {
+  return `${OUTBOUND}/${encodeURIComponent(webhookId)}`;
+}
+
+export async function listOutboundWebhooks(token: string): Promise<Response> {
+  return fetchWithRetry(apiUrl(OUTBOUND), { headers: authHeaders(token) });
+}
+
+export async function getOutboundWebhook(
+  token: string,
+  webhookId: string,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(outboundPath(webhookId)), {
+    headers: authHeaders(token),
+  });
+}
+
+export async function updateOutboundWebhook(
+  token: string,
+  webhookId: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(outboundPath(webhookId)), {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify(body),
+  });
+}
+
+export async function deleteOutboundWebhook(
+  token: string,
+  webhookId: string,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(outboundPath(webhookId)), {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+}
+
+export async function listOutboundWebhookDeliveries(
+  token: string,
+  webhookId: string,
+  params: Record<string, unknown>,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`${outboundPath(webhookId)}/deliveries${buildQuery(params)}`),
+    { headers: authHeaders(token) },
+  );
+}
+
+// Both POSTs send something to the subscriber's URL (a queued re-delivery, a
+// synchronous test ping): a retry would send it twice.
+export async function replayOutboundWebhookDelivery(
+  token: string,
+  webhookId: string,
+  deliveryId: string,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(
+      `${outboundPath(webhookId)}/deliveries/${encodeURIComponent(deliveryId)}/replay`,
+    ),
+    { method: "POST", headers: authHeaders(token) },
+    NO_RETRY,
+  );
+}
+
+export async function testOutboundWebhook(
+  token: string,
+  webhookId: string,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`${outboundPath(webhookId)}/test`),
+    { method: "POST", headers: authHeaders(token) },
+    NO_RETRY,
+  );
 }

@@ -97,8 +97,11 @@ features/workspace-profile/   # original (pre-pilot) tools, same layout
 | `OPENROUTER_API_KEY` | only for `/chat` | Not MCP-related; powers a separate chat endpoint |
 
 Token precedence (highest first):
-1. Tool argument `bearer_token`
-2. `Authorization: Bearer …` header on the MCP request
+1. `Authorization: Bearer …` header on the MCP request. A connection acts as
+   the credential it was opened with: a `bearer_token` argument that names a
+   different one is refused.
+2. Tool argument `bearer_token`, only on a connection that carries no
+   credential of its own (the manual scripts, which use the gateway secret)
 3. `DIGITALCREW_API_TOKEN` env var
 4. `DIGITALCREW_BEARER_TOKEN` env var
 

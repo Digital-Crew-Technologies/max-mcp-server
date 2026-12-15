@@ -320,6 +320,71 @@ export async function disableShareLink(token: string, id: string): Promise<Respo
   );
 }
 
+/** Query of GET /api/v1/meeting-hub/coaching-trend: exactly one of sessionId / repUserId. */
+export type CoachingTrendParams = {
+  sessionId?: string;
+  repUserId?: string;
+  limit?: number;
+};
+
+/**
+ * GET /api/v1/meeting-hub/coaching-trend — one rep's recent calls, oldest
+ * first, each scored on the coaching habits (workspace:read).
+ *
+ * 200 → { data: { repUserId, repName, calls: [{ sessionId, title, startedAt,
+ *                 habits: [{ key, status, value }] }] } }
+ * 200 → { data: null } (no rep could be resolved for the meeting) |
+ * 400 (not exactly one of sessionId/repUserId, or limit outside 2-20) |
+ * 404 (sessionId not found, or a private meeting).
+ *
+ * An API key only ever sees `legacy_workspace` meetings: private ones are
+ * dropped from the series, and a private sessionId reads as 404.
+ */
+export async function getCoachingTrend(
+  token: string,
+  params: CoachingTrendParams,
+): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/meeting-hub/coaching-trend${buildQuery(params)}`), {
+    headers: authHeaders(token),
+  });
+}
+
+/** Body of PATCH /api/v1/meeting-hub/sessions/:id/chapters/:index. */
+export type CorrectChapterBody = {
+  summaryId: string;
+  expectedRevision: number;
+  title?: string;
+  startMs?: number | null;
+};
+
+/**
+ * PATCH /api/v1/meeting-hub/sessions/:id/chapters/:index — rename one named
+ * chapter of the CURRENT summary, or move where it starts (workspace:write).
+ *
+ * 200 → { topicChapters, topicChaptersRevision } | 400 (bad index/body, or a
+ * boundary that is not a transcript segment start / breaks chapter order) |
+ * 404 (meeting, private meeting, or chapter not found) |
+ * 409 { code: stale_summary | stale_transcript | revision_conflict
+ *       (+ currentRevision) }.
+ *
+ * No retries: a retried correction that had committed would 409 against its
+ * own new revision.
+ */
+export async function correctChapter(
+  token: string,
+  id: string,
+  index: number,
+  body: CorrectChapterBody,
+): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(
+      `/api/v1/meeting-hub/sessions/${encodeURIComponent(id)}/chapters/${encodeURIComponent(String(index))}`,
+    ),
+    { method: "PATCH", headers: authHeaders(token), body: JSON.stringify(body) },
+    NO_RETRY,
+  );
+}
+
 // ── Vexa bot proxy (/api/v1/vexa/*) ──────────────────────────────────────────
 // Every route here returns 409 when the workspace has no Vexa connection and
 // 502 on a Vexa upstream failure.

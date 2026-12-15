@@ -91,6 +91,8 @@ describe("workspace admin tool registration", () => {
       "list_wallet_gifts",
       "list_agent_sessions",
       "get_agent_session_messages",
+      "get_integration_status",
+      "get_onboarding_progress",
     ];
     for (const name of reads) {
       expect(tool(name).config.annotations, name).toEqual({ readOnlyHint: true });
@@ -111,6 +113,7 @@ describe("workspace admin handlers", () => {
     ["get_workspace_wallet", "/api/v1/billing/workspace-wallet"],
     ["list_wallet_budgets", "/api/v1/billing/workspace-wallet/budgets"],
     ["list_wallet_gifts", "/api/v1/billing/workspace-wallet/gifts"],
+    ["get_onboarding_progress", "/api/v1/onboarding"],
   ])("%s GETs %s", async (name, path) => {
     const f = mockFetch({ data: [] });
     await tool(name).handler({ bearer_token: "t" });
@@ -211,5 +214,64 @@ describe("workspace admin handlers", () => {
     await tool("get_agent_session_messages").handler({ bearer_token: "t", session_id: ID });
     expect(method(f)).toBe("GET");
     expect(url(f).pathname).toBe(`/api/v1/agent/sessions/${ID}/messages`);
+  });
+});
+
+describe("admin-gated tools say which key they need", () => {
+  const SENTENCE =
+    "Needs a personal API key created by a workspace admin; the shared Max MCP key gets 403.";
+
+  it.each([
+    "list_wallet_budgets",
+    "list_wallet_consumption",
+    "list_wallet_gifts",
+    "generate_workspace_intel",
+  ])("%s ends with the admin-key sentence", (name) => {
+    expect(String(tool(name).config.description).endsWith(SENTENCE)).toBe(true);
+  });
+
+  // GET /billing/workspace-wallet answers any member's key; it only reports is_admin.
+  it("get_workspace_wallet does not claim it", () => {
+    expect(String(tool("get_workspace_wallet").config.description)).not.toContain(SENTENCE);
+  });
+});
+
+describe("integration status and onboarding", () => {
+  const schema = (n: string) => tool(n).config.inputSchema as z.ZodTypeAny;
+
+  it.each(["hubspot", "notion", "lob"])("get_integration_status GETs /integrations/%s/status", async (provider) => {
+    const f = mockFetch({ data: { connected: true } });
+    await tool("get_integration_status").handler({ bearer_token: "t", provider });
+    expect(method(f)).toBe("GET");
+    expect(url(f).pathname).toBe(`/api/v1/integrations/${provider}/status`);
+    expect(url(f).search).toBe("");
+  });
+
+  it("get_integration_status takes only the three providers and names their scopes", () => {
+    expect(schema("get_integration_status").safeParse({ provider: "slack" }).success).toBe(false);
+    expect(schema("get_integration_status").safeParse({}).success).toBe(false);
+    const description = String(tool("get_integration_status").config.description);
+    for (const scope of ["crm:read", "notion:read", "lob:read"]) expect(description).toContain(scope);
+  });
+
+  it("parse_icp_brief POSTs the brief once, never retrying, and says it costs credits", async () => {
+    expect(schema("parse_icp_brief").safeParse({}).success).toBe(false);
+    expect(schema("parse_icp_brief").safeParse({ brief: "" }).success).toBe(false);
+    expect(tool("parse_icp_brief").config.annotations).toBeUndefined();
+    expect(String(tool("parse_icp_brief").config.description)).toMatch(/credits/);
+
+    const f = mockFetch({ error: "busy" }, { status: 503 });
+    const res = await tool("parse_icp_brief").handler({ bearer_token: "t", brief: "CFOs in France" });
+    expect(res.isError).toBe(true);
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(method(f)).toBe("POST");
+    expect(url(f).pathname).toBe("/api/v1/onboarding/parse-icp");
+    expect(body(f)).toEqual({ brief: "CFOs in France" });
+  });
+
+  it("wraps none of the other onboarding routes", () => {
+    for (const t of capture()) {
+      expect(t.name).not.toMatch(/voice|extract_icp|scrape|competitor|restart|setup/);
+    }
   });
 });

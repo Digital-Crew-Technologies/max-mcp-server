@@ -3,7 +3,8 @@ import { apiUrl, authHeaders, buildQuery, fetchWithRetry } from "../shared";
 // Contact classification and prospect ranking: max-agent
 // /api/v1/contact-classification/* and /api/v1/prospect-ranking/*.
 // Reads need workspace:read or prospects:read; writes need prospects:write
-// (organizations:write for account types). A key acts as the member who
+// (organizations:write for account types). Deal suggestions need deals:read
+// to list and deals:write to validate or reject. A key acts as the member who
 // created it, so that member's role and field rules apply.
 
 const CC = "/api/v1/contact-classification";
@@ -53,6 +54,16 @@ export const decidePlacementSuggestions = (token: string, body: Body) =>
 
 export const undoPlacementSuggestions = (token: string, body: Body) =>
   post(token, `${CC}/suggestions/undo`, body);
+
+export const listDealSuggestions = (token: string, query: Body) =>
+  get(token, `${CC}/deal-suggestions`, query);
+
+// Validating opens, wins, loses or moves a deal. Never replay it.
+export const validateDealSuggestion = (token: string, body: Body) =>
+  post(token, `${CC}/deal-suggestions/validate`, body, { maxRetries: 0 });
+
+export const rejectDealSuggestions = (token: string, body: Body) =>
+  post(token, `${CC}/deal-suggestions/reject`, body);
 
 export const listRankingChecks = (token: string) => get(token, `${RANKING}/checks`);
 

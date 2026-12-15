@@ -176,4 +176,18 @@ export function registerProspectListTools(server: McpServer): void {
     inputSchema: S.createLinkedInProspectListSchema,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.createLinkedInProspectList(t, strip(input, "bearer_token"))));
+
+  server.registerTool("list_linkedin_search_accounts", {
+    title: "List LinkedIn accounts that can run a search",
+    description: "The connected LinkedIn accounts (own and shared in) a people or company search can run on. Returns {data: {accounts: [{id, label, product: classic|sales_navigator, has_sales_navigator, mine, profiles_per_search, quota: {daily_remaining, daily_limit, weekly_remaining, weekly_limit} | null}], auto_account_id}}; auto_account_id is the one auto_create_prospect_list would use. A LinkedIn search costs no credits, so check here before a paid provider.",
+    inputSchema: S.listLinkedInSearchAccountsSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.listLinkedInSearchAccounts(t)));
+
+  server.registerTool("create_linkedin_connections_prospect_list", {
+    title: "Create prospect list from LinkedIn connections",
+    description: "Import ALL 1st-degree connections of one LinkedIn account into a new prospect list. Costs no credits (no emails/phones returned), but CREATES prospect records for every connection: confirm with the user, and do not retry without the same idempotency_key. The API key needs BOTH prospect-lists:write and prospects:write. Only the member who connected the account may import it (the key's creator): else 403 ACCOUNT_NOT_OWN. 409 ACCOUNT_NOT_CONNECTED. Async: returns {data: pending list}; poll wait_for_prospect_list.",
+    inputSchema: S.createLinkedInConnectionsProspectListSchema,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.createLinkedInConnectionsProspectList(t, strip(input, "bearer_token"))));
 }

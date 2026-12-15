@@ -391,6 +391,30 @@ export const campaignShareLinkSchema = z.object({
   id: campaignId(),
 });
 
+// ── Senders of a launched campaign, home board data ────────────────────────
+
+export const listCampaignSendersSchema = z.object({
+  ...withToken,
+  id: campaignId(),
+});
+
+export const addCampaignSenderSchema = z.object({
+  ...withToken,
+  id: campaignId(),
+  account_id: z.guid().describe("Connected account UUID (email, LinkedIn or WhatsApp) to add as a sender"),
+});
+
+export const removeCampaignSenderSchema = z.object({
+  ...withToken,
+  id: campaignId(),
+  account_id: z.guid().describe("Account UUID of the sender to remove (from list_campaign_senders)"),
+});
+
+export const getCampaignHomeSchema = z.object({
+  ...withToken,
+  id: campaignId(),
+});
+
 // ── Attachments (files sent with LinkedIn / WhatsApp / email steps) ─────────
 
 export const listCampaignAttachmentsSchema = z.object({

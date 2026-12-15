@@ -60,21 +60,24 @@ afterEach(() => {
 });
 
 describe("classification and ranking tools", () => {
-  it("registers the twelve tools, none of them admin-only", () => {
+  it("registers the fifteen tools, none of them admin-only", () => {
     expect(capture().map((t) => t.name).sort()).toEqual(
       [
         "classify_prospects",
         "decide_placement_suggestions",
         "get_classification_summary",
         "get_placement_settings",
+        "list_deal_suggestions",
         "list_own_domains",
         "list_placement_suggestions",
         "list_prospect_rankings",
         "list_ranking_checks",
         "rank_prospects",
+        "reject_deal_suggestions",
         "set_organizations_account_type",
         "set_prospects_relationship",
         "undo_placement_suggestions",
+        "validate_deal_suggestion",
       ].sort(),
     );
   });
@@ -154,6 +157,49 @@ describe("classification and ranking tools", () => {
     await tool("undo_placement_suggestions").handler({ bearer_token: "t", since: "2026-12-01T00:00:00Z" });
     expect(url(f).pathname).toBe("/api/v1/contact-classification/suggestions/undo");
     expect(body(f)).toEqual({ since: "2026-12-01T00:00:00Z" });
+  });
+
+  it("list_deal_suggestions is a read-only GET with its limit", async () => {
+    expect(tool("list_deal_suggestions").config.annotations).toEqual({ readOnlyHint: true });
+    expect(schema("list_deal_suggestions").safeParse({ limit: 201 }).success).toBe(false);
+    const f = mockFetch({ data: [] });
+    await tool("list_deal_suggestions").handler({ bearer_token: "t", limit: 10 });
+    expect(method(f)).toBe("GET");
+    expect(url(f).pathname).toBe("/api/v1/contact-classification/deal-suggestions");
+    expect(Object.fromEntries(url(f).searchParams)).toEqual({ limit: "10" });
+  });
+
+  it("validate_deal_suggestion POSTs one suggestion with the edits, and never retries", async () => {
+    const t = tool("validate_deal_suggestion");
+    expect(t.config.annotations).toEqual({ destructiveHint: true });
+    expect(t.config.description).toContain("Accept only what the user asked to validate");
+    const f = mockFetch({ error: "boom" }, { status: 503 });
+    await t.handler({ bearer_token: "t", suggestion_id: A, edits: { amount: 1200, currency: "EUR" } });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(method(f)).toBe("POST");
+    expect(url(f).pathname).toBe("/api/v1/contact-classification/deal-suggestions/validate");
+    expect(body(f)).toEqual({ suggestion_id: A, edits: { amount: 1200, currency: "EUR" } });
+  });
+
+  it("validate_deal_suggestion mirrors the upstream edit rules", () => {
+    const s = schema("validate_deal_suggestion");
+    expect(s.safeParse({ suggestion_id: A }).success).toBe(true);
+    expect(s.safeParse({ suggestion_id: A, edits: { amount: null, close_date: "2027-01-31" } }).success).toBe(true);
+    expect(s.safeParse({ suggestion_ids: [A] }).success).toBe(false);
+    expect(s.safeParse({ suggestion_id: A, edits: { amount: 0 } }).success).toBe(false);
+    expect(s.safeParse({ suggestion_id: A, edits: { currency: "euro" } }).success).toBe(false);
+    expect(s.safeParse({ suggestion_id: A, edits: { close_date: "31/01/2027" } }).success).toBe(false);
+    expect(s.safeParse({ suggestion_id: A, edits: { stage_id: "won" } }).success).toBe(false);
+  });
+
+  it("reject_deal_suggestions POSTs the ids", async () => {
+    expect(tool("reject_deal_suggestions").config.annotations).toEqual({ destructiveHint: true });
+    expect(schema("reject_deal_suggestions").safeParse({ suggestion_ids: [] }).success).toBe(false);
+    const f = mockFetch({ data: { updated: 2 } });
+    await tool("reject_deal_suggestions").handler({ bearer_token: "t", suggestion_ids: [A, B] });
+    expect(method(f)).toBe("POST");
+    expect(url(f).pathname).toBe("/api/v1/contact-classification/deal-suggestions/reject");
+    expect(body(f)).toEqual({ suggestion_ids: [A, B] });
   });
 
   it("rank_prospects cannot ask for the admin-only scope 'all'", () => {
