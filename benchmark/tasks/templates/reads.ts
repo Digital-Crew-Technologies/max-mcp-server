@@ -74,9 +74,9 @@ T("forecast", ({ ws }) => {
     const weighted = Math.round(sum(due.map((d) => ((d.amount ?? 0) * stageOf(ws, d).win_probability) / 100)));
     return {
       ...heavy, domain: "deals", calls: 2,
-      prompts: P(`${name} forecast: open deals closing ${en}. Count, total, weighted total (amount x stage win probability).`,
+      prompts: P(`Forecast for the ${name} pipeline: open deals closing ${en}. Count, total, weighted total (amount x stage win probability).`,
         `Build a forecast for the ${name} pipeline: take the open deals expected to close ${en}, and give me how many there are, their total value, and the weighted total where each amount is multiplied by its stage's win probability.`,
-        `Prévision ${name} : deals ouverts qui se clôturent ${fr}. Nombre, total, total pondéré (montant x probabilité de l'étape).`,
+        `Prévision du pipeline ${name} : deals ouverts qui se clôturent ${fr}. Nombre, total, total pondéré (montant x probabilité de l'étape).`,
         `Établis une prévision pour le pipeline ${name} : prends les affaires ouvertes dont la clôture est prévue ${fr}, et donne-moi leur nombre, leur valeur totale et le total pondéré, chaque montant étant multiplié par la probabilité de gain de son étape.`),
       checks: { answer: [num(due.length), num(sum(due.map((d) => d.amount))), num(weighted, 1)] },
       solve: async (api) => {
@@ -221,9 +221,9 @@ T("stale-deals", ({ ws }) => {
     const stale = open.filter((d) => age(d) > n).sort((a, b) => age(b) - age(a));
     return {
       ...heavy, domain: "deals", calls: 2,
-      prompts: P(`${name}: which open deals have not been updated in more than ${n} days? How many?`,
+      prompts: P(`${name} pipeline: which open deals have not been updated in more than ${n} days? How many?`,
         `In the ${name} pipeline, find the open deals that have not been updated for more than ${n} days. Tell me how many there are and name the one that has gone longest without an update.`,
-        `${name} : quels deals ouverts n'ont pas été mis à jour depuis plus de ${n} jours ? Combien ?`,
+        `Pipeline ${name} : quels deals ouverts n'ont pas été mis à jour depuis plus de ${n} jours ? Combien ?`,
         `Dans le pipeline ${name}, trouve les affaires ouvertes qui n'ont pas été mises à jour depuis plus de ${n} jours. Dis-moi combien il y en a et nomme celle qui est restée le plus longtemps sans mise à jour.`),
       checks: { answer: [num(stale.length), txt(shortName(orgById(ws, stale[0].organization_id)))] },
       solve: async (api) => {
@@ -317,9 +317,9 @@ T("won-vs-lost", ({ ws }) => ["Sales", "Partnerships"].map((name) => {
   const of = (status: string) => ws.deals.filter((d) => d.pipeline_id === pipeline.id && d.status === status);
   return {
     ...heavy, domain: "deals", calls: 2,
-    prompts: P(`${name}: total value and count of won deals vs lost deals.`,
+    prompts: P(`${name} pipeline: total value and count of won deals vs lost deals.`,
       `For the ${name} pipeline, compare closed deals: how many were won and for what total value, and how many were lost and for what total value?`,
-      `${name} : valeur totale et nombre de deals gagnés contre perdus.`,
+      `Pipeline ${name} : valeur totale et nombre de deals gagnés contre perdus.`,
       `Pour le pipeline ${name}, compare les affaires closes : combien ont été gagnées et pour quelle valeur totale, et combien ont été perdues et pour quelle valeur totale ?`),
     checks: { answer: [num(of("won").length), num(sum(of("won").map((d) => d.amount))), num(of("lost").length), num(sum(of("lost").map((d) => d.amount)))] },
     solve: async (api) => {
@@ -644,8 +644,8 @@ T("open-pipeline-total", ({ ws }) => ["Sales", "Partnerships"].map((name) => {
   const open = ws.deals.filter((d) => d.pipeline_id === pipeline.id && d.status === "open");
   return {
     ...paged, tier: "heavy" as const, domain: "deals", calls: 2,
-    prompts: P(`Total value of all open deals in ${name}?`, `What is the combined value of every open deal in the ${name} pipeline? Make sure no deal is left out.`,
-      `Valeur totale de tous les deals ouverts de ${name} ?`, `Quelle est la valeur cumulée de toutes les affaires ouvertes du pipeline ${name} ? Veille à n'en oublier aucune.`),
+    prompts: P(`Total value of all open deals in the ${name} pipeline?`, `What is the combined value of every open deal in the ${name} pipeline? Make sure no deal is left out.`,
+      `Valeur totale de tous les deals ouverts du pipeline ${name} ?`, `Quelle est la valeur cumulée de toutes les affaires ouvertes du pipeline ${name} ? Veille à n'en oublier aucune.`),
     checks: { answer: [num(sum(open.map((d) => d.amount)))] },
     solve: async (api) => {
       const p = (await api.op("list_deal_pipelines", {})).data.find((x: Json) => x.name === name);

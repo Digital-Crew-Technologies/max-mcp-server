@@ -25,7 +25,7 @@ export const EVIDENCE: Record<string, string[]> = {
   deliverability: ["list_warmups", "get_warmup_deliverability"],
   social: ["social_inmail_balance"],
   analytics: ["get_analytics_overview", "get_dashboard_kpis", "get_campaign_stats", "get_campaign_engagement_summary", "get_funnel_stage_leads"],
-  enrichment: ["get_enrichment_credits", "fullenrich_get_job", "get_contact_enrichment_job", "list_prospects", "get_prospect"],
+  enrichment: ["get_enrichment_credits", "fullenrich_get_job", "get_contact_enrichment_job", "claire_data", "list_prospects", "get_prospect"],
   claire: ["claire_search", "claire_data"],
   generate: ["suggest_campaign_ideas"],
   linkedin: ["linkedin.find_profile", "linkedin.get_profile", "linkedin.search_people", "linkedin.get_own_profile", "linkedin.list_connections", "list_prospects", "get_prospect"],

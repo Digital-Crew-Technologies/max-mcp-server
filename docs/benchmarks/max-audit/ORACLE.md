@@ -1,7 +1,7 @@
 # Oracle results (no model)
 
 - Agent: scripted oracle (no model)
-- Task set: 506 tasks, seed 20261117, digest `4e6ddeb2d2ec957c`; 506 selected
+- Task set: 506 tasks, seed 20261117, digest `08a57124839a4b72`; 506 selected
 - Catalog `full`: 47 tools, 513 operations, about 95,428 tokens of definitions (characters / 4)
 - Catalog `light`: pending: the registration entry point ignored { catalog: "light" } and returned 45 tools (the light catalog has at most 10). Branch claude/max-audit-light-catalog is not merged into this tree.
 

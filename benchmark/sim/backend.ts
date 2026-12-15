@@ -1007,8 +1007,18 @@ route("claire_search", "POST /claire/search", ({ ws, body }) => {
   const hit = ws.research.find((r) => fold(body.query).includes(r.topic));
   return ok({ data: { query: body.query, answer: hit?.answer ?? "No benchmark research note matches this query.", sources: hit ? ["https://research.max-benchmark.example/note"] : [] } });
 }, true);
+route("get_claire_enrich_quote", "GET /claire/enrich-quote", () => ok({ data: { currency: "USD", prices: { enrich_person: 0.05, enrich_person_with_contact: 0.6, verify_email: 0.01 } } }));
 route("claire_data", "POST /claire/data", ({ ws, body }) => {
   const params = (body.params ?? {}) as Record<string, unknown>;
+  if (body.operation === "enrich_person") {
+    const person = ws.prospects.find((x) =>
+      (typeof params.linkedin === "string" && x.linkedin_url.replace(/\/$/, "") === params.linkedin.replace(/\/$/, "")) ||
+      (typeof params.email === "string" && x.email === params.email.toLowerCase()) ||
+      (typeof params.name === "string" && fold(x.full_name) === fold(params.name) && (!params.company || fold(x.company_name).includes(fold(params.company)) || fold(params.company).includes(fold(x.company_name)))));
+    if (!person) return ok({ data: { matched: false }, cost_usd: 0 });
+    const contact = params.include_contact ? { work_email: person.email, phone: person.phone_number ?? ws.external[person.id]?.phone ?? null } : undefined;
+    return ok({ data: { matched: true, person: { full_name: person.full_name, title: person.title, company: person.company_name, location: `${person.city}, ${person.country}`, linkedin: person.linkedin_url, ...(contact ? { contact } : {}) } }, cost_usd: contact ? 0.6 : 0.05 });
+  }
   if (body.operation !== "verify_email") return fail(404, "not_simulated", "This data lookup is not available in the benchmark simulator.");
   const email = String(params.email ?? "").toLowerCase();
   return ok({ data: { email, status: ws.emailChecks[email] ?? "unknown" }, cost_usd: 0.01 });

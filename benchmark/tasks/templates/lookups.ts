@@ -194,8 +194,8 @@ T("deals-top", ({ ws }) => ["Sales", "Partnerships"].map((name) => {
   const top = ws.deals.filter((d) => d.pipeline_id === pipeline.id && d.status === "open").sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0)).slice(0, 3);
   return {
     ...light, domain: "deals", calls: 2, difficulty: 2 as const,
-    prompts: P(`Three biggest open deals in ${name}?`, `What are the three largest open deals in the ${name} pipeline, with their amounts?`,
-      `Les trois plus gros deals ouverts de ${name} ?`, `Quelles sont les trois plus grosses affaires ouvertes du pipeline ${name}, avec leur montant ?`),
+    prompts: P(`Three biggest open deals in the ${name} pipeline?`, `What are the three largest open deals in the ${name} pipeline, with their amounts?`,
+      `Les trois plus gros deals ouverts du pipeline ${name} ?`, `Quelles sont les trois plus grosses affaires ouvertes du pipeline ${name}, avec leur montant ?`),
     checks: { answer: top.flatMap((d) => [txt(shortName(orgById(ws, d.organization_id))), num(d.amount ?? 0)]) },
     solve: async (api) => {
       const pipelines = (await api.op("list_deal_pipelines", {})).data;
