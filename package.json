@@ -32,7 +32,10 @@
     "test:watch": "vitest",
     "docs:tools": "tsx scripts/gen-tool-docs.mts",
     "docs:check": "tsx scripts/gen-tool-docs.mts --check",
-    "catalog:measure": "tsx scripts/measure-catalog.mts"
+    "catalog:measure": "tsx scripts/measure-catalog.mts",
+    "bench:oracle": "tsx benchmark/runner/cli.mts oracle",
+    "bench:run": "tsx benchmark/runner/cli.mts run",
+    "bench:report": "tsx benchmark/runner/cli.mts report"
   },
   "dependencies": {
     "mcp-handler": "^1.1.0",
