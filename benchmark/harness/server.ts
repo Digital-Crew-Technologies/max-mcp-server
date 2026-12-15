@@ -91,13 +91,17 @@ async function connect(catalog: CatalogId): Promise<Connection> {
   installSimFetch();
   const server = new McpServer({ name: "max-benchmark", version: "1" }, { capabilities: { tools: {} } });
   const registrar = server as unknown as Registrar;
-  // Same two calls, in the same order, as app/mcp/route.ts.
-  registerWorkspaceProfileTools(registrar);
-  if (catalog === "full") registerPilotMcpTools(registrar);
-  // The light catalog's contract is an option on the registration entry point.
-  // On a tree where that option does not exist yet it is ignored, and
-  // profiles.ts reports the profile as pending from the catalog it gets back.
-  else (registerPilotMcpTools as unknown as RegisterWithOptions)(registrar, { catalog });
+  if (catalog === "full") {
+    // Same two calls, in the same order, as app/mcp/route.ts.
+    registerWorkspaceProfileTools(registrar);
+    registerPilotMcpTools(registrar);
+  } else {
+    // The light catalog is an option on the registration entry point and
+    // registers everything itself, the workspace profile included. On a tree
+    // where the option does not exist yet it is ignored, and profiles.ts
+    // reports the profile as pending from the catalog it gets back.
+    (registerPilotMcpTools as unknown as RegisterWithOptions)(registrar, { catalog });
+  }
 
   const client = new Client({ name: "max-benchmark", version: "1" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

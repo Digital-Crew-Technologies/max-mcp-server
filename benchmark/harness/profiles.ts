@@ -100,13 +100,15 @@ function fullProfile(conn: Connection): CatalogProfile {
  * operation and one object field carrying its arguments.
  */
 function findDispatcher(tools: ToolDef[]): { tool: string; opKey: string; argsKey: string } | null {
+  const found: { tool: string; opKey: string; argsKey: string }[] = [];
   for (const t of tools) {
     const props = (t.inputSchema.properties ?? {}) as Record<string, { type?: string }>;
     const opKey = ["operation", "op", "operation_id", "name"].find((k) => k in props);
     const argsKey = ["arguments", "args", "params", "input"].find((k) => k in props);
-    if (opKey && argsKey) return { tool: t.name, opKey, argsKey };
+    if (opKey && argsKey) found.push({ tool: t.name, opKey, argsKey });
   }
-  return null;
+  // With a read-only dispatcher and a general one, the general one can run everything.
+  return found.find((d) => /run|execute|invoke|call/.test(d.tool)) ?? found[found.length - 1] ?? null;
 }
 
 function lightProfile(conn: Connection, full: CatalogProfile): CatalogProfile {
