@@ -174,3 +174,34 @@ export const lookupProspectsByLinkedinSchema = z.object({
     .max(100)
     .describe("LinkedIn profile URLs to look for (1 to 100). URLs that are not profiles are ignored."),
 });
+
+// ── Composite: contact lookup ───────────────────────────────────────────────
+
+export const lookupContactSchema = z.object({
+  ...withToken,
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(200)
+    .describe("The person's name as free text, e.g. \"Marie Dupont\" (a company name alone also works)"),
+  company: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .describe("Their company name or domain, to tell namesakes apart"),
+  email: z
+    .string()
+    .trim()
+    .max(320)
+    .optional()
+    .describe("Their email address, when known (matched exactly)"),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .optional()
+    .describe("How many best matches to return (default 5, max 10)"),
+});
