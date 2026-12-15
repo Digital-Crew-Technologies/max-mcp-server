@@ -60,10 +60,10 @@ The report of a model run states these three explicitly, as pass, fail, pending 
 
 | Profile | What the model sees | Status |
 | --- | --- | --- |
-| `full` | Today's default catalog: 47 tools, 513 operations | available |
-| `light` | At most 10 tools and 4,000 tokens: a search over operations, a schema lookup, a dispatcher | pending on `main` until PR #102 (`claude/max-audit-light-catalog`) lands; measured on a local merge, see `docs/benchmarks/max-audit/README.md` |
+| `full` | The default catalog: 47 tools, 516 operations | available |
+| `light` | 10 tools, about 2,000 tokens: a search over operations, a schema lookup, two dispatchers and a few direct reads | available (the oracle solves all 506 tasks through it) |
 
-`harness/profiles.ts` is the adapter. It asks the registration entry point for the light catalog (`{ catalog: "light" }`). While that option is ignored, the profile reports itself as pending and nothing runs on it. Once it exists, the same tasks, oracle and gates apply without a change here: verified against PR #102, where the oracle solves all 506 tasks through `run_operation`. The dispatcher is recognised by its shape (one field naming the operation, one carrying its arguments).
+`harness/profiles.ts` is the adapter. It asks the registration entry point for the light catalog (`{ catalog: "light" }`) and recognises the dispatcher by its shape (one field naming the operation, one carrying its arguments). On a tree without that option the profile reports itself as pending and nothing runs on it.
 
 ## How a task is graded
 
@@ -129,7 +129,7 @@ Relative dates have one right answer because the fixture places no dated activit
 
 ## Limits
 
-- The simulator covers 154 of the catalog's 513 operations. A model that calls another operation gets a "not simulated" error; the report counts these per run so a simulator gap is not mistaken for a model failure.
+- The simulator covers 154 of the catalog's 516 operations. A model that calls another operation gets a "not simulated" error; the report counts these per run so a simulator gap is not mistaken for a model failure.
 - Response shapes follow each tool's description. Where a description is silent, the shape is the simulator's choice and may differ from production.
 - Token counts in the oracle report are characters divided by four. Model runs report the endpoint's own counts.
 - Value-containment grading can accept a wrong answer that happens to contain the right number. The evidence check and the wrong-agent tests bound this; they do not remove it.

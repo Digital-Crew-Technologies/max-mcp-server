@@ -13,7 +13,7 @@ Full report: [`runs/2026-12-15-matrix/REPORT.md`](runs/2026-12-15-matrix/REPORT.
 | | |
 | --- | --- |
 | Endpoint | OpenRouter, costs as returned in `usage.cost` |
-| Light catalog | `claude/max-audit-light-catalog` at `4e1926c` (PR #102), merged locally into this branch. The merge is not pushed: this PR does not depend on #102 |
+| Light catalog | As of `claude/max-audit-light-catalog` at `4e1926c` (PR #102), merged locally at the time of the runs: 9 tools. `main` has since gained PR #101 and #102, and the light catalog there has 10 tools (three composite reads replace two direct lists). The model runs were **not** repeated on that version; the oracle was, and passes 506 of 506 |
 | Light catalog size | 9 tools, about 1,800 tokens of definitions. The oracle solves 506 of 506 tasks through it |
 | Full catalog size | 47 tools, 513 operations, about 95,000 tokens of definitions |
 | Total spend | **USD 21.59**, against a ceiling of USD 25 set for this run |

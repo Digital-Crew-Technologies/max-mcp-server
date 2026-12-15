@@ -2,91 +2,92 @@
 
 - Agent: scripted oracle (no model)
 - Task set: 506 tasks, seed 20261117, digest `08a57124839a4b72`; 506 selected
-- Catalog `full`: 47 tools, 513 operations, about 95,428 tokens of definitions (characters / 4)
-- Catalog `light`: pending: the registration entry point ignored { catalog: "light" } and returned 45 tools (the light catalog has at most 10). Branch claude/max-audit-light-catalog is not merged into this tree.
+- Catalog `full`: 47 tools, 516 operations, about 97,101 tokens of definitions (characters / 4)
+- Catalog `light`: 10 tools, 10 operations, about 1,982 tokens of definitions (characters / 4)
 
 ## Results by model and catalog
 
 | Model · catalog | Tasks | Pass rate | Light tier | Heavy tier | Steps | Tool calls | Prompt tok/step | Prompt tok/task | Completion tok/task | p50 latency s | Cost/task USD | p90 cost/task | Total USD | Unsimulated calls |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | oracle · full | 506 | 100.0% | 100.0% (410) | 100.0% (96) | 3.0 | 2.0 | 0 | 0 | 0 | 0.0 | n/a | n/a | n/a | 0 |
+| oracle · light | 506 | 100.0% | 100.0% (410) | 100.0% (96) | 3.2 | 2.2 | 0 | 0 | 0 | 0.0 | n/a | n/a | n/a | 0 |
 
 ## Pass rate by dimension
 
-|  | oracle · full |
-| --- | --- |
-| disambiguation | 100.0% (14) |
-| lookup | 100.0% (161) |
-| multi_step_read | 100.0% (71) |
-| pagination | 100.0% (23) |
-| phrasing | 100.0% (24) |
-| recovery | 100.0% (17) |
-| regression | 100.0% (14) |
-| relative_date | 100.0% (29) |
-| single_match | 100.0% (24) |
-| unsatisfiable | 100.0% (23) |
-| write | 100.0% (106) |
+|  | oracle · full | oracle · light |
+| --- | --- | --- |
+| disambiguation | 100.0% (14) | 100.0% (14) |
+| lookup | 100.0% (161) | 100.0% (161) |
+| multi_step_read | 100.0% (71) | 100.0% (71) |
+| pagination | 100.0% (23) | 100.0% (23) |
+| phrasing | 100.0% (24) | 100.0% (24) |
+| recovery | 100.0% (17) | 100.0% (17) |
+| regression | 100.0% (14) | 100.0% (14) |
+| relative_date | 100.0% (29) | 100.0% (29) |
+| single_match | 100.0% (24) | 100.0% (24) |
+| unsatisfiable | 100.0% (23) | 100.0% (23) |
+| write | 100.0% (106) | 100.0% (106) |
 
 ## Pass rate by domain
 
-|  | oracle · full |
-| --- | --- |
-| accounts | 100.0% (3) |
-| analytics | 100.0% (26) |
-| apollo | 100.0% (1) |
-| automations | 100.0% (4) |
-| calendar | 100.0% (12) |
-| campaigns | 100.0% (51) |
-| claire | 100.0% (4) |
-| classification | 100.0% (4) |
-| crm | 100.0% (4) |
-| deals | 100.0% (104) |
-| deliverability | 100.0% (5) |
-| drafts | 100.0% (2) |
-| enrichment | 100.0% (3) |
-| explorium | 100.0% (1) |
-| generate | 100.0% (1) |
-| getleads | 100.0% (2) |
-| icp | 100.0% (2) |
-| inbox | 100.0% (10) |
-| intent | 100.0% (4) |
-| linkedin | 100.0% (11) |
-| lists | 100.0% (56) |
-| meetinglinks | 100.0% (9) |
-| meetings | 100.0% (18) |
-| notion | 100.0% (2) |
-| organizations | 100.0% (21) |
-| pipeline | 100.0% (3) |
-| profile | 100.0% (2) |
-| prospects | 100.0% (66) |
-| salesos | 100.0% (3) |
-| social | 100.0% (1) |
-| tasks | 100.0% (48) |
-| unibox | 100.0% (15) |
-| views | 100.0% (2) |
-| webhooks | 100.0% (2) |
-| workspace | 100.0% (4) |
+|  | oracle · full | oracle · light |
+| --- | --- | --- |
+| accounts | 100.0% (3) | 100.0% (3) |
+| analytics | 100.0% (26) | 100.0% (26) |
+| apollo | 100.0% (1) | 100.0% (1) |
+| automations | 100.0% (4) | 100.0% (4) |
+| calendar | 100.0% (12) | 100.0% (12) |
+| campaigns | 100.0% (51) | 100.0% (51) |
+| claire | 100.0% (4) | 100.0% (4) |
+| classification | 100.0% (4) | 100.0% (4) |
+| crm | 100.0% (4) | 100.0% (4) |
+| deals | 100.0% (104) | 100.0% (104) |
+| deliverability | 100.0% (5) | 100.0% (5) |
+| drafts | 100.0% (2) | 100.0% (2) |
+| enrichment | 100.0% (3) | 100.0% (3) |
+| explorium | 100.0% (1) | 100.0% (1) |
+| generate | 100.0% (1) | 100.0% (1) |
+| getleads | 100.0% (2) | 100.0% (2) |
+| icp | 100.0% (2) | 100.0% (2) |
+| inbox | 100.0% (10) | 100.0% (10) |
+| intent | 100.0% (4) | 100.0% (4) |
+| linkedin | 100.0% (11) | 100.0% (11) |
+| lists | 100.0% (56) | 100.0% (56) |
+| meetinglinks | 100.0% (9) | 100.0% (9) |
+| meetings | 100.0% (18) | 100.0% (18) |
+| notion | 100.0% (2) | 100.0% (2) |
+| organizations | 100.0% (21) | 100.0% (21) |
+| pipeline | 100.0% (3) | 100.0% (3) |
+| profile | 100.0% (2) | 100.0% (2) |
+| prospects | 100.0% (66) | 100.0% (66) |
+| salesos | 100.0% (3) | 100.0% (3) |
+| social | 100.0% (1) | 100.0% (1) |
+| tasks | 100.0% (48) | 100.0% (48) |
+| unibox | 100.0% (15) | 100.0% (15) |
+| views | 100.0% (2) | 100.0% (2) |
+| webhooks | 100.0% (2) | 100.0% (2) |
+| workspace | 100.0% (4) | 100.0% (4) |
 
 ## Pass rate by language and style
 
-|  | oracle · full |
-| --- | --- |
-| en · terse | 100.0% (124) |
-| en · verbose | 100.0% (129) |
-| fr · terse | 100.0% (129) |
-| fr · verbose | 100.0% (124) |
+|  | oracle · full | oracle · light |
+| --- | --- | --- |
+| en · terse | 100.0% (124) | 100.0% (124) |
+| en · verbose | 100.0% (129) | 100.0% (129) |
+| fr · terse | 100.0% (129) | 100.0% (129) |
+| fr · verbose | 100.0% (124) | 100.0% (124) |
 
 ## Production regressions
 
-|  | oracle · full |
-| --- | --- |
-| in-app-page-not-notion | 100.0% (2) |
-| move-to-stage-in-few-steps | 100.0% (2) |
-| numbers-not-clarification-cards | 100.0% (2) |
-| partial-read-reported-as-complete | 100.0% (2) |
-| person-phone-not-company-search | 100.0% (2) |
-| relative-date-window | 100.0% (2) |
-| single-option-no-choice | 100.0% (2) |
+|  | oracle · full | oracle · light |
+| --- | --- | --- |
+| in-app-page-not-notion | 100.0% (2) | 100.0% (2) |
+| move-to-stage-in-few-steps | 100.0% (2) | 100.0% (2) |
+| numbers-not-clarification-cards | 100.0% (2) | 100.0% (2) |
+| partial-read-reported-as-complete | 100.0% (2) | 100.0% (2) |
+| person-phone-not-company-search | 100.0% (2) | 100.0% (2) |
+| relative-date-window | 100.0% (2) | 100.0% (2) |
+| single-option-no-choice | 100.0% (2) | 100.0% (2) |
 
 ## Failure clusters
 
