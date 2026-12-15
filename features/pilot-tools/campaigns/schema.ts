@@ -435,3 +435,35 @@ export const setCampaignStepAttachmentsSchema = z.object({
     .max(3)
     .describe("Library attachment UUIDs to send with the step, in order (max 3, 15 MB total). [] removes the step's files."),
 });
+
+// ── Composite: campaign report ──────────────────────────────────────────────
+
+export const getCampaignReportSchema = z.object({
+  ...withToken,
+  campaign_ids: z
+    .array(z.guid())
+    .max(50)
+    .optional()
+    .describe("Only these campaigns (default: every campaign in the workspace)"),
+  from: z
+    .string()
+    .max(40)
+    .optional()
+    .describe("Start of the period, ISO date or datetime (default: since each campaign's launch)"),
+  to: z
+    .string()
+    .max(40)
+    .optional()
+    .describe("End of the period, ISO date or datetime (default: now)"),
+  max_campaigns: z
+    .number()
+    .int()
+    .min(1)
+    .max(30)
+    .optional()
+    .describe("How many campaigns to detail, busiest first (default 12, max 30). Workspace totals always cover every campaign"),
+  include_messages: z
+    .boolean()
+    .optional()
+    .describe("Also find the best and worst message variant of each A/B-tested email step (default true; one extra read per campaign, busiest 8)"),
+});

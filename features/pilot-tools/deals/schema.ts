@@ -306,3 +306,34 @@ export const removeDealLineItemSchema = z.object({
   deal_id: uuid("Deal UUID"),
   line_item_id: uuid("Deal line item UUID"),
 });
+
+// ── Composite: pipeline review ────────────────────────────────────────────
+
+export const getPipelineReviewSchema = z.object({
+  ...withToken,
+  pipeline_id: uuid("Only this deal pipeline (default: every active deal pipeline)").optional(),
+  owner_id: uuid("Only deals owned or co-owned by this workspace member (user UUID)").optional(),
+  stale_days: z
+    .number()
+    .int()
+    .min(1)
+    .max(365)
+    .optional()
+    .describe("An open deal not updated for this many days counts as stale (default 14)"),
+  max_deals: z
+    .number()
+    .int()
+    .min(1)
+    .max(25)
+    .optional()
+    .describe("How many deals and how many tasks to list, most urgent first (default 10, max 25). Counts always cover everything scanned"),
+  include_prospect_pipelines: z
+    .boolean()
+    .optional()
+    .describe("Also return the prospect pipelines with per-stage people counts (default true)"),
+  timezone: z
+    .string()
+    .max(64)
+    .optional()
+    .describe("IANA time zone used to decide what is due today, e.g. Europe/Paris (default UTC)"),
+});

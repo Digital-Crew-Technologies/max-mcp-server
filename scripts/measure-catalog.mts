@@ -11,6 +11,10 @@
  * tool with a 900-character description costs more than one that adds six terse
  * ones, and only this script will tell you.
  *
+ * The `light` rows are the catalog served for `?catalog=light` (ADR-008): the
+ * same operations behind a handful of tools. Its budget (10 tools, 4,000
+ * tokens) is printed here and enforced by test/contract/light-catalog.test.ts.
+ *
  * It also prints the CAP CHECK — whether the catalog still fits in the budget
  * max-agent leaves for MCP tools. See test/contract/tool-inventory.test.ts,
  * which asserts the same thing and fails the build.
@@ -18,8 +22,11 @@
 
 import { z } from "zod";
 import type { McpServer } from "../features/pilot-tools/shared";
-import { registerWorkspaceProfileTools } from "../features/workspace-profile/mcp/register";
-import { registerPilotMcpTools } from "../features/pilot-tools/mcp/register";
+import { registerMcpCatalog, type CatalogProfile } from "../features/pilot-tools/mcp/catalog";
+import {
+  LIGHT_MAX_TOKENS,
+  LIGHT_MAX_TOOLS,
+} from "../features/pilot-tools/mcp/light/config";
 import {
   MCP_TOOL_BUDGET,
   droppedByClientCap,
@@ -71,6 +78,7 @@ function capture(
   mode: string | undefined,
   admin = false,
   simulators = false,
+  catalog: CatalogProfile = "full",
 ): Captured[] {
   if (mode === undefined) delete process.env.GROUPED_TOOLS;
   else process.env.GROUPED_TOOLS = mode;
@@ -89,8 +97,7 @@ function capture(
       });
     },
   };
-  registerWorkspaceProfileTools(recorder);
-  registerPilotMcpTools(recorder);
+  registerMcpCatalog(recorder, { catalog });
   return tools;
 }
 
@@ -120,6 +127,8 @@ const MODES: Array<{ label: string; tools: Captured[] }> = [
   { label: "linkedin-only (legacy)", tools: capture("linkedin") },
   { label: "grouped (DEFAULT)", tools: capture(undefined) },
   { label: "grouped + admin + sim", tools: capture(undefined, true, true) },
+  { label: "light (?catalog=light)", tools: capture(undefined, false, false, "light") },
+  { label: "light + admin + sim", tools: capture(undefined, true, true, "light") },
 ];
 
 const rows = MODES.map((m) => ({ label: m.label, ...measure(m.tools) }));
@@ -153,6 +162,21 @@ console.log(
     `  (${pct(flat.tokens, grouped.tokens)})`,
 );
 
+const light = rows[4];
+console.log(
+  `grouped → light:  ${grouped.count} → ${light.count} tools` +
+    `   ~${grouped.tokens.toLocaleString()} → ~${light.tokens.toLocaleString()} tokens` +
+    `  (${pct(grouped.tokens, light.tokens)})`,
+);
+
+console.log(`\nLIGHT BUDGET  (at most ${LIGHT_MAX_TOOLS} tools and ${LIGHT_MAX_TOKENS.toLocaleString()} tokens)`);
+for (const r of rows.slice(4)) {
+  const fits = r.count <= LIGHT_MAX_TOOLS && r.tokens <= LIGHT_MAX_TOKENS;
+  console.log(
+    `  ${r.label.padEnd(28)} ${pad(r.count, 4)} tools  ~${r.tokens.toLocaleString()} tokens → ${fits ? "fits" : "OVER BUDGET"}`,
+  );
+}
+
 console.log(`\nCAP CHECK  (max-agent leaves ${MCP_TOOL_BUDGET} slots for MCP tools)`);
 for (const r of rows) {
   const dropped = droppedByClientCap(r.names);
@@ -162,3 +186,4 @@ for (const r of rows) {
 }
 
 console.log(`\ngrouped catalog: ${grouped.names.join(", ")}`);
+console.log(`light catalog: ${light.names.join(", ")}`);
