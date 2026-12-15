@@ -125,9 +125,9 @@ describe("report", () => {
 
   it("states the three gates explicitly", () => {
     const gates = evaluateGates(results);
-    expect(gates.map((g) => g.status)).toEqual(["fail", "pass", "pass", "pass"]);
+    expect(gates.map((g) => g.status)).toEqual(["fail", "pass", "pass", "pass", "pass"]);
     expect(gates[0].value).toBe("75.0% (3/4)");
-    expect(gates[3]).toMatchObject({ target: "≤ 4000", value: "3000" });
+    expect(gates[3]).toMatchObject({ name: "Mean prompt tokens per step, light catalog: m/light", target: "≤ 4000", value: "3000" });
     expect(evaluateGates({ ...results, meta: meta(false) }).map((g) => g.status)).toEqual(["pending", "pass", "pending", "pending"]);
     expect(evaluateGates({ meta: meta(true), records: [] }).map((g) => g.status)).toEqual(["not run", "not run", "not run", "not run"]);
   });
@@ -135,7 +135,7 @@ describe("report", () => {
   it("renders pass rates by tier, domain, dimension, phrasing and regression, and the failure clusters", () => {
     const md = renderReport(results);
     for (const heading of ["## Acceptance gates", "## Results by model and catalog", "## Pass rate by dimension", "## Pass rate by domain", "## Pass rate by language and style", "## Production regressions", "## Failure clusters"]) expect(md).toContain(heading);
-    expect(md).toContain("| m/light · light | 4 | 75.0% | 75.0% |");
+    expect(md).toContain("| m/light · light | 4 | 75.0% | 75.0% (4) |");
     expect(md).toContain("needless_clarification | b | 1");
     expect(failureClusters(results.records.filter((r) => !r.pass))[0]).toMatchObject({ kind: "needless_clarification", template: "b", count: 1 });
     expect(renderReport({ ...results, meta: { ...meta(false), stopped: "spend ceiling reached" } })).toContain("**Incomplete run:** spend ceiling reached");

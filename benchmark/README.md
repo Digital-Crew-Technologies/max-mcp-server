@@ -31,13 +31,14 @@ pnpm bench:run --max-spend 60 --name full-matrix
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--max-spend <USD>` | required | Stop starting new tasks once this much is spent |
-| `--light-model`, `--heavy-model` | `openai/gpt-6-luna` (reasoning off), `anthropic/claude-sonnet-5.5` | Model ids at the endpoint |
-| `--roles light,heavy` | both | Which models to run |
+| `--models light:<id>,heavy:<id>,ultra:<id>` | `light:openai/gpt-6-luna` (reasoning off), `heavy:anthropic/claude-sonnet-5.5` | Candidate models per tier (`heavy` is the Pro tier); any number of each |
+| `--reasoning <id>=off\|low\|medium\|high` | provider default | Reasoning setting per model |
+
 | `--catalogs full,light` | both | Catalog profiles; an unavailable one is reported as pending |
 | `--sample <n> --seed <s>` | all tasks | Seeded sample that keeps the tier and dimension proportions |
 | `--tiers light` / `--tasks id,template` | all | Narrow the selection |
 | `--base-url` | `https://openrouter.ai/api/v1` | Any OpenAI-compatible endpoint |
-| `--price-light 0.25/2.00` | endpoint-reported cost | USD per million input/output tokens, when the endpoint reports no cost |
+| `--price <id>=0.25/2.00` | endpoint-reported cost | USD per million input/output tokens, when the endpoint reports no cost |
 | `--name` / `--out` | `benchmark/runs/latest` | Output directory (`records.jsonl`, `results.json`, `REPORT.md`) |
 | `--no-resume` | resume | Start over instead of skipping recorded results |
 | `--concurrency` | 4 | Tasks in flight |

@@ -64,8 +64,23 @@ async function run(): Promise<void> {
   const maxSpend = Number(flag("max-spend") ?? "");
   if (!Number.isFinite(maxSpend) || maxSpend <= 0) throw new Error("--max-spend <USD> is required: the run stops when the ceiling is reached");
 
-  const roles = (flag("roles") ?? "light,heavy").split(",");
-  const models = DEFAULT_MODELS.map((m) => ({ ...m, id: flag(`${m.role}-model`) ?? m.id })).map((m) => price(m, flag(`price-${m.role}`))).filter((m) => roles.includes(m.role));
+  // --models light:openai/gpt-6-luna,heavy:anthropic/claude-sonnet-5.5,ultra:...   (heavy = the Pro tier)
+  // --reasoning anthropic/claude-opus-5.5=medium,openai/gpt-6-luna=off
+  // --price <model>=<in>/<out>  USD per million tokens, only when the endpoint reports no cost
+  const reasoning = new Map((flag("reasoning") ?? "").split(",").filter(Boolean).map((x) => x.split("=") as [string, string]));
+  const prices = new Map((flag("price") ?? "").split(",").filter(Boolean).map((x) => x.split("=") as [string, string]));
+  const requested: ModelConfig[] = flag("models")
+    ? (flag("models") as string).split(",").map((entry) => {
+        const [role, ...id] = entry.split(":");
+        if (!["light", "heavy", "ultra"].includes(role) || id.length === 0) throw new Error(`--models entries look like light:<model id>, heavy:<model id> or ultra:<model id>; got "${entry}"`);
+        return { id: id.join(":"), role: role as ModelConfig["role"] };
+      })
+    : DEFAULT_MODELS;
+  const models = requested.map((m) => {
+    const effort = reasoning.get(m.id);
+    const withReasoning = effort === undefined ? m : { ...m, reasoning: effort === "off" ? { enabled: false } : { effort } };
+    return price(withReasoning, prices.get(m.id));
+  });
   const catalogs = (flag("catalogs") ?? "full,light").split(",") as CatalogId[];
   const seed = Number(flag("task-seed") ?? DEFAULT_SEED);
   const all = generateTasks(seed);

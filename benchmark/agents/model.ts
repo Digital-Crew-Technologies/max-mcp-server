@@ -12,8 +12,8 @@ import type { Agent } from "../harness/run-task";
 export interface ModelConfig {
   /** Model id at the endpoint, e.g. "openai/gpt-6-luna". */
   id: string;
-  /** Role in the matrix. */
-  role: "light" | "heavy";
+  /** Tier the model is a candidate for. `heavy` is the product's Pro tier. */
+  role: "light" | "heavy" | "ultra";
   /** Provider-specific reasoning control, passed through as `reasoning`. */
   reasoning?: Record<string, unknown>;
   /** USD per million tokens, used only when the endpoint reports no cost. */

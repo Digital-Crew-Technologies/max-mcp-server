@@ -61,7 +61,7 @@ export async function execute(tasks: Task[], cells: Cell[], options: ExecuteOpti
       const { task, cell } = next;
       const { transcript, grade } = await runTask(task.spec, cell.profile, cell.agentFor(task), options.seed);
       if (options.requireCost && transcript.usage.costUsd === null && !transcript.error) {
-        stopped = "the endpoint reported no cost and no price was configured (--price-light / --price-heavy), so the spend ceiling cannot be enforced.";
+        stopped = "the endpoint reported no cost and no price was configured (--price <model>=<in>/<out>), so the spend ceiling cannot be enforced.";
       }
       spent += transcript.usage.costUsd ?? 0;
       const record: RunRecord = {

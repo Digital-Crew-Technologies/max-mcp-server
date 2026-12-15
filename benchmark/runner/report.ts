@@ -22,7 +22,7 @@ export interface ResultsMeta {
   sample: { size: number; seed: number } | null;
   catalogs: Record<string, CatalogInfo>;
   /** Model id per role; empty for scripted agents. */
-  models: { id: string; role: "light" | "heavy" }[];
+  models: { id: string; role: "light" | "heavy" | "ultra" }[];
   spendCeilingUsd: number | null;
   /** Set when the run stopped before the matrix was complete. */
   stopped: string | null;
@@ -79,22 +79,24 @@ function rateGate(name: string, target: number, records: RunRecord[], minimum: s
   return { name, target: `≥ ${target * 100}%`, value: `${pct(passed, records.length)} (${passed}/${records.length})`, status: passed / records.length >= target ? "pass" : "fail" };
 }
 
-/** The three acceptance gates, evaluated on whatever the run contains. */
+/** The three acceptance gates, per candidate model, on whatever the run contains. */
 export function evaluateGates(results: Results): Gate[] {
   const { meta, records } = results;
-  const light = meta.models.find((m) => m.role === "light");
-  const heavy = meta.models.find((m) => m.role === "heavy");
   const lightCatalog = meta.catalogs.light;
   const gates: Gate[] = [];
 
-  const g1 = "Light model, light catalog, light-tier tasks";
-  if (!lightCatalog?.available) gates.push({ name: g1, target: `≥ ${GATES.lightPassRate * 100}%`, value: lightCatalog ? "light catalog pending" : "light catalog not requested", status: "pending" });
-  else gates.push(rateGate(g1, GATES.lightPassRate, records.filter((r) => r.model === light?.id && r.catalog === "light" && r.tier === "light"), "no light-model run on the light catalog"));
+  for (const model of meta.models.filter((m) => m.role === "light")) {
+    const name = `Light: ${model.id}, light catalog, light-tier tasks`;
+    if (!lightCatalog?.available) gates.push({ name, target: `≥ ${GATES.lightPassRate * 100}%`, value: lightCatalog ? "light catalog pending" : "light catalog not requested", status: "pending" });
+    else gates.push(rateGate(name, GATES.lightPassRate, records.filter((r) => r.model === model.id && r.catalog === "light" && r.tier === "light"), "not run on the light catalog"));
+  }
 
-  for (const catalog of Object.keys(meta.catalogs)) {
-    const name = `Heavy model, ${catalog} catalog, all tasks`;
-    if (!meta.catalogs[catalog].available) gates.push({ name, target: `≥ ${GATES.heavyPassRate * 100}%`, value: `${catalog} catalog pending`, status: "pending" });
-    else gates.push(rateGate(name, GATES.heavyPassRate, records.filter((r) => r.model === heavy?.id && r.catalog === catalog), "no heavy-model run"));
+  for (const model of meta.models.filter((m) => m.role !== "light")) {
+    for (const catalog of Object.keys(meta.catalogs)) {
+      const name = `${model.role === "ultra" ? "Ultra" : "Heavy"}: ${model.id}, ${catalog} catalog, all tasks run`;
+      if (!meta.catalogs[catalog].available) gates.push({ name, target: `≥ ${GATES.heavyPassRate * 100}%`, value: `${catalog} catalog pending`, status: "pending" });
+      else gates.push(rateGate(name, GATES.heavyPassRate, records.filter((r) => r.model === model.id && r.catalog === catalog), "not run"));
+    }
   }
 
   const g3 = "Mean prompt tokens per step, light catalog";
@@ -103,10 +105,18 @@ export function evaluateGates(results: Results): Gate[] {
   if (!lightCatalog?.available) gates.push({ name: g3, target: budget ? `≤ ${budget}` : "≤ light profile budget", value: lightCatalog ? "light catalog pending" : "light catalog not requested", status: "pending" });
   else if (onLight.length === 0) gates.push({ name: g3, target: `≤ ${budget}`, value: "no model run on the light catalog", status: "not run" });
   else {
-    const perStep = Math.round(onLight.reduce((n, r) => n + r.promptTokens, 0) / Math.max(1, onLight.reduce((n, r) => n + r.steps, 0)));
-    gates.push({ name: g3, target: `≤ ${budget}`, value: String(perStep), status: budget !== null && perStep <= budget ? "pass" : "fail" });
+    for (const [model, rs] of groupBy(onLight, (r) => r.model)) {
+      const perStep = Math.round(rs.reduce((n, r) => n + r.promptTokens, 0) / Math.max(1, rs.reduce((n, r) => n + r.steps, 0)));
+      gates.push({ name: `${g3}: ${model}`, target: `≤ ${budget}`, value: String(perStep), status: budget !== null && perStep <= budget ? "pass" : "fail" });
+    }
   }
   return gates;
+}
+
+function quantile(values: number[], q: number): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
 }
 
 function breakdown(records: RunRecord[], field: (r: RunRecord) => string): string {
@@ -150,13 +160,14 @@ export function renderReport(results: Results, title = "Max MCP benchmark"): str
   }
 
   out.push("## Results by model and catalog", "");
-  out.push(table(["Model · catalog", "Tasks", "Pass rate", "Light tier", "Heavy tier", "Steps", "Tool calls", "Prompt tok/step", "Completion tok", "Wall s", "Cost USD", "Unsimulated calls"],
+  out.push(table(["Model · catalog", "Tasks", "Pass rate", "Light tier", "Heavy tier", "Steps", "Tool calls", "Prompt tok/step", "Prompt tok/task", "Completion tok/task", "p50 latency s", "Cost/task USD", "p90 cost/task", "Total USD", "Unsimulated calls"],
     [...groupBy(records, key).entries()].map(([cell, rs]) => {
-      const tier = (t: string) => { const x = rs.filter((r) => r.tier === t); return x.length ? pct(x.filter((r) => r.pass).length, x.length) : ""; };
+      const tier = (t: string) => { const x = rs.filter((r) => r.tier === t); return x.length ? `${pct(x.filter((r) => r.pass).length, x.length)} (${x.length})` : ""; };
       const steps = rs.reduce((n, r) => n + r.steps, 0);
-      const cost = rs.some((r) => r.costUsd !== null) ? rs.reduce((n, r) => n + (r.costUsd ?? 0), 0).toFixed(2) : "n/a";
+      const costs = rs.filter((r) => r.costUsd !== null).map((r) => r.costUsd as number);
       return [cell, rs.length, pct(rs.filter((r) => r.pass).length, rs.length), tier("light"), tier("heavy"), mean(rs.map((r) => r.steps)).toFixed(1), mean(rs.map((r) => r.toolCalls)).toFixed(1),
-        steps ? Math.round(rs.reduce((n, r) => n + r.promptTokens, 0) / steps) : 0, Math.round(mean(rs.map((r) => r.completionTokens))), (mean(rs.map((r) => r.wallMs)) / 1000).toFixed(1), cost, rs.reduce((n, r) => n + r.unsimulatedCalls, 0)];
+        steps ? Math.round(rs.reduce((n, r) => n + r.promptTokens, 0) / steps) : 0, Math.round(mean(rs.map((r) => r.promptTokens))), Math.round(mean(rs.map((r) => r.completionTokens))), (quantile(rs.map((r) => r.wallMs), 0.5) / 1000).toFixed(1),
+        costs.length ? mean(costs).toFixed(4) : "n/a", costs.length ? quantile(costs, 0.9).toFixed(4) : "n/a", costs.length ? costs.reduce((a, b) => a + b, 0).toFixed(2) : "n/a", rs.reduce((n, r) => n + r.unsimulatedCalls, 0)];
     })), "");
 
   out.push("## Pass rate by dimension", "", breakdown(records, (r) => r.dimension), "");
