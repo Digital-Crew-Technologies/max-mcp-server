@@ -19,7 +19,7 @@
 // ⚠️ THIS IS A MIRROR, AND MIRRORS DRIFT. The numbers below are copied from
 // max-agent `src/features/agent/utils/model-tool-cap.ts`. If that file changes,
 // change this one. It is deliberately conservative: it assumes ZERO tools from
-// the other two MCP servers (GetLeads, Explorium), so real headroom is smaller
+// the other two MCP servers (Digital Crew, Explorium), so real headroom is smaller
 // than this check implies, never larger.
 
 /** max-agent: `MODEL_MAX_TOOLS` — OpenAI's limit, used as a cross-provider floor. */
@@ -28,10 +28,14 @@ export const MODEL_MAX_TOOLS = 128;
 /**
  * Slots max-agent reserves for tools it defines locally and adds after ours
  * (`localToolCount` in src/features/agent/handlers/chat-stream.handler.ts,
- * counted 2026-11-10): 3 prospecting + 1 organization search + 1 agent config
- * + 7 hiring + 2 pages + 8 contact classification + 1 verbatim campaign + 4.
+ * counted 2026-12-15 at max-agent abcbdd3): 3 prospecting + 1 organization
+ * search + 1 agent config + 7 hiring + 3 pages and memory search + 10 contact
+ * classification and deal suggestions + 1 verbatim campaign + 4 (ask_user and
+ * the three navigation tools) = 30. With tool discovery on (MAX_TOOL_TIERING)
+ * it reserves 3 more for request_tools, invoke and get_operation_schema; this
+ * mirror counts them, so the check holds in either mode.
  */
-export const CLIENT_RESERVED_SLOTS = 27;
+export const CLIENT_RESERVED_SLOTS = 33;
 
 /** What is actually left for MCP tools from all servers combined. */
 export const MCP_TOOL_BUDGET = MODEL_MAX_TOOLS - CLIENT_RESERVED_SLOTS;
@@ -52,7 +56,7 @@ export const CLIENT_DROPS_PREFIX = "apollo";
 function tier(name: string): number {
   if (name.startsWith("simulate_")) return 4;
   if (name.startsWith("explorium_mcp_")) return 3;
-  if (name.startsWith("getleads_mcp_")) return 2;
+  if (name.startsWith("digitalcrew_mcp_")) return 2;
   if (name.includes("_")) return 1;
   return 0;
 }

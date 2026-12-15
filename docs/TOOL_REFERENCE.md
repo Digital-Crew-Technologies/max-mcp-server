@@ -4,7 +4,7 @@ Catalog of the operations exposed by `max-mcp-server` up to the 163-operation re
 
 Each entry below is named by its **flat** name. Under the default grouped configuration an operation is reached as an `action` on its domain tool — `list_chats` is `unibox` with `action: "list_chats"` — except LinkedIn, whose actions keep short names (`linkedin` with `action: "get_profile"`). Set `GROUPED_TOOLS=false` to register these as flat tools instead, at the cost of overflowing the client's catalog cap. See [ADR-006](./adr/006-grouped-by-default-and-client-cap.md). The machine-generated source of truth is [`docs/tools.json`](./tools.json) (regenerate with `npm run docs:tools`; CI enforces sync via `npm run docs:check`). Each entry below includes the underlying HTTP endpoint and a one-line description; legacy domains also list the required scope.
 
-Every tool accepts an optional `bearer_token` argument that overrides the bearer extracted from the MCP request or environment.
+Every tool accepts an optional `bearer_token` argument. It is used only when the MCP request carries no `Authorization` bearer of its own; on a connection that does, it may repeat that credential but never replace it (a different value is refused).
 
 ---
 

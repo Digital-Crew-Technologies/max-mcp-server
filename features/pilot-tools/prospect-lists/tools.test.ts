@@ -76,6 +76,8 @@ describe("prospect list tool registration", () => {
       "create_prospect_list_share_link",
       "revoke_prospect_list_share_link",
       "create_linkedin_prospect_list",
+      "list_linkedin_search_accounts",
+      "create_linkedin_connections_prospect_list",
     ]) {
       expect(names).toContain(n);
     }
@@ -171,5 +173,41 @@ describe("prospect list tool handlers", () => {
     expect(calledMethod(f)).toBe("POST");
     expect(calledUrl(f).pathname).toBe("/api/v1/prospect-lists/linkedin/create-list");
     expect(calledBody(f)).toEqual(input);
+  });
+});
+
+describe("LinkedIn search accounts and connections import", () => {
+  it("list_linkedin_search_accounts → GET /prospect-lists/linkedin/search-accounts", async () => {
+    expect(tool("list_linkedin_search_accounts").config.annotations).toEqual({ readOnlyHint: true });
+    const f = mockFetch({ data: { accounts: [], auto_account_id: null } });
+    await tool("list_linkedin_search_accounts").handler({ bearer_token: "tok" });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe("/api/v1/prospect-lists/linkedin/search-accounts");
+    expect(calledUrl(f).search).toBe("");
+  });
+
+  it("create_linkedin_connections_prospect_list → POST once, body without the token", async () => {
+    const f = mockFetch({ error: "boom" }, { status: 503 });
+    const input = { account_id: ACCOUNT, list_name: "My network", idempotency_key: "k1" };
+    const res = await tool("create_linkedin_connections_prospect_list").handler({ bearer_token: "tok", ...input });
+    expect(res.isError).toBe(true);
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/prospect-lists/linkedin/connections/create-list");
+    expect(calledBody(f)).toEqual(input);
+  });
+
+  it("create_linkedin_connections_prospect_list mirrors max-agent's body limits and states both scopes", () => {
+    const t = tool("create_linkedin_connections_prospect_list");
+    const schema = t.config.inputSchema as z.ZodTypeAny;
+    expect(schema.safeParse({ account_id: ACCOUNT, list_name: "x" }).success).toBe(true);
+    expect(schema.safeParse({ account_id: "nope", list_name: "x" }).success).toBe(false);
+    expect(schema.safeParse({ account_id: ACCOUNT, list_name: "   " }).success).toBe(false);
+    expect(schema.safeParse({ account_id: ACCOUNT, list_name: "x".repeat(201) }).success).toBe(false);
+    expect(schema.safeParse({ list_name: "x" }).success).toBe(false);
+    const text = String(t.config.description);
+    expect(text).toContain("prospect-lists:write");
+    expect(text).toContain("prospects:write");
+    expect(text).toMatch(/do not retry/i);
   });
 });

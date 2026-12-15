@@ -156,3 +156,134 @@ describe("verification job list and Claire price list", () => {
     expect(calledUrl(f).pathname).toBe("/api/v1/claire/enrich-quote");
   });
 });
+
+describe("company research review and supplier price list", () => {
+  const schema = (n: string) =>
+    tool(n).config.inputSchema as { safeParse: (v: unknown) => { success: boolean } };
+  const review = `/api/v1/enrichment/organization/${UUID}/review`;
+  const fields = {
+    name: "Acme",
+    website_url: "https://acme.com",
+    short_description: null,
+    founded_year: 1999,
+    estimated_num_employees: "51-200",
+    annual_revenue: null,
+    phone: null,
+    street_address: null,
+    city: "Paris",
+    state: null,
+    postal_code: null,
+    country: "France",
+  };
+
+  it("registers the four tools with the right hints", () => {
+    const names = capture().map((t) => t.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "get_company_research_review",
+        "approve_company_research_review",
+        "discard_company_research_review",
+        "list_enrichment_suppliers",
+      ]),
+    );
+    expect(tool("get_company_research_review").config.annotations).toEqual({ readOnlyHint: true });
+    expect(tool("list_enrichment_suppliers").config.annotations).toEqual({ readOnlyHint: true });
+    expect(tool("discard_company_research_review").config.annotations).toEqual({
+      destructiveHint: true,
+    });
+    expect(tool("approve_company_research_review").config.annotations).toBeUndefined();
+  });
+
+  it("says who may use the review tools", () => {
+    for (const n of [
+      "get_company_research_review",
+      "approve_company_research_review",
+      "discard_company_research_review",
+    ]) {
+      expect(String(tool(n).config.description)).toMatch(/prospects:write scope .* else 403/);
+    }
+  });
+
+  it("get_company_research_review GETs the review route", async () => {
+    expect(schema("get_company_research_review").safeParse({ organization_id: "x" }).success).toBe(false);
+    const f = mockFetch({ data: { draft: null } });
+    await tool("get_company_research_review").handler({ bearer_token: "t", organization_id: UUID });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe(review);
+    expect(f.mock.calls[0][1]?.body).toBeUndefined();
+  });
+
+  it("approve_company_research_review POSTs draft_id, fields and summary", async () => {
+    const f = mockFetch({ data: { status: "complete" } });
+    await tool("approve_company_research_review").handler({
+      bearer_token: "t",
+      organization_id: UUID,
+      draft_id: UUID2,
+      fields,
+      summary: "Makes anvils.",
+    });
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe(review);
+    expect(calledBody(f)).toEqual({ draft_id: UUID2, fields, summary: "Makes anvils." });
+  });
+
+  it("approve_company_research_review validates the fields like max-agent", () => {
+    const s = schema("approve_company_research_review");
+    const base = { organization_id: UUID, draft_id: UUID2, summary: "" };
+    expect(s.safeParse({ ...base, fields }).success).toBe(true);
+    const { city: _city, ...missing } = fields;
+    void _city;
+    expect(s.safeParse({ ...base, fields: missing }).success).toBe(false);
+    expect(s.safeParse({ ...base, fields: { ...fields, industry: "x" } }).success).toBe(false);
+    expect(s.safeParse({ ...base, fields: { ...fields, name: "" } }).success).toBe(false);
+    expect(s.safeParse({ ...base, fields: { ...fields, founded_year: 1700 } }).success).toBe(false);
+    expect(s.safeParse({ ...base, fields: { ...fields, website_url: "acme.com" } }).success).toBe(false);
+    expect(s.safeParse({ ...base, fields: { ...fields, website_url: "ftp://acme.com" } }).success).toBe(false);
+    expect(s.safeParse({ organization_id: UUID, draft_id: UUID2, fields }).success).toBe(false);
+  });
+
+  it("approve_company_research_review is sent once, even on a retryable 503", async () => {
+    process.env.DIGITALCREW_API_BASE_URL = "https://review-no-retry.test";
+    const f = mockFetch({ error: "unavailable" }, { status: 503 });
+    const res = await tool("approve_company_research_review").handler({
+      bearer_token: "t",
+      organization_id: UUID,
+      draft_id: UUID2,
+      fields,
+      summary: "",
+    });
+    expect(res.isError).toBe(true);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it("discard_company_research_review DELETEs with the draft id in the body", async () => {
+    expect(schema("discard_company_research_review").safeParse({ organization_id: UUID }).success).toBe(false);
+    const f = mockFetch({ data: { status: "discarded" } });
+    await tool("discard_company_research_review").handler({
+      bearer_token: "t",
+      organization_id: UUID,
+      draft_id: UUID2,
+    });
+    expect(calledMethod(f)).toBe("DELETE");
+    expect(calledUrl(f).pathname).toBe(review);
+    expect(calledBody(f)).toEqual({ draft_id: UUID2 });
+  });
+
+  it("list_enrichment_suppliers sends fields as one comma-separated value", async () => {
+    const s = schema("list_enrichment_suppliers");
+    expect(s.safeParse({ fields: ["linkedin"] }).success).toBe(false);
+    expect(s.safeParse({ fields: [] }).success).toBe(false);
+    const f = mockFetch({ data: { providers: [] } });
+    await tool("list_enrichment_suppliers").handler({ bearer_token: "t", fields: ["email", "phone"] });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe("/api/v1/enrichment/suppliers");
+    expect(calledUrl(f).searchParams.getAll("fields")).toEqual(["email,phone"]);
+  });
+
+  it("list_enrichment_suppliers sends no query when fields is omitted", async () => {
+    const f = mockFetch({ data: { providers: [] } });
+    await tool("list_enrichment_suppliers").handler({ bearer_token: "t" });
+    expect(calledUrl(f).search).toBe("");
+  });
+});

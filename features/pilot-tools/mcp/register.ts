@@ -50,6 +50,10 @@ import { registerViewTools } from "../views/tools";
 import { registerClassificationTools } from "../classification/tools";
 import { registerWorkspaceAdminTools } from "../workspace-admin/tools";
 import { registerSalesOsTools } from "../sales-os/tools";
+import { registerHiringTools } from "../hiring/tools";
+import { registerSillageTools } from "../sillage/tools";
+import { registerMemoryGraphTools } from "../memory-graph/tools";
+import { registerActivityTools } from "../activities/tools";
 import { registerAdminTools } from "../admin/tools";
 import { registerWebhookTools } from "../webhooks/tools";
 import { registerWorkspaceProfileTools } from "../../workspace-profile/mcp/register";
@@ -63,7 +67,8 @@ import type { CatalogProfile } from "./light/profile";
  * The flat catalog does not fit in the client's request. max-agent caps the
  * merged tool catalog at 128 entries (OpenAI's hard limit, used as the floor
  * every provider accepts — src/features/agent/utils/model-tool-cap.ts) and
- * reserves 6 slots for its own local tools, leaving 122 for MCP. Flat mode
+ * reserves slots for its own local tools (see client-cap.ts), leaving fewer
+ * than 100 for MCP. Flat mode
  * registers 154 tools in the default configuration, so **30 are silently
  * dropped on every turn** — and because the cap tiers by name (`_` in the name
  * = flat = droppable) and then by registration order, the tools that go are
@@ -125,7 +130,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "campaigns",
     blurb:
-      "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; the architect plan, follow-on campaigns and links between campaigns; per-step queue and history (why a step is not sending); audience (lists and people: add/remove/sync); A/B tests; stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links. For a performance report across campaigns, start with get_campaign_report (one call).",
+      "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; the architect plan, follow-on campaigns and links between campaigns; per-step queue and history (why a step is not sending); audience (lists and people: add/remove/sync); A/B tests; which connected accounts send it (list, add, remove); stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links. For a performance report across campaigns, start with get_campaign_report (one call).",
     // The composite goes first so it leads the group's action list: a model
     // scanning for "report" should meet it before the per-campaign reads.
     register: (s) => {
@@ -145,7 +150,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "lists",
     blurb:
-      "Prospect lists: find new leads into a list (auto_create_prospect_list: GetLeads first, Explorium fallback; or a LinkedIn search), create and manage lists, add/remove members, list member ids and organizations, search, CSV import, public share links, and wait for an in-progress list build to finish.",
+      "Prospect lists: find new leads into a list (auto_create_prospect_list: GetLeads first, Explorium fallback; or a LinkedIn search), preview a people search and count GetLeads matches before buying, create and manage lists, build a list from a LinkedIn account's connections, add/remove members, list member ids and organizations, search, CSV import, public share links, and wait for an in-progress list build to finish.",
     register: (s) => {
       registerProspectListTools(s);
       registerAutoProspectSourcingTools(s);
@@ -154,7 +159,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "organizations",
     blurb:
-      "Companies in the workspace: list, read, create, update, delete, bulk import/delete, geographic stats and map points, public share links, adding companies to a company list, finding people at chosen companies (costs credits), the ids of their people, and search for new companies (GetLeads first; Explorium for buyer intent, website keywords or number of locations).",
+      "Companies in the workspace: list, read, create, update, delete, bulk import/delete, geographic stats and map points, public share links, adding companies to a company list, finding people at chosen companies (costs credits), the ids of their people, the ids of every company matching filters, a company list from a LinkedIn company search, and search for new companies (GetLeads first; Explorium for buyer intent, website keywords or number of locations).",
     register: (s) => {
       registerOrganizationTools(s);
       registerOrganizationSearchTools(s);
@@ -199,7 +204,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "deliverability",
     blurb:
-      "Email deliverability and done-for-you mailboxes: inbox placement checks, spam checks (read) and warm-up health; mailboxes that finished warm-up; email warm-up (list, price, settings, cancel, sync); Mailpool domains and orders (search, price, list, sync). Buying warm-up or mailboxes is only exposed when the deployment sets ENABLE_PURCHASE_TOOLS=true.",
+      "Email deliverability and done-for-you mailboxes: inbox placement checks, spam checks (read) and warm-up health; mailboxes that finished warm-up; email warm-up (list, price, settings, cancel, sync); Mailpool domains and orders (search, price, list, sync), domain availability and name suggestions, DNS records, renewals, transfer status and mailbox subscriptions; and how saturated the workspace's prospects are with outreach. Buying warm-up or mailboxes is only exposed when the deployment sets ENABLE_PURCHASE_TOOLS=true.",
     register: registerDeliverabilityTools,
   },
   {
@@ -229,7 +234,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "enrichment",
     blurb:
-      "Contact and company enrichment: Claire research on one prospect/organization or in bulk; paid email/phone/LinkedIn lookup and email verification (async jobs — poll status), a free cost preview, the Claire price list, status and remaining quota; and the legal company registry (Pappers: France plus nine European countries) — read a company's saved record, search the register by name and fetch a record (both cost credits), and list registry events such as insolvency proceedings or filed accounts.",
+      "Contact and company enrichment: Claire research on one prospect/organization or in bulk; paid email/phone/LinkedIn lookup and email verification (async jobs — poll status), a free cost preview, the Claire price list, the suppliers available per field, status and remaining quota; reviewing a company-research draft (read, approve, discard); and the legal company registry (Pappers: France plus nine European countries) — read a company's saved record, search the register by name and fetch a record (both cost credits), and list registry events such as insolvency proceedings or filed accounts.",
     register: registerEnrichmentTools,
   },
   {
@@ -241,13 +246,13 @@ const GROUPS: GroupDef[] = [
   {
     name: "meetinglinks",
     blurb:
-      "Max's own booking pages — meeting links, also called booking links or the scheduler, public at <app>/book/<slug>; no Cal.com needed (that is calendar): list, read, create, update, unpublish and delete pages (weekly hours in the host's time zone, duration, notice, qualifying questions, hosts booked together or dispatched by round robin / least busy / AI), and list the leads each page captured with their time zone. Every page carries booking_url to share.",
+      "Max's own booking pages — meeting links, also called booking links or the scheduler, public at <app>/book/<slug>; no Cal.com needed (that is calendar): list, read, create, update, unpublish and delete pages (weekly hours in the host's time zone, duration, notice, qualifying questions, hosts booked together or dispatched by round robin / least busy / AI), duplicate a page, read and set the workspace booking options, draft an invitation email with AI (costs credits), revoke a page's public share link, and list the leads each page captured with their time zone. Every page carries booking_url to share.",
     register: registerMeetingLinkTools,
   },
   {
     name: "crm",
     blurb:
-      "HubSpot CRM: contacts and companies (search, read, upsert), deals, pipelines, owners and activities; plus prospect scoring, assignment, CSV export/import, pipeline risk scanning, forecast-change detection and the weekly brief composer.",
+      "HubSpot CRM: contacts and companies (search, read, upsert), deals (filtered, or every deal page by page), pipelines, owners and activities; plus prospect scoring, assignment, CSV export/import, pipeline risk scanning, forecast-change detection and the weekly brief composer.",
     register: (s) => {
       registerCrmTools(s);
       registerCrmLeadDispatchTools(s);
@@ -279,7 +284,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "webhooks",
     blurb:
-      "Inbound lead-capture webhooks: create and configure endpoints that turn posted JSON into prospects, route them to pipeline columns by filter, test payloads, read and replay the delivery log, and rotate credentials.",
+      "Webhooks, both directions. Inbound lead capture: create and configure endpoints that turn posted JSON into prospects, route them to pipeline columns by filter, test payloads, read and replay the delivery log, and rotate credentials. Outbound subscriptions (Max posts record changes to your URL): list, read, rename, enable or disable, delete, read deliveries, replay and test; these need a personal API key created by a workspace admin.",
     register: registerPipelineWebhookTools,
   },
   {
@@ -327,13 +332,13 @@ const GROUPS: GroupDef[] = [
   {
     name: "classification",
     blurb:
-      "Who people and companies are to the workspace, and how hot they are: relationship labels (client, prospect, supplier...) and company account types, set by hand or classified by Max (costs credits); the workspace's own domains; Max's suggestions for placing people in the pipeline (list, accept, reject, undo); and prospect ranking (checks, rank people, read rankings by tier).",
+      "Who people and companies are to the workspace, and how hot they are: relationship labels (client, prospect, supplier...) and company account types, set by hand or classified by Max (costs credits); the workspace's own domains; Max's suggestions for placing people in the pipeline (list, accept, reject, undo) and for deals to open or close (list, validate on the user's say-so, reject); and prospect ranking (checks, rank people, read rankings by tier).",
     register: registerClassificationTools,
   },
   {
     name: "workspace",
     blurb:
-      "Workspace: WHICH workspace this connection is bound to (a Max API key reaches exactly one — check before writing when the user names a workspace), plus settings and admin reads: custom-field definitions, BYO data suppliers, duplicate detection, agent config, members/roles/crew rates/digital workers, wallet balances and spend, Max chat history, and generating workspace intel (costs credits).",
+      "Workspace: WHICH workspace this connection is bound to (a Max API key reaches exactly one — check before writing when the user names a workspace), plus settings and admin reads: custom-field definitions, BYO data suppliers, duplicate detection, agent config, members/roles/crew rates/digital workers, wallet balances and spend, Max chat history, whether HubSpot, Notion or Lob is connected, onboarding progress (read), turning a written brief into ICP criteria (costs credits), and generating workspace intel (costs credits).",
     register: registerWorkspaceAdminTools,
   },
   {
@@ -341,6 +346,30 @@ const GROUPS: GroupDef[] = [
     blurb:
       "Sales OS team and desktop: who on the crew (people, Max, digital workers, connected agents) is active now vs inactive, checking this agent in so the team sees what it is doing, and listing or adding notes, shortcuts and folders on the member's own desktop.",
     register: registerSalesOsTools,
+  },
+  {
+    name: "hiring",
+    blurb:
+      "Hiring signals: monitors that watch one company's job postings as a buying signal. Prepare a draft, create, pause or archive a monitor, scan it now, and read its vacancies, changes and relevance evaluation. Scans can cost credits.",
+    register: registerHiringTools,
+  },
+  {
+    name: "sillage",
+    blurb:
+      "Sillage buying signals (a partner service, separate from Max's own intent triggers): set up signals from Sillage's templates, run them, and read the companies and people they detect. Runs are billed by Sillage and capped per day.",
+    register: registerSillageTools,
+  },
+  {
+    name: "memory",
+    blurb:
+      "The memory graph: the companies and people Max knows and what ties them (employers, deals, lists, campaigns, relations drawn by members). Read the graph around a record, search it, add or edit notes, add or remove relations, and read or undo the change history.",
+    register: registerMemoryGraphTools,
+  },
+  {
+    name: "activities",
+    blurb:
+      "Timeline of a person, company or deal: read its history (notes, calls, emails, messages, meetings, stage changes), add a note, log a call, edit or pin an entry, delete a note or a logged call.",
+    register: registerActivityTools,
   },
 ];
 

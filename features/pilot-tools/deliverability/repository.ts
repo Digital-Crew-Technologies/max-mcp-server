@@ -91,3 +91,31 @@ export function getSpamCheck(token: string, id: string): Promise<Response> {
 export function listWarmupReadyMailboxes(token: string): Promise<Response> {
   return get(token, `/api/v1/warmup/ready`);
 }
+
+// ── Mailpool domain + mailbox reads, buy-flow lookups, saturation rule ───────
+// All accounts:read. The domain routes that renew, change DNS / DMARC /
+// redirect / registrant, or hand out a transfer auth code are not wrapped.
+export const listMailpoolDomainRenewals = (token: string) =>
+  get(token, `/api/v1/mailpool/domains/renewals`, {}, MAILPOOL_READ_CONFIG);
+export const getMailpoolDomainDns = (token: string, domainId: string) =>
+  get(token, `/api/v1/mailpool/domains/${encodeURIComponent(domainId)}/dns`, {}, MAILPOOL_READ_CONFIG);
+export const getMailpoolDomainTransferStatus = (token: string, domainId: string) =>
+  get(token, `/api/v1/mailpool/domains/${encodeURIComponent(domainId)}/transfer-out`, {}, MAILPOOL_READ_CONFIG);
+export const listMailpoolMailboxSubscriptions = (token: string) =>
+  get(token, `/api/v1/mailpool/mailbox-subscriptions`);
+
+// Free supplier lookup (upstream maxDuration 60s); buys and reserves nothing.
+export const checkMailpoolDomainAvailability = (token: string, body: Record<string, unknown>) =>
+  send(token, "POST", `/api/v1/mailpool/domains/availability`, body, MAILPOOL_READ_CONFIG);
+
+// Each of these two may run one model completion billed in credits to the
+// key's creator, under a unique reference per call: a retry would bill twice.
+const AI_SUGGEST_CONFIG: RetryConfig = { timeoutMs: 60_000, maxRetries: 0 };
+export const suggestMailpoolDomainAlternatives = (token: string, body: Record<string, unknown>) =>
+  send(token, "POST", `/api/v1/mailpool/domains/alternatives`, body, AI_SUGGEST_CONFIG);
+export const suggestMailpoolSenderNames = (token: string, body: Record<string, unknown>) =>
+  send(token, "POST", `/api/v1/mailpool/sender-names`, body, AI_SUGGEST_CONFIG);
+
+// Prospect saturation rule (workspace:read). Changing it needs a signed-in admin.
+export const getProspectSaturation = (token: string) =>
+  get(token, `/api/v1/deliverability/saturation`);

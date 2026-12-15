@@ -7,9 +7,14 @@ import * as S from "./schema";
 // filterable branches ("routes"). Proxies max-agent /api/v1/pipeline/webhooks/*
 // and /api/v1/pipeline/webhook-routes/* (scopes prospects:read / prospects:write).
 //
-// Outbound webhook subscriptions (/api/v1/webhooks/outbound/*) are NOT exposed:
-// max-agent refuses workspace API keys on every one of those handlers
-// (requireWorkspaceAdmin without allowApiKey). See repository.ts.
+// Outbound webhook subscriptions (/api/v1/webhooks/outbound/*, scopes
+// webhooks:read / webhooks:write) are the outbound_webhook_* tools at the
+// bottom: Max POSTs every matching record change to a subscriber URL. max-agent
+// admits an API key there only when it is a personal key created by a current
+// workspace admin with no custom role (gateOutboundWebhooks →
+// requireAdminOwnedUnrestrictedKey); the shared "Max MCP" key gets 403. Their
+// create and rotate calls return the signing secret and are NOT exposed; no
+// read returns it.
 //
 // Secrets: create, update (auth_mode change) and rotate return the endpoint's
 // HMAC secret / header token exactly once. Nothing here logs responses; the
@@ -17,6 +22,10 @@ import * as S from "./schema";
 
 const SECRET_ONCE =
   "The secret is shown ONLY in this response and cannot be read again: give it to the user to store in the sender; never log or repeat it.";
+
+// Verbatim in every outbound_webhook_* description.
+const OUTBOUND_KEY_RULE =
+  "Needs a personal API key created by a workspace admin (no custom role); the shared Max MCP key gets 403.";
 
 export function registerPipelineWebhookTools(server: McpServer): void {
   // ── Webhook endpoints ────────────────────────────────────────────────────
@@ -251,6 +260,127 @@ export function registerPipelineWebhookTools(server: McpServer): void {
     async (input) =>
       callApi(input.bearer_token, (t) =>
         repo.deletePipelineWebhookRoute(t, input.route_id),
+      ),
+  );
+
+  // ── Outbound webhook subscriptions ───────────────────────────────────────
+
+  server.registerTool(
+    "outbound_webhook_list",
+    {
+      title: "List outbound webhooks",
+      description:
+        "List the workspace's outbound webhook subscriptions (Max POSTs record changes to their target_url): name, target_url, operations, is_enabled, disabled_reason, failure/success counters, last delivery. Returns {data: OutboundWebhook[]}; never the signing secret. " +
+        OUTBOUND_KEY_RULE,
+      inputSchema: S.listOutboundWebhooksSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) => repo.listOutboundWebhooks(t)),
+  );
+
+  server.registerTool(
+    "outbound_webhook_get",
+    {
+      title: "Get an outbound webhook",
+      description:
+        "Get one outbound webhook subscription by webhook_id. Returns {data: OutboundWebhook}; never the signing secret. 404 if unknown. " +
+        OUTBOUND_KEY_RULE,
+      inputSchema: S.outboundWebhookIdSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.getOutboundWebhook(t, input.webhook_id),
+      ),
+  );
+
+  server.registerTool(
+    "outbound_webhook_update",
+    {
+      title: "Update an outbound webhook",
+      description:
+        "Partially update an outbound subscription: name, description, operations (replaced whole), is_enabled. Send at least one field. The destination URL cannot be changed here: it decides where whole workspace records are sent, so moving it stays a signed-in admin's action in Max's settings. is_enabled=true also clears an automatic disable and its failure streak. The signing secret is unchanged (creating a subscription or rotating its secret is done in Max's settings). Returns {data: OutboundWebhook}; 409 on a duplicate name. " +
+        OUTBOUND_KEY_RULE,
+      inputSchema: S.updateOutboundWebhookSchema,
+      ...toolHints.idempotent,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.updateOutboundWebhook(
+          t,
+          input.webhook_id,
+          // target_url is dropped here as well as from the schema: a grouped
+          // call forwards the caller's original arguments, and where records
+          // are exported to must not be movable from a tool call.
+          strip(input, "bearer_token", "webhook_id", "target_url", "secret"),
+        ),
+      ),
+  );
+
+  server.registerTool(
+    "outbound_webhook_delete",
+    {
+      title: "Delete an outbound webhook",
+      description:
+        "Permanently delete an outbound subscription and its delivery log; the subscriber stops receiving events and the signing secret is lost. Returns {data: {id}}. " +
+        OUTBOUND_KEY_RULE,
+      inputSchema: S.outboundWebhookIdSchema,
+      ...toolHints.destructive,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.deleteOutboundWebhook(t, input.webhook_id),
+      ),
+  );
+
+  server.registerTool(
+    "outbound_webhook_list_deliveries",
+    {
+      title: "List outbound webhook deliveries",
+      description:
+        "Read an outbound subscription's delivery log, newest first (last 200 kept): event_name, record_id, the full payload sent, status (pending, retrying, succeeded, exhausted, skipped), attempts, response_status, response_body, error, is_test, replay_of. Page with limit/offset. Returns {data: Delivery[], count}. " +
+        OUTBOUND_KEY_RULE,
+      inputSchema: S.listOutboundWebhookDeliveriesSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.listOutboundWebhookDeliveries(
+          t,
+          input.webhook_id,
+          strip(input, "bearer_token", "webhook_id"),
+        ),
+      ),
+  );
+
+  server.registerTool(
+    "outbound_webhook_replay_delivery",
+    {
+      title: "Replay an outbound webhook delivery",
+      description:
+        "Queue a logged delivery's payload again as a new delivery: it is POSTed within about a minute to the subscription's CURRENT target_url. Each call sends once more, so do not retry. Returns {data: Delivery} (status pending, replay_of set). 409 if the webhook is disabled, 404 if the webhook or delivery is unknown. " +
+        OUTBOUND_KEY_RULE,
+      inputSchema: S.replayOutboundWebhookDeliverySchema,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.replayOutboundWebhookDelivery(t, input.webhook_id, input.delivery_id),
+      ),
+  );
+
+  server.registerTool(
+    "outbound_webhook_test",
+    {
+      title: "Send a test ping to an outbound webhook",
+      description:
+        "Send one signed test event to the subscription's target_url right now and report the result; logged as is_test. Works on a disabled webhook too. Returns {data: {delivery_id, ok, response_status, error, duration_ms}} (the target's response body is never returned). 409 if the signing secret cannot be read (rotate it in Max's settings). " +
+        OUTBOUND_KEY_RULE,
+      inputSchema: S.outboundWebhookIdSchema,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.testOutboundWebhook(t, input.webhook_id),
       ),
   );
 }

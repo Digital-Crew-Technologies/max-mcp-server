@@ -64,7 +64,9 @@ const FILTER_OPERATORS = [
 
 // ── Shared fields ──────────────────────────────────────────────────────────
 
-const webhookId = z.guid().describe("Pipeline webhook endpoint UUID.");
+const webhookId = z
+  .guid()
+  .describe("Webhook UUID: an inbound endpoint for pipeline_webhook_*, an outbound subscription for outbound_webhook_*.");
 const routeId = z.guid().describe("Routing branch UUID.");
 const toStageId = z
   .guid()
@@ -201,7 +203,7 @@ export const listPipelineWebhookDeliveriesSchema = z.object({
 export const replayPipelineWebhookDeliverySchema = z.object({
   ...withToken,
   webhook_id: webhookId,
-  delivery_id: z.guid().describe("Delivery UUID from pipeline_webhook_list_deliveries."),
+  delivery_id: z.guid().describe("Delivery UUID from the webhook's delivery log (pipeline_webhook_list_deliveries / outbound_webhook_list_deliveries)."),
   dry_run: dryRun.optional(),
 });
 
@@ -242,4 +244,47 @@ export const updatePipelineWebhookRouteSchema = z.object({
 export const deletePipelineWebhookRouteSchema = z.object({
   ...withToken,
   route_id: routeId,
+});
+
+// ── Outbound webhook subscriptions ─────────────────────────────────────────
+//
+// Mirrors max-agent's src/features/outbound-webhooks/schemas/outbound-webhook.schema.ts
+// and outbound-webhook-constants.ts. Create and rotate are not wrapped: they are
+// the only two calls that return the signing secret.
+
+const OUTBOUND_OPERATION = /^(\*|prospect|organization|deal|task|meeting|campaign)\.(\*|created|updated|deleted)$/;
+
+export const listOutboundWebhooksSchema = z.object({ ...withToken });
+
+/** Any outbound tool whose only argument is the subscription id. */
+export const outboundWebhookIdSchema = z.object({
+  ...withToken,
+  webhook_id: webhookId,
+});
+
+export const updateOutboundWebhookSchema = z.object({
+  ...withToken,
+  webhook_id: webhookId,
+  name: z.string().min(1).max(80).optional(),
+  description: z.string().max(300).nullable().optional(),
+  operations: z
+    .array(z.string().max(60).regex(OUTBOUND_OPERATION))
+    .min(1)
+    .max(40)
+    .optional()
+    .describe("Replaces the subscribed operations: object.event with * wildcards, lower-case. Objects: prospect, organization, deal, task, meeting, campaign; events: created, updated, deleted. E.g. [\"prospect.created\", \"deal.*\"], [\"*.*\"] for everything."),
+  is_enabled: isEnabled.optional(),
+});
+
+export const listOutboundWebhookDeliveriesSchema = z.object({
+  ...withToken,
+  webhook_id: webhookId,
+  limit: z.number().int().min(1).max(100).optional().describe("Rows to return (default 25, max 100)."),
+  offset: z.number().int().min(0).optional().describe("Rows to skip (default 0)."),
+});
+
+export const replayOutboundWebhookDeliverySchema = z.object({
+  ...withToken,
+  webhook_id: webhookId,
+  delivery_id: z.guid().describe("Delivery UUID from the webhook's delivery log (pipeline_webhook_list_deliveries / outbound_webhook_list_deliveries)."),
 });

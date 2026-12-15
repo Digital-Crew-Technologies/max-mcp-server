@@ -33,7 +33,7 @@
 
 ## Rules
 - Adding, renaming or removing a tool: run `pnpm docs:tools` and commit `docs/tools.json` and the README table (between `<!-- TOOLS:START -->` and `<!-- TOOLS:END -->`). Do not edit these two outputs by hand: `docs:check` fails CI when they drift.
-- Grouped mode is the default (`GROUPED_TOOLS` unset). A grouped tool name must not contain `_`. The default catalog must fit in 101 tools (`MCP_TOOL_BUDGET` = 128 − 27 slots max-agent reserves for its own tools, `features/pilot-tools/mcp/client-cap.ts`). `test/contract/tool-inventory.test.ts` checks it. See ADR-006.
+- Grouped mode is the default (`GROUPED_TOOLS` unset). A grouped tool name must not contain `_`. The default catalog must fit in 95 tools (`MCP_TOOL_BUDGET` = 128 − 33 slots max-agent reserves for its own tools, `features/pilot-tools/mcp/client-cap.ts`). `test/contract/tool-inventory.test.ts` checks it. See ADR-006.
 - The light catalog must fit in 10 tools and 4,000 tokens of definitions and must reach every full-catalog operation (`test/contract/light-catalog.test.ts`). Do not change the `full` catalog's shape or `_meta` when working on light: max-agent depends on them.
 - Input schemas must stay visible once published by the MCP SDK (`test/contract/published-schema.test.ts`). After a schema change, check that this test passes.
 - Sensitive tools sit behind a flag, off by default: purchases (`ENABLE_PURCHASE_TOOLS`), admin (`ENABLE_ADMIN_TOOLS`), webhook simulators (`ENABLE_WEBHOOK_SIMULATORS`). Do not remove these safeguards and do not turn them on by default.

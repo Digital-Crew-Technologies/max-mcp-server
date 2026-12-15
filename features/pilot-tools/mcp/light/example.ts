@@ -21,6 +21,19 @@ export const EXAMPLE_OVERRIDES: Record<string, Record<string, unknown>> = {
   fullenrich_education_skills: PERSON,
   fullenrich_location: PERSON,
   fullenrich_company: { company_domain: "example.com" },
+  // "Give session_id OR rep_user_id": nothing is required on its own.
+  "meetings.get_coaching_trend": { session_id: "00000000-0000-4000-8000-000000000000" },
+  // A record reference is "<kind>:<uuid>", which no schema format describes.
+  "memory.get_memory_graph_record": { record: "organization:00000000-0000-4000-8000-000000000000" },
+  "memory.create_memory_graph_note": {
+    record: "organization:00000000-0000-4000-8000-000000000000",
+    body: "<body>",
+  },
+  "memory.create_memory_graph_relation": {
+    type_id: "00000000-0000-4000-8000-000000000000",
+    source: "organization:00000000-0000-4000-8000-000000000000",
+    target: "person:00000000-0000-4000-8000-000000000001",
+  },
 };
 
 function pickVariant(schema: Json): Json {

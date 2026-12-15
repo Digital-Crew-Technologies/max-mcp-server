@@ -127,3 +127,19 @@ export async function createLinkedInProspectList(token: string, body: Record<str
     { maxRetries: 0 },
   );
 }
+
+export async function listLinkedInSearchAccounts(token: string): Promise<Response> {
+  return fetchWithRetry(apiUrl(`/api/v1/prospect-lists/linkedin/search-accounts`), {
+    headers: authHeaders(token),
+  });
+}
+
+// Queues an import that creates a list AND prospect records; without an
+// idempotency key a retry would queue it twice, so it is sent once.
+export async function createLinkedInConnectionsProspectList(token: string, body: Record<string, unknown>): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`/api/v1/prospect-lists/linkedin/connections/create-list`),
+    { method: "POST", headers: authHeaders(token), body: JSON.stringify(body) },
+    { maxRetries: 0 },
+  );
+}

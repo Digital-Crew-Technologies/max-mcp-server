@@ -75,3 +75,20 @@ export const getAgentSessionMessagesSchema = z.object({
   ...withToken,
   session_id: z.guid().describe("Chat thread UUID (from list_agent_sessions)."),
 });
+
+export const getIntegrationStatusSchema = z.object({
+  ...withToken,
+  provider: z
+    .enum(["hubspot", "notion", "lob"])
+    .describe("Integration to check: hubspot (CRM), notion, or lob (physical mail)."),
+});
+
+// Mirrors max-agent onboardingProgressPatchSchema
+// (src/features/onboarding/core/schemas/onboarding.schema.ts). Field names are
+// upstream's (camelCase); everything is optional and deep-merged.
+const strings = (what: string) => z.array(z.string()).optional().describe(what);
+
+export const parseIcpBriefSchema = z.object({
+  ...withToken,
+  brief: z.string().min(1).describe("Free-text description of who to contact or who the buyer is."),
+});

@@ -32,3 +32,13 @@ export function upsertCompany(token: string, body: Record<string, unknown>): Pro
 export function getStatus(token: string): Promise<Response> {
   return fetchWithRetry(apiUrl(`/api/v1/crm/status`), { headers: authHeaders(token) });
 }
+
+// A read sent as a POST: it changes nothing, so a lost answer may be asked for
+// again (same policy as MaxCrmReader's reads).
+export function listDealPage(token: string, body: Record<string, unknown>): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl(`/api/v1/crm/list-deal-page`),
+    { method: "POST", headers: authHeaders(token), body: JSON.stringify(body) },
+    { timeoutMs: 60_000, retryNonIdempotent: true },
+  );
+}

@@ -134,3 +134,85 @@ export const autoCreateOrganizationListSchema = z.object({
   provider: managedProvider,
   idempotency_key: z.string().optional().describe("Idempotency key for safe retries (auto-generated if omitted)"),
 });
+
+// ── LinkedIn-run searches and the free/cheap checks before a list ───────────
+
+const linkedinApi = z
+  .enum(["classic", "sales_navigator"])
+  .optional()
+  .describe("LinkedIn product (default classic). A pasted URL decides it; without a Sales Navigator seat a company search falls back to classic");
+
+const linkedinAccountId = z
+  .guid()
+  .describe("Connected LinkedIn account UUID (list_linkedin_search_accounts), never the Unipile id");
+
+const linkedinSearchUrl = (kind: string) =>
+  z
+    .string()
+    .max(4000)
+    .nullable()
+    .optional()
+    .describe(`Pasted LinkedIn / Sales Navigator ${kind} search URL; when set it IS the search and the other filters only cap the result`);
+
+// Mirrors max-agent linkedin-org-search.schema.ts.
+const linkedinOrganizationCriteria = organizationCriteria
+  .extend({
+    linkedin: z
+      .object({
+        accountId: linkedinAccountId,
+        api: linkedinApi,
+        url: linkedinSearchUrl("company"),
+      })
+      .describe("Which connected LinkedIn account runs the search"),
+  })
+  .describe(
+    "Company-search criteria. Needs companyNames, industries, locations, domains or websiteKeywords, or linkedin.url (size alone is refused). LinkedIn cannot apply companyRevenue, companyAge, numberOfLocations, technologies, intent, enrichments or excludeDomains: they are dropped and listed in dropped_filters",
+  );
+
+export const createLinkedInOrganizationListSchema = z.object({
+  ...withToken,
+  list_name: z.string().min(1).describe("Name for the new company list"),
+  criteria: linkedinOrganizationCriteria,
+  idempotency_key: z
+    .string()
+    .optional()
+    .describe("Replay guard: a second call with the same key returns the list the first one created"),
+});
+
+// Mirrors max-agent getleads-reach.handler.ts (bodySchema).
+export const countGetleadsProspectsSchema = z.object({
+  ...withToken,
+  criteria: peopleCriteria.describe(
+    "People-search criteria, the same shape auto_create_prospect_list takes. Needs at least one targeting filter GetLeads can apply (job titles, seniority, departments, locations, industries, company domains, technologies, HQ countries)",
+  ),
+  source: z
+    .enum(["managed", "personal"])
+    .optional()
+    .describe("managed (default) = Digital Crew credits; personal = the workspace's own connected GetLeads key"),
+});
+
+// Mirrors max-agent people-preview.schema.ts (getleadsPeoplePreviewSchema |
+// linkedInPeoplePreviewSchema, chosen by `source`).
+export const previewProspectSearchSchema = z.object({
+  ...withToken,
+  source: z
+    .enum(["managed", "personal", "linkedin"])
+    .optional()
+    .describe("managed (default) = GetLeads on Digital Crew credits; personal = the workspace's own GetLeads key (never charged); linkedin = one search page on criteria.linkedin.accountId (no credits)"),
+  criteria: peopleCriteria
+    .extend({
+      linkedin: z
+        .object({
+          accountId: linkedinAccountId,
+          api: linkedinApi,
+          url: linkedinSearchUrl("people"),
+          networkDistance: z
+            .array(z.union([z.literal(1), z.literal(2), z.literal(3)]))
+            .optional()
+            .describe("Connection degrees to include: 1, 2, 3 (default all)"),
+        })
+        .optional()
+        .describe("Required when source is linkedin; ignored otherwise"),
+    })
+    .describe("People-search criteria, the same shape auto_create_prospect_list takes. Needs at least one targeting filter"),
+});

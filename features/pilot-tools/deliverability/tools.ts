@@ -165,4 +165,67 @@ export function registerDeliverabilityTools(server: McpServer): void {
     inputSchema: S.listWarmupReadyMailboxesSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) => repo.listWarmupReadyMailboxes(t)));
+
+  // ── Mailpool domain + mailbox reads and buy-flow lookups ──────────────────
+  // Reads and lookups only, so none sits behind ENABLE_PURCHASE_TOOLS. Renewing
+  // a domain, changing its DNS / DMARC / redirect / registrant and requesting a
+  // transfer auth code have no tool here.
+  server.registerTool("list_mailpool_domain_renewals", {
+    title: "List Mailpool domain renewals",
+    description: "The workspace's done-for-you domains with expiry and renewal state: {data: {domains: [{domain, mailpool_domain_id, order_id, status, expires_at, days_until_expiry, auto_renew, auto_renew_eligible, ineligible_reason, renewal, quote: {tokens, usd}, requires_manual_renewal, can_renew_now}], window_days, manual_window_days, renewals_enabled}}. Read only: renewing is done in Max. 503 when email setup is not configured.",
+    inputSchema: S.listMailpoolDomainRenewalsSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.listMailpoolDomainRenewals(t)));
+
+  server.registerTool("get_mailpool_domain_dns", {
+    title: "Get Mailpool domain DNS records",
+    description: "DNS records of a domain the workspace bought: {data: {domain_id, domain, status, redirect_url, dmarc: {policy, report_email}, records: [{type, key, value, editable, protected_reason}], version, can_edit}}. Read only: records are changed by a signed-in owner or admin in Max. 404 when the domain is not the workspace's; 409 code domain_transferred_out; 502 when the provider call fails.",
+    inputSchema: S.getMailpoolDomainDnsSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.getMailpoolDomainDns(t, input.domain_id)));
+
+  server.registerTool("get_mailpool_domain_transfer_status", {
+    title: "Get Mailpool domain transfer-out status",
+    description: "Whether one of the workspace's domains can be transferred to another registrar: {data: {domain, mailpool_domain_id, status, registered_at, expires_at, eligible, eligible_from, blockers: [{code, message}], transfer_out_requested_at, transferred_out_at, registrant_updated_at, live_mailboxes, ownership_verified, can_manage}}. Returns no transfer code and no registrant details; the transfer itself is done by the signed-in workspace owner in Max. 404 when the domain is not the workspace's.",
+    inputSchema: S.getMailpoolDomainTransferStatusSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.getMailpoolDomainTransferStatus(t, input.domain_id)));
+
+  server.registerTool("list_mailpool_mailbox_subscriptions", {
+    title: "List Mailpool mailbox billing",
+    description: "Billing state of every done-for-you mailbox the workspace bought: {data: [{order_id, mailbox_mailpool_id, email, billing (recurring|not_billed), status (active|past_due|deletion_scheduled|deleted), next_renewal_at, past_due_since, cancels_if_unpaid_at, scheduled_deletion_at, deletion_reason, monthly_tokens, monthly_usd}]}.",
+    inputSchema: S.listMailpoolMailboxSubscriptionsSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.listMailpoolMailboxSubscriptions(t)));
+
+  server.registerTool("check_mailpool_domain_availability", {
+    title: "Check Mailpool domain availability",
+    description: "Availability and annual price (USD) of up to 25 exact domains. Free; buys and reserves nothing. Returns {data: [{domain, available, price, currency}], unchecked: string[]}; unchecked lists domains the provider did not answer for (not the same as taken). 429 code RATE_LIMITED after 40 checks in 10 minutes.",
+    inputSchema: S.checkMailpoolDomainAvailabilitySchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.checkMailpoolDomainAvailability(t, strip(input, "bearer_token"))));
+
+  server.registerTool("suggest_mailpool_domain_alternatives", {
+    title: "Suggest sending-domain alternatives (AI, may cost credits)",
+    description: "Generate up to 100 candidate sending domains for a brand (get-acme.com, acmehq.com, whole-name ideas). May spend a small amount of credits on one AI call, billed to the member who created the key; with no credits it falls back to standard prefixes and suffixes for free. Nothing is checked, reserved or bought: pass the candidates to check_mailpool_domain_availability. Returns {data: {base, source (ai|curated), notice, candidates: [{domain, kind (prefix|suffix|idea), affix}]}}. 429 code RATE_LIMITED after 10 calls in 10 minutes.",
+    inputSchema: S.suggestMailpoolDomainAlternativesSchema,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.suggestMailpoolDomainAlternatives(t, strip(input, "bearer_token"))));
+
+  server.registerTool("suggest_mailpool_sender_names", {
+    title: "Suggest mailbox sender names (AI, may cost credits)",
+    description: "Suggest realistic sender names for new mailboxes that fit a country, gender and age range. May spend a small amount of credits on one AI call, billed to the member who created the key; with no credits it falls back to common names for free. Nothing is stored. Returns {data: {source (ai|curated), notice, names: [{first_name, last_name, gender}]}}. 429 code RATE_LIMITED after 20 calls in 10 minutes.",
+    inputSchema: S.suggestMailpoolSenderNamesSchema,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.suggestMailpoolSenderNames(t, strip(input, "bearer_token"))));
+
+  // ── Prospect saturation rule (read only) ──────────────────────────────────
+  server.registerTool("get_prospect_saturation", {
+    title: "Get prospect saturation rule",
+    description: "How many campaigns may work on one person at a time and the rest days between two of them, plus how many people are waiting now because another campaign holds them: {data: {settings: {prospect_max_active_campaigns, prospect_cooldown_days, updated_at}, waiting_now}}. Read only: a signed-in admin changes the rule in Max.",
+    inputSchema: S.getProspectSaturationSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.getProspectSaturation(t)));
 }

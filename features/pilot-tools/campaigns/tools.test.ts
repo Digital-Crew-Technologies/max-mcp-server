@@ -88,6 +88,10 @@ describe("campaign tool registration", () => {
       "get_campaign_share_link",
       "create_campaign_share_link",
       "revoke_campaign_share_link",
+      "list_campaign_senders",
+      "add_campaign_sender",
+      "remove_campaign_sender",
+      "get_campaign_home",
     ]) {
       expect(names).toContain(name);
       expect(name).toContain("campaign");
@@ -259,6 +263,52 @@ describe("campaign handlers", () => {
       expect(calledUrl(fetchMock).pathname).toBe(`/api/v1/campaigns/${CAMPAIGN}/share-link`);
       vi.unstubAllGlobals();
     }
+  });
+
+  it("list_campaign_senders → GET .../senders, read-only", async () => {
+    const fetchMock = mockFetch({ data: { required_channels: [], senders: [] } });
+    await tool("list_campaign_senders").handler({ id: CAMPAIGN, bearer_token: "tok" });
+    expect(calledMethod(fetchMock)).toBe("GET");
+    expect(calledUrl(fetchMock).pathname).toBe(`/api/v1/campaigns/${CAMPAIGN}/senders`);
+    expect(calledUrl(fetchMock).search).toBe("");
+    expect(tool("list_campaign_senders").config.annotations).toEqual({ readOnlyHint: true });
+  });
+
+  it("add_campaign_sender → POST .../senders with only account_id", async () => {
+    const fetchMock = mockFetch({ data: { required_channels: ["email"], senders: [] } });
+    await tool("add_campaign_sender").handler({ id: CAMPAIGN, account_id: OTHER, bearer_token: "tok" });
+    expect(calledMethod(fetchMock)).toBe("POST");
+    expect(calledUrl(fetchMock).pathname).toBe(`/api/v1/campaigns/${CAMPAIGN}/senders`);
+    // Upstream's schema is strict: nothing but account_id may be sent.
+    expect(calledBody(fetchMock)).toEqual({ account_id: OTHER });
+  });
+
+  it("remove_campaign_sender → DELETE .../senders/{accountId}, destructive", async () => {
+    const fetchMock = mockFetch({ data: { outcome: "retired", in_progress: 3, senders: [] } });
+    await tool("remove_campaign_sender").handler({ id: CAMPAIGN, account_id: OTHER, bearer_token: "tok" });
+    expect(calledMethod(fetchMock)).toBe("DELETE");
+    expect(calledUrl(fetchMock).pathname).toBe(`/api/v1/campaigns/${CAMPAIGN}/senders/${OTHER}`);
+    expect(calledBody(fetchMock)).toBeUndefined();
+    expect(tool("remove_campaign_sender").config.annotations).toEqual({ destructiveHint: true });
+  });
+
+  it("get_campaign_home → GET .../home, read-only", async () => {
+    const fetchMock = mockFetch({ campaign_id: CAMPAIGN, lists: [] });
+    await tool("get_campaign_home").handler({ id: CAMPAIGN, bearer_token: "tok" });
+    expect(calledMethod(fetchMock)).toBe("GET");
+    expect(calledUrl(fetchMock).pathname).toBe(`/api/v1/campaigns/${CAMPAIGN}/home`);
+    expect(tool("get_campaign_home").config.annotations).toEqual({ readOnlyHint: true });
+  });
+
+  it("sender and home schemas require UUIDs", () => {
+    const parse = (name: string, v: unknown) =>
+      (tool(name).config.inputSchema as { safeParse: (v: unknown) => { success: boolean } }).safeParse(v).success;
+    expect(parse("add_campaign_sender", { id: CAMPAIGN, account_id: OTHER })).toBe(true);
+    expect(parse("add_campaign_sender", { id: CAMPAIGN })).toBe(false);
+    expect(parse("add_campaign_sender", { id: CAMPAIGN, account_id: "acc_1" })).toBe(false);
+    expect(parse("remove_campaign_sender", { id: CAMPAIGN, account_id: "nope" })).toBe(false);
+    expect(parse("list_campaign_senders", { id: "nope" })).toBe(false);
+    expect(parse("get_campaign_home", {})).toBe(false);
   });
 
   it("surfaces upstream errors as isError", async () => {

@@ -64,7 +64,7 @@ export function registerWorkspaceProfileTools(server: {
     {
       title: "Update workspace profile",
       description:
-        "Create or update workspace profile settings for the authenticated workspace via DigitalCrew API (PUT upsert). Uses the MCP connection Authorization: Bearer token when set.",
+        "Overwrite the workspace's company profile (PUT). ADMIN ONLY: needs a personal API key created by a current workspace admin, or a signed-in admin; the shared Max MCP key, keys with no owner and keys created by a non-admin get 403. Every call REPLACES company_name, company_website_url and company_description with what you send (all three are required; read get_workspace_profile first and resend what must stay). agent_settings is merged by top-level key (icp_rules, assignment_rules, risk_thresholds... each replaced whole when sent); omit it to leave the stored config untouched. Fields not sent are not cleared. Max currently ignores industry, company_size, main_products_services and key_customer_pain_points on this route: they are required here but stored values do not change. Returns {data: profile}.",
       inputSchema: updateWorkspaceProfileToolSchema,
       annotations: { idempotentHint: true },
     },

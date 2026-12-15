@@ -242,3 +242,126 @@ describe("spam checks and warm-up readiness", () => {
     expect(calledUrl(f).pathname).toBe("/api/v1/warmup/ready");
   });
 });
+
+describe("mailpool domain and mailbox reads, buy-flow lookups, saturation", () => {
+  const schema = (n: string) => tool(n).config.inputSchema as { safeParse: (v: unknown) => { success: boolean } };
+  const ADDED = [
+    "list_mailpool_domain_renewals", "get_mailpool_domain_dns", "get_mailpool_domain_transfer_status",
+    "list_mailpool_mailbox_subscriptions", "check_mailpool_domain_availability",
+    "suggest_mailpool_domain_alternatives", "suggest_mailpool_sender_names", "get_prospect_saturation",
+  ];
+
+  it("registers them without ENABLE_PURCHASE_TOOLS, and the flag still hides the purchases", () => {
+    delete process.env.ENABLE_PURCHASE_TOOLS;
+    const names = capture().map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(ADDED));
+    expect(names).toHaveLength(25);
+    for (const n of ["start_warmup", "resume_warmup", "create_mailpool_order"]) {
+      expect(names).not.toContain(n);
+    }
+    process.env.ENABLE_PURCHASE_TOOLS = "true";
+    expect(capture()).toHaveLength(28);
+  });
+
+  it("exposes no tool that renews, edits DNS or returns a transfer code", () => {
+    for (const n of capture().map((t) => t.name)) {
+      expect(n).not.toMatch(/renew_|auth_code|authorize|update_mailpool|set_mailpool|registrant|dmarc|redirect/);
+    }
+  });
+
+  it("marks the reads read-only and the two AI suggestions not", () => {
+    for (const n of ADDED.filter((x) => !x.startsWith("suggest_"))) {
+      expect(tool(n).config.annotations, n).toEqual({ readOnlyHint: true });
+    }
+    for (const n of ["suggest_mailpool_domain_alternatives", "suggest_mailpool_sender_names"]) {
+      expect(tool(n).config.annotations, n).toBeUndefined();
+      expect(String(tool(n).config.description)).toMatch(/credits/);
+    }
+  });
+
+  it.each([
+    ["list_mailpool_domain_renewals", "/api/v1/mailpool/domains/renewals"],
+    ["list_mailpool_mailbox_subscriptions", "/api/v1/mailpool/mailbox-subscriptions"],
+    ["get_prospect_saturation", "/api/v1/deliverability/saturation"],
+  ])("%s GETs %s", async (name, path) => {
+    const f = mockFetch({ data: [] });
+    await tool(name).handler({ bearer_token: "t" });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe(path);
+    expect(calledUrl(f).search).toBe("");
+  });
+
+  it("get_mailpool_domain_dns GETs /mailpool/domains/{id}/dns", async () => {
+    expect(schema("get_mailpool_domain_dns").safeParse({ domain_id: "a/b" }).success).toBe(false);
+    expect(schema("get_mailpool_domain_dns").safeParse({ domain_id: "dom_1-A" }).success).toBe(true);
+    const f = mockFetch({ data: {} });
+    await tool("get_mailpool_domain_dns").handler({ bearer_token: "t", domain_id: "12345" });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe("/api/v1/mailpool/domains/12345/dns");
+  });
+
+  it("get_mailpool_domain_transfer_status GETs /transfer-out and takes a numeric id only", async () => {
+    expect(schema("get_mailpool_domain_transfer_status").safeParse({ domain_id: "abc" }).success).toBe(false);
+    const f = mockFetch({ data: {} });
+    await tool("get_mailpool_domain_transfer_status").handler({ bearer_token: "t", domain_id: "12345" });
+    expect(calledMethod(f)).toBe("GET");
+    expect(calledUrl(f).pathname).toBe("/api/v1/mailpool/domains/12345/transfer-out");
+  });
+
+  it("check_mailpool_domain_availability POSTs the domains (max 25)", async () => {
+    const s = schema("check_mailpool_domain_availability");
+    expect(s.safeParse({ domains: [] }).success).toBe(false);
+    expect(s.safeParse({ domains: ["not a domain"] }).success).toBe(false);
+    expect(s.safeParse({ domains: Array.from({ length: 26 }, (_, i) => `a${i}.com`) }).success).toBe(false);
+    const f = mockFetch({ data: [], unchecked: [] });
+    await tool("check_mailpool_domain_availability").handler({ bearer_token: "t", domains: ["getacme.com"] });
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/mailpool/domains/availability");
+    expect(calledBody(f)).toEqual({ domains: ["getacme.com"] });
+  });
+
+  it("suggest_mailpool_domain_alternatives POSTs query, tlds and limit", async () => {
+    const s = schema("suggest_mailpool_domain_alternatives");
+    expect(s.safeParse({ query: "a" }).success).toBe(false);
+    expect(s.safeParse({ query: "acme", limit: 101 }).success).toBe(false);
+    expect(s.safeParse({ query: "acme", tlds: ["com"] }).success).toBe(false);
+    const f = mockFetch({ data: { candidates: [] } });
+    await tool("suggest_mailpool_domain_alternatives").handler({
+      bearer_token: "t", query: "acme", tlds: [".io"], limit: 20,
+    });
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/mailpool/domains/alternatives");
+    expect(calledBody(f)).toEqual({ query: "acme", tlds: [".io"], limit: 20 });
+  });
+
+  it("suggest_mailpool_sender_names POSTs the persona filters", async () => {
+    const s = schema("suggest_mailpool_sender_names");
+    expect(s.safeParse({}).success).toBe(false);
+    expect(s.safeParse({ country: "JP" }).success).toBe(false);
+    expect(s.safeParse({ country: "FR", count: 11 }).success).toBe(false);
+    expect(s.safeParse({ country: "FR", age: "18-24" }).success).toBe(false);
+    const f = mockFetch({ data: { names: [] } });
+    await tool("suggest_mailpool_sender_names").handler({
+      bearer_token: "t", country: "FR", gender: "female", age: "35-44", count: 3, exclude: ["Ada Lovelace"],
+    });
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/mailpool/sender-names");
+    expect(calledBody(f)).toEqual({
+      country: "FR", gender: "female", age: "35-44", count: 3, exclude: ["Ada Lovelace"],
+    });
+  });
+
+  it("the AI suggestions are never retried, even on a retryable 503", async () => {
+    process.env.DIGITALCREW_API_BASE_URL = "https://suggest-no-retry.test";
+    for (const [name, args] of [
+      ["suggest_mailpool_domain_alternatives", { query: "acme" }],
+      ["suggest_mailpool_sender_names", { country: "US" }],
+    ] as const) {
+      const f = mockFetch({ error: "unavailable" }, { status: 503 });
+      const res = await tool(name).handler({ bearer_token: "t", ...args });
+      expect(res.isError).toBe(true);
+      expect(f).toHaveBeenCalledTimes(1);
+      vi.unstubAllGlobals();
+    }
+  });
+});

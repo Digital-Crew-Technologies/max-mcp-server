@@ -370,6 +370,38 @@ export function registerCampaignTools(server: McpServer): void {
     ...toolHints.destructive,
   }, async (input) => callApi(input.bearer_token, (t) => repo.revokeCampaignShareLink(t, input.id)));
 
+  // ── Senders of a launched campaign, home board data ────────────────────────
+
+  server.registerTool("list_campaign_senders", {
+    title: "List campaign senders",
+    description: "The connected accounts a campaign sends from. Returns {data: {required_channels, senders: [{account_id, name, channel, provider_type, account_status, enabled, in_progress}]}}: in_progress is the unfinished sequences pinned to that sender; enabled false means it was removed and only finishes those.",
+    inputSchema: S.listCampaignSendersSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.listCampaignSenders(t, input.id)));
+
+  server.registerTool("add_campaign_sender", {
+    title: "Add a campaign sender",
+    description: "Add a connected email, LinkedIn or WhatsApp account to an ACTIVE or PAUSED campaign's rotation; it starts sending to people not yet contacted on its channel. No effect if it is already a sender. Returns the same {data} as list_campaign_senders. 409 campaign_not_launched on a draft or stopped campaign (use update_campaign accounts instead), 409 account_not_connected, 400 channel_not_used when the workflow has no step on that channel, 400 account_not_available.",
+    inputSchema: S.addCampaignSenderSchema,
+    ...toolHints.idempotent,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.addCampaignSender(t, input.id, { account_id: input.account_id })));
+
+  server.registerTool("remove_campaign_sender", {
+    title: "Remove a campaign sender",
+    description: "Take an account out of an ACTIVE or PAUSED campaign's rotation: nobody new starts with it. Returns list_campaign_senders' {data} plus outcome and in_progress: outcome retired when people already pinned to it still finish their sequence with it, removed when nobody was. 409 last_channel_sender when it is the last connected sender of a channel the workflow uses (add another first, or pause), 409 campaign_not_launched on a draft or stopped campaign, 404 sender_not_found.",
+    inputSchema: S.removeCampaignSenderSchema,
+    ...toolHints.destructive,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.removeCampaignSender(t, input.id, input.account_id)));
+
+  server.registerTool("get_campaign_home", {
+    title: "Get campaign home data",
+    description: "What a campaign's home board is drawn from, not wrapped in data: {campaign_id, lists: [{id, name, people, icp_id}] (included lists, max 12), audience: {total, analysed, without_title, outside_icp_size, sizes: [{band, count}], people (max 72)}, icp (the first list's ideal customer profile, or null), links (campaigns it hands people to or receives them from), exclusions}. Counts are read from at most 2000 people.",
+    inputSchema: S.getCampaignHomeSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) => repo.getCampaignHome(t, input.id)));
+
   // ── Architect plan, follow-on links, per-step drill-down ───────────────────
   registerCampaignPlanTools(server);
 }

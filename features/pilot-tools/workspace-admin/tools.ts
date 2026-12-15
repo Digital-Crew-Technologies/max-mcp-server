@@ -141,7 +141,7 @@ export function registerWorkspaceAdminTools(server: McpServer): void {
     {
       title: "Generate workspace intel",
       description:
-        "Have Max scan the workspace's People and Organization cards and write a workspace intel report, OVERWRITING the saved one. CHARGES workspace credits; slow (up to ~2 min). 422 if there are no cards. Returns {data: WorkspaceIntel}.",
+        "Have Max scan the workspace's People and Organization cards and write a workspace intel report, OVERWRITING the saved one. CHARGES workspace credits; slow (up to ~2 min). 422 if there are no cards. Returns {data: WorkspaceIntel}. Needs a personal API key created by a workspace admin; the shared Max MCP key gets 403.",
       inputSchema: S.noArgsSchema,
     },
     async (input) => callApi(input.bearer_token, (t) => repo.generateWorkspaceIntel(t)),
@@ -211,7 +211,7 @@ export function registerWorkspaceAdminTools(server: McpServer): void {
     "list_wallet_budgets",
     {
       title: "List member wallet budgets",
-      description: "List per-member spending allowances on the workspace wallet. Returns {data: MemberBudget[]}.",
+      description: "List per-member spending allowances on the workspace wallet. Returns {data: MemberBudget[]}. Needs a personal API key created by a workspace admin; the shared Max MCP key gets 403.",
       inputSchema: S.noArgsSchema,
       ...toolHints.readOnly,
     },
@@ -223,7 +223,7 @@ export function registerWorkspaceAdminTools(server: McpServer): void {
     {
       title: "List wallet consumption",
       description:
-        "Who spent how many workspace tokens, with their allowance, optionally since a timestamp. Returns {data: MemberConsumption[]}.",
+        "Who spent how many workspace tokens, with their allowance, optionally since a timestamp. Returns {data: MemberConsumption[]}. Needs a personal API key created by a workspace admin; the shared Max MCP key gets 403.",
       inputSchema: S.listWalletConsumptionSchema,
       ...toolHints.readOnly,
     },
@@ -236,7 +236,7 @@ export function registerWorkspaceAdminTools(server: McpServer): void {
     {
       title: "List wallet gifts",
       description:
-        "List token gifts this workspace gives to other workspaces (one-off and recurring). Returns {data: WorkspaceGrant[]}.",
+        "List token gifts this workspace gives to other workspaces (one-off and recurring). Returns {data: WorkspaceGrant[]}. Needs a personal API key created by a workspace admin; the shared Max MCP key gets 403.",
       inputSchema: S.noArgsSchema,
       ...toolHints.readOnly,
     },
@@ -267,5 +267,41 @@ export function registerWorkspaceAdminTools(server: McpServer): void {
     },
     async (input) =>
       callApi(input.bearer_token, (t) => repo.getAgentSessionMessages(t, input.session_id)),
+  );
+
+  server.registerTool(
+    "get_integration_status",
+    {
+      title: "Get integration connection status",
+      description:
+        "Whether one integration is connected for this workspace. hubspot: {data: {connected, access_mode, can_write, portal_id, scope, connected_at, last_refresh_at}}; notion: {data: {connected, workspace_name, connected_at}}; lob: {data: {connected, key_environment, connected_at, platform_available, tracking_webhook}} (connected = the workspace's own Lob key; platform_available = mail can run on the default account). Never returns a token or key. The key needs the provider's read scope: crm:read for hubspot, notion:read for notion, lob:read for lob; else 403.",
+      inputSchema: S.getIntegrationStatusSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) => repo.getIntegrationStatus(t, input.provider)),
+  );
+
+  server.registerTool(
+    "get_onboarding_progress",
+    {
+      title: "Get onboarding progress",
+      description:
+        "Read the workspace's Max onboarding state: step, completed/paused flags, company profile (discovery), target audience (mission), voice, channels, budget. Returns {data: {onboardingStep, onboardingCompleted, onboardingDismissedAt, companyUrl, discovery, mission, voice, ...}}, or {data: null} when onboarding never started.",
+      inputSchema: S.noArgsSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) => callApi(input.bearer_token, (t) => repo.getOnboardingProgress(t)),
+  );
+
+  server.registerTool(
+    "parse_icp_brief",
+    {
+      title: "Parse an ICP brief into search filters (AI, costs credits)",
+      description:
+        "Turn a free-text description of the target audience into search filters. Runs one small AI call charged to the workspace's credits on every call. Saves nothing: store the result with update_onboarding_progress (mission) if wanted. Returns {data: {filters: {person_titles, person_locations, organization_locations, q_organization_keyword_tags, organization_num_employees_ranges, include_similar_titles}, displayParsed: {industry, size, geography, titles, exclude}}}. 502 when the AI answer cannot be read.",
+      inputSchema: S.parseIcpBriefSchema,
+    },
+    async (input) => callApi(input.bearer_token, (t) => repo.parseIcpBrief(t, input.brief)),
   );
 }

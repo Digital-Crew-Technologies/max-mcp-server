@@ -111,6 +111,14 @@ export function registerOrganizationTools(server: McpServer): void {
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.findPeopleAtOrganizations(t, strip(input, "bearer_token"))));
 
+  server.registerTool("list_organization_ids", {
+    title: "List organization IDs",
+    description: "IDs of every company in the workspace matching the directory's search and filters, unpaginated, for bulk actions (add_organizations_to_list, find_people_at_organizations, bulk delete...). Returns {ids, count, truncated} (ids capped at limit). 403 with {fields} when a filter uses a column the key's role cannot read.",
+    inputSchema: S.listOrganizationIdsSchema,
+    ...toolHints.readOnly,
+  }, async (input) => callApi(input.bearer_token, (t) =>
+    repo.listOrganizationIds(t, omitKey(input, "bearer_token"))));
+
   server.registerTool("list_organization_people_ids", {
     title: "List the people ids of companies",
     description: "Ids of every person in the workspace who works at the given companies, to pass to another tool (add to a list or a campaign, enrich...). Returns {ids, truncated, organizations}.",

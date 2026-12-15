@@ -205,3 +205,67 @@ describe("crm deal/activity/owner/stage tools use max-agent's scoped read routes
     expect(res.content[0].text).toMatch(/has expired. Reconnect HubSpot/);
   });
 });
+
+// POST /api/v1/crm/list-deal-page: every deal, unfiltered, with a cursor.
+describe("crm_list_deal_page", () => {
+  function config(name: string): Record<string, unknown> {
+    let found: Record<string, unknown> | undefined;
+    registerCrmTools({
+      registerTool(n, c) {
+        if (n === name) found = c;
+      },
+    });
+    if (!found) throw new Error(`tool "${name}" was not registered`);
+    return found;
+  }
+
+  it("posts the cursor and limit, maps name to dealname and keeps the paging", async () => {
+    const fetchMock = mockFetch({
+      data: [{ id: "9001", name: "Renewal", amount: 1200 }],
+      paging: { next_after: "9001" },
+    });
+    const res = await tool("crm_list_deal_page")({ bearer_token: "tok", after: "8000", limit: 50 });
+
+    expect(res.isError).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(new URL(url).pathname).toBe("/api/v1/crm/list-deal-page");
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(init?.body as string)).toEqual({ after: "8000", limit: 50 });
+    expect(JSON.parse(res.content[0].text)).toEqual({
+      data: [expect.objectContaining({ id: "9001", dealname: "Renewal", amount: 1200 })],
+      paging: { next_after: "9001" },
+    });
+  });
+
+  it("sends an empty body for the first page and reports the last page as next_after null", async () => {
+    const fetchMock = mockFetch({ data: [], paging: { next_after: null } });
+    const res = await tool("crm_list_deal_page")({ bearer_token: "tok" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({});
+    expect(JSON.parse(res.content[0].text)).toEqual({ data: [], paging: { next_after: null } });
+  });
+
+  it("is read-only and rejects a bad cursor or an oversized page", () => {
+    const c = config("crm_list_deal_page");
+    expect(c.annotations).toEqual({ readOnlyHint: true });
+    expect(String(c.description)).toMatch(/full-access workspace member/);
+    const schema = c.inputSchema as { safeParse: (v: unknown) => { success: boolean } };
+    expect(schema.safeParse({}).success).toBe(true);
+    expect(schema.safeParse({ after: "abc" }).success).toBe(false);
+    expect(schema.safeParse({ limit: 201 }).success).toBe(false);
+    expect(schema.safeParse({ limit: 0 }).success).toBe(false);
+  });
+
+  it("maps 409 crm_not_connected and a restricted key's 403", async () => {
+    mockFetch({ error: "x", code: "crm_not_connected" }, 409);
+    const notConnected = await tool("crm_list_deal_page")({ bearer_token: "tok" });
+    expect(notConnected.isError).toBe(true);
+    expect(notConnected.content[0].text).toMatch(/not connected/);
+
+    vi.unstubAllGlobals();
+    mockFetch({ error: "Your access to this workspace is limited to the items shared with you." }, 403);
+    const restricted = await tool("crm_list_deal_page")({ bearer_token: "tok" });
+    expect(restricted.isError).toBe(true);
+    expect(restricted.content[0].text).toMatch(/API error \(403\)/);
+  });
+});

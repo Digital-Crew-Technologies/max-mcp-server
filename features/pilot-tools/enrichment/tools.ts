@@ -35,7 +35,7 @@ export function registerEnrichmentTools(server: McpServer): void {
     {
       title: "Enrich an organization with Claire research",
       description:
-        "Run Claire deep-research on an organization and save the result onto the record. SYNCHRONOUS — waits for Claire (may take 30-180s) and returns {status} ('complete' with the research, 'skipped' if the org has no name, or 'busy' if another enrichment is already running). Counts against the workspace's daily enrichment quota; returns a 429 quota error when exhausted. Set force=true to re-enrich an already-complete record.",
+        "Run Claire deep-research on an organization and save the result onto the record. SYNCHRONOUS — waits for Claire (may take 30-180s) and returns {status} ('complete' with the research, 'skipped' if the org has no name, or 'busy' if another enrichment is already running). Counts against the workspace's daily enrichment quota; returns a 429 quota error when exhausted. Set force=true to re-enrich an already-complete record. The status can also be 'review': the result is then staged as a draft and reaches the company only once approve_company_research_review saves it.",
       inputSchema: S.enrichOrganizationSchema,
     },
     async (input) =>
@@ -191,6 +191,74 @@ export function registerEnrichmentTools(server: McpServer): void {
       ...toolHints.readOnly,
     },
     async (input) => callApi(input.bearer_token, (t) => repo.getClaireEnrichQuote(t)),
+  );
+
+  // ── Company research review ────────────────────────────────────────────────
+  // Company research is staged as a draft; nothing reaches the company record
+  // until the draft is approved. Upstream asks prospects:write and full
+  // Organization access for all three methods, the read included.
+  const REVIEW_ACCESS =
+    "Needs the prospects:write scope and a key whose creator has unrestricted access and can read and write every Organization field; else 403.";
+
+  server.registerTool(
+    "get_company_research_review",
+    {
+      title: "Get company research awaiting review",
+      description:
+        `Read the research draft staged for a company by enrich_organization and not yet approved. Returns {data: {draft}}: draft is null when nothing is waiting or it expired, else {id, expires_at, result (the research), base_fields (the company's fields when researched), fields (suggested values)}. ${REVIEW_ACCESS} 404 when the organization does not exist.`,
+      inputSchema: S.getCompanyResearchReviewSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.getCompanyResearchReview(t, input.organization_id),
+      ),
+  );
+
+  server.registerTool(
+    "approve_company_research_review",
+    {
+      title: "Approve company research",
+      description:
+        `Approve a staged research draft: OVERWRITES the company's name, website, description, founding year, headcount, revenue, phone and address with \`fields\`, and saves the research and summary on the record. Free. Returns {data: {status: 'complete', result}}. 409 when the draft expired, was already saved, the company changed since the research, or the website is on another domain (research again with enrich_organization). ${REVIEW_ACCESS}`,
+      inputSchema: S.approveCompanyResearchReviewSchema,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.approveCompanyResearchReview(
+          t,
+          input.organization_id,
+          strip(input, "bearer_token", "organization_id"),
+        ),
+      ),
+  );
+
+  server.registerTool(
+    "discard_company_research_review",
+    {
+      title: "Discard company research draft",
+      description:
+        `Throw away a staged research draft without saving it; the company record is untouched and the research's daily-quota use is not returned. Returns {data: {status: 'discarded'}}, also when no draft has that id. ${REVIEW_ACCESS}`,
+      inputSchema: S.discardCompanyResearchReviewSchema,
+      ...toolHints.destructive,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) =>
+        repo.discardCompanyResearchReview(t, input.organization_id, input.draft_id),
+      ),
+  );
+
+  server.registerTool(
+    "list_enrichment_suppliers",
+    {
+      title: "List contact enrichment suppliers and prices",
+      description:
+        "Free price list: which contact suppliers a saved campaign or workflow step can use and what one contact costs with each, for email and/or phone. Reads no prospect and spends nothing. Returns {data: {providers: [{provider, available, personal_key, credits_per_contact, price_per_contact?}], lookups, balance, usd_per_credit}}. For the cost of a specific selection use preview_enrichment.",
+      inputSchema: S.listEnrichmentSuppliersSchema,
+      ...toolHints.readOnly,
+    },
+    async (input) =>
+      callApi(input.bearer_token, (t) => repo.listEnrichmentSuppliers(t, input.fields)),
   );
 
   // ── Legal registry (Pappers) ───────────────────────────────────────────────

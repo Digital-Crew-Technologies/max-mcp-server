@@ -161,3 +161,25 @@ export async function getAgentSessionMessages(
 ): Promise<Response> {
   return get(token, `/api/v1/agent/sessions/${encodeURIComponent(id)}/messages`);
 }
+
+// ── Integration connection status ───────────────────────────────────────────
+// Each route asks its own scope: crm:read, notion:read, lob:read. None returns
+// a token or key.
+
+export async function getIntegrationStatus(token: string, provider: string): Promise<Response> {
+  return get(token, `/api/v1/integrations/${encodeURIComponent(provider)}/status`);
+}
+
+// ── Onboarding ──────────────────────────────────────────────────────────────
+
+export async function getOnboardingProgress(token: string): Promise<Response> {
+  return get(token, "/api/v1/onboarding");
+}
+
+export async function parseIcpBrief(token: string, brief: string): Promise<Response> {
+  return fetchWithRetry(
+    apiUrl("/api/v1/onboarding/parse-icp"),
+    { method: "POST", headers: authHeaders(token), body: JSON.stringify({ brief }) },
+    { timeoutMs: 60_000, maxRetries: 0 },
+  );
+}

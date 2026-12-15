@@ -101,6 +101,24 @@ export const crmListDealsSchema = z.object({
     .describe("Max deals to return (default 50)."),
 });
 
+// Mirrors max-agent listDealPageSchema (src/features/crm/handlers/crm.handler.ts).
+export const crmListDealPageSchema = z.object({
+  ...withToken,
+  after: z
+    .string()
+    .trim()
+    .regex(/^\d{1,32}$/, "Expected a cursor from a previous page.")
+    .optional()
+    .describe("Cursor: paging.next_after of the previous page. Omit for the first page."),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe("Deals per page (default 200, max 200)."),
+});
+
 export const crmGetDealSchema = z.object({
   ...withToken,
   id: z

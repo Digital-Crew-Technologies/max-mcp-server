@@ -92,6 +92,57 @@ export const undoPlacementSuggestionsSchema = z.object({
     .describe("Undo every automatic placement since this time. Give this OR suggestion_ids."),
 });
 
+// Deals to validate: mirrors deal-suggestions.handler.ts and
+// deal-validation.schema.ts (dealDraftEditsSchema).
+
+const day = (what: string) =>
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe(`${what} (YYYY-MM-DD).`);
+
+export const listDealSuggestionsSchema = z.object({
+  ...withToken,
+  limit: z.number().int().min(1).max(200).optional().describe("Max suggestions (default 50)."),
+});
+
+export const validateDealSuggestionSchema = z.object({
+  ...withToken,
+  suggestion_id: z.guid().describe("Deal suggestion UUID (from list_deal_suggestions)."),
+  edits: z
+    .object({
+      name: z.string().trim().min(1).max(200).optional().describe("Deal name."),
+      amount: z
+        .number()
+        .positive()
+        .max(100_000_000_000)
+        .nullable()
+        .optional()
+        .describe("Deal amount. null leaves it empty."),
+      currency: z
+        .string()
+        .trim()
+        .regex(/^[A-Za-z]{3}$/)
+        .optional()
+        .describe("3-letter currency code, e.g. EUR."),
+      close_date: day("Expected close date").nullable().optional(),
+      won_on: day("A historic win: the day it was won").optional(),
+      pipeline_id: z.guid().optional().describe("Deal pipeline UUID to create the deal in."),
+      stage_id: z.guid().optional().describe("An open column (stage UUID) of the deal's pipeline."),
+      organization_id: z.guid().nullable().optional().describe("Company UUID to attach the deal to."),
+      description: z.string().trim().max(2000).nullable().optional().describe("Deal description."),
+      lost_reason: z.string().trim().max(500).optional().describe("Marking a deal lost: why."),
+    })
+    .optional()
+    .describe("What the user corrected in Max's draft before validating. Omit to accept the draft as is."),
+});
+
+export const rejectDealSuggestionsSchema = z.object({
+  ...withToken,
+  suggestion_ids: z
+    .array(z.guid())
+    .min(1)
+    .max(500)
+    .describe("Deal suggestion UUIDs (from list_deal_suggestions), 1 to 500."),
+});
+
 export const rankProspectsSchema = z.object({
   ...withToken,
   prospect_ids: prospectIds.optional().describe("People to rank (1 to 500). Give this OR scope."),
