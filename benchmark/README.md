@@ -107,7 +107,7 @@ Relative dates have one right answer because the fixture places no dated activit
 | Path | Content |
 | --- | --- |
 | `sim/workspace.ts` | The seeded fixture workspace |
-| `sim/backend.ts` | The simulated Max Agent API (155 operations) |
+| `sim/backend.ts` | The simulated Max Agent API (154 operations) |
 | `harness/` | Real registration over in-memory MCP, catalog profiles, one-task runner |
 | `tasks/templates/` | Task templates: lookups, reads, writes, edge cases |
 | `core/` | Types, tolerant text matching, grader |
@@ -129,7 +129,7 @@ Relative dates have one right answer because the fixture places no dated activit
 
 ## Limits
 
-- The simulator covers 155 of the catalog's 513 operations. A model that calls another operation gets a "not simulated" error; the report counts these per run so a simulator gap is not mistaken for a model failure.
+- The simulator covers 154 of the catalog's 513 operations. A model that calls another operation gets a "not simulated" error; the report counts these per run so a simulator gap is not mistaken for a model failure.
 - Response shapes follow each tool's description. Where a description is silent, the shape is the simulator's choice and may differ from production.
 - Token counts in the oracle report are characters divided by four. Model runs report the endpoint's own counts.
 - Value-containment grading can accept a wrong answer that happens to contain the right number. The evidence check and the wrong-agent tests bound this; they do not remove it.
