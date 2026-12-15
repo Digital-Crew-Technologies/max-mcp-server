@@ -14,6 +14,7 @@
 - Tool inventory: `pnpm docs:check` (checks), `pnpm docs:tools` (regenerates).
 - Build: `pnpm build` (`postbuild` runs `scripts/copy-standalone-assets.mjs`).
 - Catalog size and cap check: `pnpm catalog:measure`.
+- Benchmark (`benchmark/README.md`): `pnpm bench:oracle` regenerates `docs/benchmarks/max-audit/` (run it after changing tasks, the fixture or the grader; `pnpm test` fails on drift). `pnpm bench:run --max-spend <USD>` calls real models and is never part of `pnpm test`.
 - No `test:security` script and no format script.
 - CI order (`.github/workflows/ci.yml`, job `legacy`, required check `Lint · Type-check · Test · Build`): lint, type-check, test, docs:check, build, presence of `.next/standalone/server.js`, `pnpm audit` (critical advisories block; high ones are advisory).
 - Kit CI and security gates (KIT-02.6): `ci.yml` job `ci` and `security.yml` call the MANAGED inline copies `kit-ci-node.yml` and `kit-security.yml` of digitalcrew-agent-kit `v0.1.0` (checks `ci / ci-gate` and `security / security-gate`). Do not edit the copies by hand; copy a newer kit tag instead.
@@ -29,6 +30,7 @@
 - `features/workspace-profile/`: workspace profile tools.
 - `shared/auth/`, `shared/http/`: Max API keys, gateway scope, Digital Crew client, chat rate limit.
 - `test/contract/`: contract tests (inventory, catalog cap, published schemas).
+- `benchmark/`: task benchmark of the catalog (seeded fixture, simulated Max API, oracle, grader, model runner). It registers the real tools, so renaming an operation it uses breaks its oracle test.
 - `docs/`: `tools.json` (generated), tool reference, ADRs in `docs/adr/`. `scripts/`: docs generator and manual test scripts.
 
 ## Rules

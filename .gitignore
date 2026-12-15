@@ -43,3 +43,6 @@ next-env.d.ts
 
 dev.log
 dev.err.log
+
+# benchmark model runs (copy a run to docs/benchmarks/ to publish it)
+benchmark/runs/
