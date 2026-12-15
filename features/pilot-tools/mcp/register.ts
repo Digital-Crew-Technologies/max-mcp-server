@@ -1,7 +1,9 @@
 import type { McpServer } from "../shared";
 import { registerAsGroup } from "./group-adapter";
 import { registerCampaignTools } from "../campaigns/tools";
+import { registerCampaignReportTools } from "../campaigns/report";
 import { registerProspectTools } from "../prospects/tools";
+import { registerContactLookupTools } from "../prospects/lookup";
 import { registerProspectListTools } from "../prospect-lists/tools";
 import { registerOrganizationTools } from "../organizations/tools";
 import { registerAccountTools } from "../accounts/tools";
@@ -40,6 +42,7 @@ import { registerIcpTools } from "../icp/tools";
 import { registerDeliverabilityTools } from "../deliverability/tools";
 import { registerSocialTools } from "../social/tools";
 import { registerDealTools } from "../deals/tools";
+import { registerPipelineReviewTools } from "../deals/pipeline-review";
 import { registerPipelineTools } from "../pipeline/tools";
 import { registerAutomationTools } from "../automations/tools";
 import { registerPipelineWebhookTools } from "../pipeline-webhooks/tools";
@@ -119,14 +122,22 @@ const GROUPS: GroupDef[] = [
   {
     name: "campaigns",
     blurb:
-      "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; the architect plan, follow-on campaigns and links between campaigns; per-step queue and history (why a step is not sending); audience (lists and people: add/remove/sync); A/B tests; stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links.",
-    register: registerCampaignTools,
+      "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; the architect plan, follow-on campaigns and links between campaigns; per-step queue and history (why a step is not sending); audience (lists and people: add/remove/sync); A/B tests; stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links. For a performance report across campaigns, start with get_campaign_report (one call).",
+    // The composite goes first so it leads the group's action list: a model
+    // scanning for "report" should meet it before the per-campaign reads.
+    register: (s) => {
+      registerCampaignReportTools(s);
+      registerCampaignTools(s);
+    },
   },
   {
     name: "prospects",
     blurb:
-      "Individual people in the workspace: list, read, create, update, delete, bulk import/delete; per-prospect campaigns, activity, qualification, profile hooks, Claire enrichment and intelligence watchers; possible duplicates and lookup by LinkedIn URL; public share links; and a global workspace search.",
-    register: registerProspectTools,
+      "Individual people in the workspace. To find someone by name (phone, email, stage, owner) start with lookup_contact (one call). Also: list, read, create, update, delete, bulk import/delete; per-prospect campaigns, activity, qualification, profile hooks, Claire enrichment and intelligence watchers; possible duplicates and lookup by LinkedIn URL; public share links; and a global workspace search.",
+    register: (s) => {
+      registerContactLookupTools(s);
+      registerProspectTools(s);
+    },
   },
   {
     name: "lists",
@@ -244,8 +255,11 @@ const GROUPS: GroupDef[] = [
   {
     name: "deals",
     blurb:
-      "Max's native sales pipeline (not HubSpot — that is crm): deals CRUD, move/win/lose, contacts, stage history, board totals; pipelines, stages and stage entry-automation rules; deal attachment metadata; products/services catalog, catalog fields and deal line items; read-only sales-workspace map.",
-    register: registerDealTools,
+      "Max's native sales pipeline (not HubSpot — that is crm). For a pipeline review or health check start with get_pipeline_review (one call: stage totals, deals needing attention, overdue tasks, prospect pipelines). Also: deals CRUD, move/win/lose, contacts, stage history, board totals; pipelines, stages and stage entry-automation rules; deal attachment metadata; products/services catalog, catalog fields and deal line items; read-only sales-workspace map.",
+    register: (s) => {
+      registerPipelineReviewTools(s);
+      registerDealTools(s);
+    },
   },
   {
     name: "pipeline",

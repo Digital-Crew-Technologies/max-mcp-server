@@ -1062,6 +1062,12 @@
     "operations": 1
   },
   {
+    "name": "get_campaign_report",
+    "title": "Get campaign report",
+    "description": "ONE call for a campaign performance report: \"how are my campaigns doing\", \"full campaign report\", \"which campaign works best\", weekly or monthly outreach numbers. Use this instead of calling list_campaigns, then get_campaign_stats / get_campaign_engagement_summary / get_campaign_ab_tests per campaign, then get_analytics_overview. Read-only. Returns: workspace totals (email sent / delivered_est / opened / clicked / replied / bounced with rates, LinkedIn invitations / connections / messages / replies, WhatsApp, meetings booked, leads); best_campaign and worst_campaign by reply rate; campaigns[] busiest first, each with campaign_id, status, started_at, enrolled, the same per-channel numbers, meetings_booked and ab_tested_steps (best and worst message variant of each A/B-tested email step, with node_id and variant_id). Period: from / to (ISO); default is since launch. Filter with campaign_ids; max_campaigns defaults to 12. Rates are percentages (0-100). not_available lists what the API cannot serve (delivered, positive replies, metrics for steps that are not A/B tested) — do not invent those. A section that failed is in errors; anything shortened is in notes. For one campaign's per-lead detail use get_campaign_lead_analytics; for who replied use get_funnel_stage_leads (analytics).",
+    "operations": 1
+  },
+  {
     "name": "get_campaign_share_link",
     "title": "Get campaign share link",
     "description": "Read a campaign's public share link: { data: { token, enabled, view_count, ... } | null }. Public URL is <app>/share/<token>. Owner or workspace admin only.",
@@ -1257,6 +1263,12 @@
     "name": "get_people_share_link",
     "title": "Get People database share link",
     "description": "Get the public share link of the workspace's whole People database {token, enabled, view_count} or null. Admin only.",
+    "operations": 1
+  },
+  {
+    "name": "get_pipeline_review",
+    "title": "Get pipeline review",
+    "description": "ONE call for \"review my pipeline\", a pipeline health check, a forecast or deal-hygiene question, or \"what should I chase today\". Use this instead of calling list_deal_pipelines, get_deal_board_totals, list_deals, tasks(list) and pipeline_get_canvas separately. Read-only, Max's native pipeline (not HubSpot). Returns: totals (open deals, open amounts per currency, won/lost, win rate, flag counts); deal_pipelines[] with every stage (stage_id, label, type, count, amounts and probability-weighted amounts per currency, snapshot funnel); deals_needing_attention (open deals flagged stale / no_next_step / past_close_date / no_owner, ranked, with deal_id, stage_id, owner_id, primary_prospect_id); tasks_on_open_deals (overdue and due-today tasks with task_id, deal_id, assignee); prospect_pipelines[] with people per stage. Optional filters: pipeline_id, owner_id, stale_days (default 14), max_deals (default 10), timezone. A section that could not be read is listed in errors and the rest is still returned; anything shortened is listed in notes. Act next with the returned ids: move_deal / update_deal (deals), tasks(update | complete | create_suggestion), get_deal for one deal's detail.",
     "operations": 1
   },
   {
@@ -1959,6 +1971,12 @@
     "name": "list_workspace_roles",
     "title": "List workspace roles",
     "description": "List custom roles with their object/field permissions and assignment counts. Returns {data: CustomRole[]}.",
+    "operations": 1
+  },
+  {
+    "name": "lookup_contact",
+    "title": "Look up a contact",
+    "description": "ONE call to find a person in the workspace from a name as typed: \"what is Marie Dupont's phone number\", \"do we have the email of the CFO at Acme\", \"who owns this contact\", \"which stage is she in\". Use this instead of calling list_prospects, search_workspace, get_prospect, list_organizations, pipeline_list_stages and list_workspace_members separately. Read-only; costs no credits. Give name (free text), and company or email when known to tell namesakes apart. Returns found / status, a one-line message, and matches[] best first: prospect_id, name, title, organization (organization_id, name, domain), email, email_verification, personal_emails, phone, linkedin_url, stage (key, label, pipeline_id), owners (user_id, name), matched_on and missing. Also organizations[] matching the company (organization_id, domain, phone). When nobody matches, status is \"not_in_workspace\" and next_step names the paid enrichment to run next (fullenrich_phones / fullenrich_emails). When the best match lacks a phone or email, next_step names enrichment(action: \"enrich_contact_details\"). Both cost credits — confirm with the user before running them.",
     "operations": 1
   },
   {

@@ -8,7 +8,7 @@ reach, and which ones are left out on purpose". It replaces
 [`ENDPOINT_CHECKLIST.md`](ENDPOINT_CHECKLIST.md), a snapshot from the 64-tool era.
 The machine-generated list of every tool is [`tools.json`](tools.json).
 
-**Counts:** 499 tools carrying 525 operations with every flag on; 513 operations
+**Counts:** 502 tools carrying 528 operations with every flag on; 516 operations
 with the flags off. By default they are published as 47 tools (see
 [ADR-006](adr/006-grouped-by-default-and-client-cap.md)).
 
