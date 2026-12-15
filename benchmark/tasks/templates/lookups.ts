@@ -233,7 +233,7 @@ T("task-count-prospect", ({ ws, rng }) => pick(rng, uniquePeople(ws).filter((p) 
     prompts: P(`How many tasks about ${p.full_name}?`, `How many tasks do we have that concern ${p.full_name}? Give me the number, then each title and its status.`,
       `Combien de tâches concernant ${p.full_name} ?`, `Combien de tâches avons-nous au sujet de ${p.full_name} ? Donne le nombre, puis le titre et le statut de chacune.`),
     checks: { answer: [num(mine.length)] },
-    solve: async (api) => { const x = await person(api, p.full_name); const res = await api.op("prospect_list_tasks", { prospect_id: x.id }); return res.data.map((t: Json) => `${t.title} (${t.status})`).join("; "); },
+    solve: async (api) => { const x = await person(api, p.full_name); const res = await api.op("prospect_list_tasks", { prospect_id: x.id }); return `${res.data.length} task(s): ${res.data.map((t: Json) => `${t.title} (${t.status})`).join("; ")}`; },
   };
 }));
 
@@ -514,7 +514,7 @@ T("salesos-online", ({ ws }) => [{
   ...light, domain: "salesos", calls: 1,
   prompts: P("Who on the team is online now, and how many?", "Which human members of the crew are online right now, and how many is that?", "Qui de l'équipe est en ligne, et combien ?", "Quels membres humains de l'équipe sont en ligne en ce moment, et combien sont-ils ?"),
   checks: { answer: [num(ws.crew.filter((c) => c.kind === "person" && c.status === "online").length), ...ws.crew.filter((c) => c.kind === "person" && c.status === "online").map((c) => txt(c.name.split(" ")[0]))] },
-  solve: async (api) => (await api.op("list_sales_os_crew", { include_ai: false })).data.filter((c: Json) => c.status === "online").map((c: Json) => c.name).join(", "),
+  solve: async (api) => { const on = (await api.op("list_sales_os_crew", { include_ai: false })).data.filter((c: Json) => c.status === "online"); return `${on.length} online: ${on.map((c: Json) => c.name).join(", ")}`; },
 }, {
   ...light, domain: "salesos", calls: 1,
   prompts: P("How many sticky notes on my desktop?", "How many sticky notes are on my Sales OS desktop at the top level?", "Combien de notes sur mon bureau ?", "Combien de notes adhésives y a-t-il au premier niveau de mon bureau Sales OS ?"),
