@@ -345,6 +345,13 @@ route("list_prospect_list_members", "GET /prospect-lists/:id/prospects", ({ ws, 
   const page = paginate(items, q);
   return ok({ ...page, data: page.data.map(prospectOut) });
 });
+route("list_prospect_list_member_ids", "GET /prospect-lists/:id/prospects/ids", ({ ws, p, q }) => {
+  const list = ws.lists.find((l) => l.id === p.id);
+  if (!list) return notFound("Prospect list", p.id);
+  const statuses = q.getAll("status");
+  const ids = list.member_ids.filter((id) => { const x = ws.prospects.find((r) => r.id === id); return x && matches(`${x.full_name} ${x.email}`, q.get("search")) && (statuses.length === 0 || statuses.includes(x.status)); });
+  return ok({ ids, count: ids.length, truncated: false });
+});
 route("add_prospects_to_list", "POST /prospect-lists/:id/prospects", ({ ws, p, body }) => {
   const list = ws.lists.find((l) => l.id === p.id);
   if (!list) return notFound("Prospect list", p.id);
@@ -378,6 +385,11 @@ route("list_organizations", "GET /organizations", ({ ws, q }) => {
   return ok(paginate(items, q));
 });
 route("preview_organization_search", "POST /organizations/search", () => ok({ data: [], provider: "getleads", attempts: [{ provider: "getleads", count: 0 }], credits_charged: 1 }), true);
+route("list_organization_people_ids", "POST /organizations/people-ids", ({ ws, body }) => {
+  const orgIds = strings(body.organization_ids ?? body.ids);
+  const ids = ws.prospects.filter((x) => orgIds.includes(x.organization_id ?? "")).map((x) => x.id);
+  return ok({ ids, truncated: false, organizations: orgIds.map((id) => ({ id, name: ws.organizations.find((o) => o.id === id)?.name ?? null, count: ws.prospects.filter((x) => x.organization_id === id).length })) });
+});
 route("get_organization", "GET /organizations/:id", ({ ws, p }) => {
   const o = ws.organizations.find((x) => x.id === p.id);
   return o ? ok({ data: { ...o, people_count: ws.prospects.filter((x) => x.organization_id === o.id).length } }) : notFound("Organization", p.id);
@@ -638,6 +650,15 @@ route("meetings.list", "GET /meeting-hub/sessions", ({ ws, q }) => {
     data: pageItems.map(({ summary: _summary, ...rest }) => { void _summary; return { ...rest, hasTranscript: rest.status === "ready", hasSummary: rest.status === "ready" }; }),
     nextCursor: items.length > limit ? pageItems[pageItems.length - 1].startedAt : null,
   });
+});
+// The synced calendar shows the booked meetings as events.
+route("meetings.list_calendar", "GET /meeting-hub/calendar", ({ ws, q }) => {
+  const to = q.get("to");
+  const toBound = to && to.length === 10 ? `${to}T23:59:59Z` : to;
+  const limit = Math.min(250, Math.max(1, Number(q.get("limit") ?? 100) || 100));
+  const items = ws.calMeetings.filter((m) => m.status !== "cancelled" && (!q.get("from") || m.start_time >= String(q.get("from"))) && (!toBound || m.start_time <= toBound))
+    .map((m) => ({ id: m.id, kind: "event", title: m.title, startsAt: m.start_time, endsAt: m.end_time, status: m.status, attendees: [{ name: m.attendee_name, email: m.attendee_email }], prospectId: m.prospect_id }));
+  return ok({ data: items.slice(0, limit), nextCursor: null });
 });
 route("meetings.get", "GET /meeting-hub/sessions/:id", ({ ws, p }) => {
   const s = ws.sessions.find((x) => x.id === p.id);

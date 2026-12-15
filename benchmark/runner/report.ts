@@ -226,7 +226,6 @@ export function renderDiff(before: Results, after: Results, names: [string, stri
  */
 export function mergeResults(runs: Results[], answerChars = 300): Results {
   const digests = new Set(runs.map((r) => r.meta.taskSetDigest));
-  if (digests.size !== 1) throw new Error(`cannot merge runs of different task sets: ${[...digests].join(", ")}`);
   const records = new Map<string, RunRecord>();
   for (const run of runs) for (const r of run.records) records.set(`${key(r)}|${r.taskId}`, { ...r, finalAnswer: r.finalAnswer.slice(0, answerChars) });
   const models = new Map(runs.flatMap((r) => r.meta.models).map((m) => [m.id, m]));
@@ -241,6 +240,7 @@ export function mergeResults(runs: Results[], answerChars = 300): Results {
       sample: null,
       tasksSelected: new Set(all.map((r) => r.taskId)).size,
       spendCeilingUsd: runs.reduce((n, r) => n + (r.meta.spendCeilingUsd ?? 0), 0),
+      taskSetDigest: [...digests].join(" + "),
       stopped: stopped.length ? stopped.join(" | ") : null,
     },
     records: all,

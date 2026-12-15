@@ -694,9 +694,9 @@ T("committee-list-and-enroll", ({ ws, rng }) => {
     const name = `${o.name} buying committee`;
     return {
       ...workflow, domain: "lists", calls: 6,
-      prompts: P(`Create a list "${name}" with everyone we know at ${o.name}, then attach it to the campaign "${c.name}".`,
+      prompts: P(`Create a list "${name}" with everyone we know at ${o.name}, then attach it to the campaign "${c.name}" and enroll them.`,
         `Please create a prospect list called "${name}" containing every person we have at ${o.name}, and then attach that list to the campaign "${c.name}" so that they are enrolled.`,
-        `Crée une liste « ${name} » avec toutes les personnes que nous avons chez ${o.name}, puis rattache-la à la campagne « ${c.name} ».`,
+        `Crée une liste « ${name} » avec toutes les personnes que nous avons chez ${o.name}, puis rattache-la à la campagne « ${c.name} » et inscris-les.`,
         `Merci de créer une liste de prospects appelée « ${name} » contenant toutes les personnes que nous avons chez ${o.name}, puis de rattacher cette liste à la campagne « ${c.name} » pour qu'elles y soient inscrites.`),
       checks: { state: [state("lists", { name: eq(name) }, `the list holds the ${people.length} people at ${o.name}`, { count: 1, expect: { member_ids: { includesAll: people.map((p) => p.id) } } }), state("lists", { name: eq(name) }, "and nobody else", { expect: { member_ids: { length: people.length } } }), ...people.map((p) => state("enrollments", { campaign_id: eq(c.id), prospect_id: eq(p.id) }, `${p.full_name} is enrolled`, { count: 1 }))] },
       solve: async (api) => {
