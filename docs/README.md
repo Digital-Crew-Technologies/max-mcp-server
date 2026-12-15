@@ -13,6 +13,7 @@ The generated operation inventory lives in [`tools.json`](tools.json) — one ro
 | File | Purpose |
 |---|---|
 | [`tools.json`](tools.json) | Generated tool inventory — the source of truth (`npm run docs:tools`) |
+| [`adr/008-light-catalog-profile.md`](adr/008-light-catalog-profile.md) | The `light` catalog (`/mcp?catalog=light` or the header `X-MCP-Catalog: light`): 9 tools and under 2,000 tokens of definitions that search, describe and run the same operations by id |
 | [`TOOL_REFERENCE.md`](TOOL_REFERENCE.md) | Catalog of every MCP tool — endpoint, scope, description |
 | [`ENDPOINT_COVERAGE.md`](ENDPOINT_COVERAGE.md) | Which max-agent endpoints are exposed, which are left out on purpose and why, the sourcing order, and known gaps |
 | [`sales-os-tools.md`](sales-os-tools.md) | Sales OS crew and desktop tools: contract, scopes, personal-key requirement, deployment order |
