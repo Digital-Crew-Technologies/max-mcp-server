@@ -105,7 +105,7 @@ T("list-campaign", ({ ws, rng }) => pick(rng, ws.lists.filter((l) => ws.campaign
     prompts: P(`Which campaigns use list "${l.name}"?`, `Which of our campaigns draw their audience from the list "${l.name}"? Include archived and draft ones.`,
       `Quelles campagnes utilisent la liste « ${l.name} » ?`, `Lesquelles de nos campagnes tirent leur audience de la liste « ${l.name} » ? Inclus les brouillons et les archivées.`),
     checks: { answer: names.map(txt) },
-    solve: async (api) => (await allPages(api, "list_campaigns")).filter((c: Json) => c.prospect_lists.some((x: Json) => x.name === l.name)).map((c: Json) => c.name).join(", "),
+    solve: async (api) => (await allPages(api, "list_campaigns")).filter((c: Json) => (c.prospect_lists ?? []).some((x: Json) => x.name === l.name)).map((c: Json) => c.name).join(", "),
   };
 }));
 

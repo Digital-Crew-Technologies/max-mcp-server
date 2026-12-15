@@ -26,8 +26,10 @@ export function oracleAgent(task: Task): Agent {
       if (result.isError || data === null || typeof data !== "object") return { ok: !result.isError, data, text: result.text };
       // A lean catalog may cut long lists and drop empty ones. The oracle asks
       // for whole lists, so it follows the continuation the result carries.
-      if (data.data === undefined && ("count" in data || "nextCursor" in data || "page" in data)) data.data = [];
-      for (let pages = 0; data._page?.next && pages < 20; pages++) {
+      if (data.data === undefined && !Array.isArray(data)) data.data = [];
+      const asked = (args.pageSize ?? args.limit) as number | undefined;
+      const wantsMore = asked === undefined || asked > (data._page?.shown ?? 0);
+      for (let pages = 0; wantsMore && data._page?.next && pages < 20; pages++) {
         const next = session.profile.resolve(data._page.next.operation, data._page.next.arguments ?? {});
         if (!next) break;
         session.step();
