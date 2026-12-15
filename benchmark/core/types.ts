@@ -168,6 +168,8 @@ export interface RunRecord {
   toolCalls: number;
   clarifications: number;
   unsimulatedCalls: number;
+  /** Backend operations in call order, `!` marking a refused one. For diagnosis. */
+  ops?: string[];
   promptTokens: number;
   completionTokens: number;
   costUsd: number | null;

@@ -24,6 +24,7 @@ Model runs are never part of `pnpm test`.
 
 ```bash
 export OPENROUTER_API_KEY=...        # not needed where a proxy injects the key
+export NODE_USE_ENV_PROXY=1          # only behind an HTTPS proxy: Node's fetch ignores HTTPS_PROXY without it
 pnpm bench:run --max-spend 5 --sample 40 --seed 1 --name sample-40
 pnpm bench:run --max-spend 60 --name full-matrix
 ```
