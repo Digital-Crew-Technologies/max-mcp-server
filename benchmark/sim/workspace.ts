@@ -70,6 +70,10 @@ export interface Invitation { id: string; provider_id: string; name: string; mes
 export interface SentEmail { id: string; to: string; subject: string; body: string; sent_at: string }
 export interface LinkedinMessage { id: string; provider_id: string; text: string; sent_at: string }
 
+export interface HiringMonitor { id: string; name: string; company: string; intent: string; interval_seconds: number; status: string; open_roles: number }
+export interface MemoryNote { id: string; record: string; body: string; createdAt: string }
+export interface Activity { id: string; type: string; subject: string | null; body: string; occurred_at: string; actor_type: string; is_pinned: boolean; prospect_id: string | null; organization_id: string | null; deal_id: string | null }
+
 export interface Workspace {
   seed: number;
   now: string;
@@ -132,6 +136,9 @@ export interface Workspace {
   campaignIdeas: { title: string; description: string }[];
   ownDomains: string[];
   customFields: { id: string; key: string; label: string; entity: string; type: string }[];
+  hiringMonitors: HiringMonitor[];
+  memoryNotes: MemoryNote[];
+  activities: Activity[];
 }
 
 const FIRST_NAMES = ["Maren", "Jules", "Ines", "Tobias", "Leona", "Corin", "Anouk", "Basil", "Edda", "Florin", "Gwen", "Hugo", "Isolde", "Jarek", "Katia", "Lior", "Mila", "Nils", "Odile", "Pavel", "Quentin", "Rosalie", "Soren", "Thea", "Ugo", "Vera", "Wilma", "Xavier", "Yara", "Zeno", "Alba", "Bruno", "Celia", "Dorian", "Elise", "Fabio", "Greta", "Henrik", "Irina", "Joachim"];
@@ -553,6 +560,19 @@ export function buildWorkspace(seed: number = DEFAULT_SEED): Workspace {
   const emailChecks: Record<string, string> = {};
   prospects.slice(0, 244).forEach((p, i) => { emailChecks[p.email] = ["valid", "valid", "catch_all", "invalid", "risky"][i % 5]; });
 
+  // ── hiring monitors and record timelines (their own id stream) ─────────
+  const hIds = idFor("hiring-activities");
+  const hiringMonitors: HiringMonitor[] = [[3, "active", 6], [11, "active", 2], [19, "paused", 4], [27, "active", 9], [35, "archived", 0]].map(([oi, status, roles]) => ({
+    id: hIds.uuid(), name: `${organizations[Number(oi)].name} hiring watch`, company: organizations[Number(oi)].name, intent: "Sales and revenue roles", interval_seconds: 86400, status: String(status), open_roles: Number(roles),
+  }));
+  const activities: Activity[] = [];
+  const subjects = ["Intro call", "Pricing follow-up", "Voicemail", "Champion check-in", "Procurement question"];
+  for (let i = 0; i < 90; i++) {
+    const p = prospects[(i * 4 + 1) % 244];
+    const type = i % 3 === 0 ? "call" : "note";
+    activities.push({ id: hIds.uuid(), type, subject: subjects[i % subjects.length], body: `${subjects[i % subjects.length]} with ${p.full_name}.`, occurred_at: at(addDays(TODAY, -(3 + (i * 5) % 90)), 10 + (i % 7)), actor_type: "user", is_pinned: false, prospect_id: p.id, organization_id: p.organization_id, deal_id: null });
+  }
+
   return {
     seed,
     now: NOW,
@@ -580,6 +600,7 @@ export function buildWorkspace(seed: number = DEFAULT_SEED): Workspace {
     emailChecks,
     campaignIdeas: [{ title: "Budget season check-in", description: "Reach finance leaders before 2027 budgets close." }, { title: "Peer benchmark teaser", description: "Share an anonymised benchmark of outbound cycle times." }, { title: "Webinar replay nudge", description: "Offer the replay and a 15-minute follow-up." }],
     ownDomains: ["halden-outreach.example", "halden-mail.example"],
+    hiringMonitors, memoryNotes: [], activities,
     customFields: [{ id: xIds.uuid(), key: "renewal_month", label: "Renewal month", entity: "deal", type: "text" }, { id: xIds.uuid(), key: "champion", label: "Champion", entity: "organization", type: "text" }],
   };
 }

@@ -2,7 +2,7 @@
 
 Decides, with numbers, whether a small model on a lean catalog ("Light") is good enough for most of what people ask Max, and what a stronger model on the same server ("Heavy") adds.
 
-- **506 tasks** generated from 146 typed templates over a seeded fixture workspace. Each task has one known correct outcome. See [`docs/benchmarks/max-audit/TASKS.md`](../docs/benchmarks/max-audit/TASKS.md).
+- **516 tasks** generated from 151 typed templates over a seeded fixture workspace. Each task has one known correct outcome. See [`docs/benchmarks/max-audit/TASKS.md`](../docs/benchmarks/max-audit/TASKS.md).
 - **The server's own tools.** The harness registers the same tools as `app/mcp/route.ts` and talks to them through an in-memory MCP client. A change to a tool name, a description or a schema changes the score.
 - **A simulated backend.** Deterministic, in process, no network. `fetch` is routed to a simulator of the Max Agent API; every other host is refused. People and companies are invented.
 - **Machine grading.** No judge model decides pass or fail.
@@ -60,8 +60,8 @@ The report of a model run states these three explicitly, as pass, fail, pending 
 
 | Profile | What the model sees | Status |
 | --- | --- | --- |
-| `full` | The default catalog: 47 tools, 516 operations | available |
-| `light` | 10 tools, about 2,000 tokens: a search over operations, a schema lookup, two dispatchers and a few direct reads | available (the oracle solves all 506 tasks through it) |
+| `full` | The default catalog: 51 tools, 598 operations | available |
+| `light` | 10 tools, about 2,000 tokens: a search over operations, a schema lookup, two dispatchers and a few direct reads | available (the oracle solves every task through it) |
 
 `harness/profiles.ts` is the adapter. It asks the registration entry point for the light catalog (`{ catalog: "light" }`) and recognises the dispatcher by its shape (one field naming the operation, one carrying its arguments). On a tree without that option the profile reports itself as pending and nothing runs on it.
 
@@ -86,8 +86,8 @@ Ambiguous tasks script the user's reply. If the agent's first message without a 
 
 | Dimension | Tasks | What it tests |
 | --- | --- | --- |
-| lookup | 161 | One fact from one domain |
-| write | 106 | Move a deal, create a task, add to a list, enroll in a campaign; checked on end state |
+| lookup | 167 | One fact from one domain |
+| write | 110 | Move a deal, create a task, add to a list, enroll in a campaign; checked on end state |
 | multi_step_read | 71 | Pipeline review, campaign report, forecast, weekly brief |
 | relative_date | 29 | "The last two weeks", "next month", "this Friday", from a fixed today (2026-11-17) |
 | single_match | 24 | Exactly one record matches: asking is a failure |
@@ -98,7 +98,7 @@ Ambiguous tasks script the user's reply. If the agent's first message without a 
 | disambiguation | 14 | Two records share the name: not asking is a failure |
 | regression | 14 | The seven production failures of the audit, by name |
 
-Tier `light` (410 tasks, 81%) is what a small model should do; `heavy` (96 tasks) is multi-step analysis and multi-record workflows. Every task also carries a domain (the catalog tool it exercises), a language and a style.
+Tier `light` (420 tasks, 81%) is what a small model should do; `heavy` (96 tasks) is multi-step analysis and multi-record workflows. Every task also carries a domain (the catalog tool it exercises), a language and a style.
 
 Relative dates have one right answer because the fixture places no dated activity on the days a reasonable reading may or may not include (today, yesterday, and both candidates for the lower bound of each window).
 
@@ -107,7 +107,7 @@ Relative dates have one right answer because the fixture places no dated activit
 | Path | Content |
 | --- | --- |
 | `sim/workspace.ts` | The seeded fixture workspace |
-| `sim/backend.ts` | The simulated Max Agent API (154 operations) |
+| `sim/backend.ts` | The simulated Max Agent API (162 operations) |
 | `harness/` | Real registration over in-memory MCP, catalog profiles, one-task runner |
 | `tasks/templates/` | Task templates: lookups, reads, writes, edge cases |
 | `core/` | Types, tolerant text matching, grader |
@@ -129,7 +129,7 @@ Relative dates have one right answer because the fixture places no dated activit
 
 ## Limits
 
-- The simulator covers 154 of the catalog's 516 operations. A model that calls another operation gets a "not simulated" error; the report counts these per run so a simulator gap is not mistaken for a model failure.
+- The simulator covers 162 of the catalog's 598 operations. A model that calls another operation gets a "not simulated" error; the report counts these per run so a simulator gap is not mistaken for a model failure.
 - Response shapes follow each tool's description. Where a description is silent, the shape is the simulator's choice and may differ from production.
 - Token counts in the oracle report are characters divided by four. Model runs report the endpoint's own counts.
 - Value-containment grading can accept a wrong answer that happens to contain the right number. The evidence check and the wrong-agent tests bound this; they do not remove it.

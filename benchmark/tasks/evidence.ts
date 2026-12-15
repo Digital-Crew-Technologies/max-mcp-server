@@ -41,4 +41,7 @@ export const EVIDENCE: Record<string, string[]> = {
   salesos: ["list_sales_os_crew", "list_sales_os_desktop_items"],
   pipeline: ["pipeline_list_stages", "pipeline_get_pipeline", "pipeline_list_pipelines"],
   crm: ["crm_status"],
+  hiring: ["list_hiring_monitors", "get_hiring_monitor"],
+  activities: ["list_activities"],
+  memory: ["search_memory_graph"],
 };

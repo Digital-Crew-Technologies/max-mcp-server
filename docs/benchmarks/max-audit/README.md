@@ -115,7 +115,10 @@ Because of these changes the merged results carry several task-set digests. Runs
 
 ## The task set
 
-506 tasks: 410 in the `light` tier (81%) and 96 in the `heavy` tier. Counts by dimension, domain, language and template are in [`TASKS.md`](TASKS.md); every task's prompt and checks are in [`tasks.jsonl`](tasks.jsonl).
+The task set has grown since the model runs above: it now has 516 tasks, after the catalog gained four tools (hiring monitors, Sillage, memory graph, record timelines) and the booking-page routes moved. The model results above are for the 506 tasks and the catalog of that day; the ten new tasks have only been run by the oracle.
+
+
+516 tasks: 420 in the `light` tier (81%) and 96 in the `heavy` tier. Counts by dimension, domain, language and template are in [`TASKS.md`](TASKS.md); every task's prompt and checks are in [`tasks.jsonl`](tasks.jsonl).
 
 ## What building the benchmark already shows about the server
 

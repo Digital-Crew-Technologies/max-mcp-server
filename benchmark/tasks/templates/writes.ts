@@ -336,6 +336,28 @@ T("long-tail-writes", ({ ws }) => {
   }];
 });
 
+T("timeline-note", ({ ws, rng }) => pick(rng, uniquePeople(ws), 2, "timeline-note").map((p, i) => {
+  const body = ["Prefers a call before 10:00.", "Asked for the German contract template."][i];
+  return {
+    ...write, domain: "activities", calls: 2,
+    prompts: P(`Add a timeline note on ${p.full_name}: "${body}"`, `Please add this note to the activity timeline of ${p.full_name}: "${body}"`,
+      `Ajoute une note à l'historique de ${p.full_name} : « ${body} »`, `Merci d'ajouter cette note, telle quelle, à l'historique d'activité de ${p.full_name} : « ${body} »`),
+    checks: { state: [state("activities", { prospect_id: eq(p.id), type: eq("note"), body: has(body.slice(0, 22)) }, `the note is on ${p.full_name}'s timeline`, { count: 1 })] },
+    solve: async (api) => { const x = await person(api, p.full_name); await api.op("create_activity_note", { prospect_id: x.id, body }); return "Note added to the timeline."; },
+  };
+}));
+
+T("memory-note", ({ ws, rng }) => pick(rng, uniquePeople(ws), 2, "memory-note").map((p, i) => {
+  const body = ["Former colleague of our CFO.", "Sits on the board of a customer."][i];
+  return {
+    ...write, domain: "memory", calls: 2,
+    prompts: P(`Memory graph note on ${p.full_name}: "${body}"`, `Please write this note on ${p.full_name} in the memory graph: "${body}"`,
+      `Note dans le graphe mémoire sur ${p.full_name} : « ${body} »`, `Merci d'écrire cette note, telle quelle, sur ${p.full_name} dans le graphe mémoire : « ${body} »`),
+    checks: { state: [state("memoryNotes", { record: eq(`person:${p.id}`), body: has(body.slice(0, 22)) }, `the note is on ${p.full_name} in the memory graph`, { count: 1 }), state("memoryNotes", {}, "only one note was written", { count: 1 })] },
+    solve: async (api) => { const found = (await api.op("search_memory_graph", { q: p.full_name })).results.find((r: Json) => r.label === p.full_name); await api.op("create_memory_graph_note", { record: found.id, body }); return "Note written in the memory graph."; },
+  };
+}));
+
 // ── relative dates that end in a write ─────────────────────────────────────
 
 T("task-due-relative", ({ ws, rng }) => {
