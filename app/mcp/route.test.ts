@@ -76,10 +76,11 @@ describe("POST /mcp catalog profile", () => {
     "get_data",
     "run_operation",
     "get_workspace_profile",
+    "get_pipeline_review",
+    "get_campaign_report",
+    "lookup_contact",
     "search_workspace",
     "list_campaigns",
-    "list_deals",
-    "list_chats",
   ];
 
   it("serves the full catalog by default", async () => {
