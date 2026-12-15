@@ -67,7 +67,7 @@ export async function execute(tasks: Task[], cells: Cell[], options: ExecuteOpti
       const record: RunRecord = {
         taskId: task.spec.id, template: task.spec.template, ...(task.spec.regression ? { regression: task.spec.regression } : {}), domain: task.spec.domain, dimension: task.spec.dimension,
         tier: task.spec.tier, lang: task.spec.lang, style: task.spec.style, model: cell.model, catalog: cell.profile.id, pass: grade.pass, failures: grade.failures,
-        steps: transcript.steps, toolCalls: transcript.toolCalls.length, clarifications: transcript.clarifications, unsimulatedCalls: transcript.log.filter((r) => r.op === "unsimulated").length, ops: transcript.log.map((r) => (r.status >= 300 ? `!${r.op}` : r.op)),
+        steps: transcript.steps, toolCalls: transcript.toolCalls.length, clarifications: transcript.clarifications, unsimulatedCalls: transcript.log.filter((r) => r.op === "unsimulated").length, ops: transcript.log.map((r) => (r.op === "unsimulated" ? `!unsimulated ${r.method} ${r.path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ":id")}` : r.status >= 300 ? `!${r.op}` : r.op)),
         promptTokens: transcript.usage.promptTokens, completionTokens: transcript.usage.completionTokens, costUsd: transcript.usage.costUsd, wallMs: transcript.wallMs, finalAnswer: transcript.finalAnswer.slice(0, 2000),
       };
       records.push(record);
