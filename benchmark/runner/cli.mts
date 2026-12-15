@@ -21,7 +21,7 @@ import { generateTasks, sampleTasks, taskSetDigest } from "../tasks/generate";
 import { isProductionHost } from "../../shared/env/app-env";
 import { DOCS_DIR, buildOracleEvidence, taskSetFiles } from "./docs";
 import { catalogInfo, execute, recordKey, type Cell } from "./execute";
-import { renderDiff, renderReport, type Results } from "./report";
+import { mergeResults, renderDiff, renderReport, type Results } from "./report";
 
 const [command = "help", ...rest] = process.argv.slice(2);
 
@@ -143,6 +143,17 @@ function report(): void {
     if (!a || !b) throw new Error("usage: pnpm bench:report --diff <before/results.json> <after/results.json>");
     const label = (path: string) => basename(dirname(resolve(path)));
     console.log(renderDiff(load(a), load(b), label(a) === label(b) ? ["before", "after"] : [label(a), label(b)]));
+    return;
+  }
+  if (has("merge")) {
+    const out = flag("out");
+    const inputs = rest.filter((a) => a.endsWith(".json"));
+    if (!out || inputs.length === 0) throw new Error("usage: pnpm bench:report --merge <a/results.json> <b/results.json> ... --out <dir>");
+    const merged = mergeResults(inputs.map(load));
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, "results.json"), `${JSON.stringify(merged)}\n`);
+    writeFileSync(join(out, "REPORT.md"), renderReport(merged));
+    console.log(`Merged ${inputs.length} run(s), ${merged.records.length} results, into ${out}.`);
     return;
   }
   if (!positional[0]) throw new Error("usage: pnpm bench:report <results.json>");

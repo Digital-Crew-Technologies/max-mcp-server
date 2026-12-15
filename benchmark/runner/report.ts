@@ -219,3 +219,30 @@ export function renderDiff(before: Results, after: Results, names: [string, stri
   if (onlyA + onlyB > 0) out.push(`${onlyA} result(s) only in ${names[0]}, ${onlyB} only in ${names[1]}.`, "");
   return out.join("\n");
 }
+
+/**
+ * Combine runs of the same task set (one per batch of models) into one matrix.
+ * A later run replaces an earlier result for the same model, catalog and task.
+ */
+export function mergeResults(runs: Results[], answerChars = 300): Results {
+  const digests = new Set(runs.map((r) => r.meta.taskSetDigest));
+  if (digests.size !== 1) throw new Error(`cannot merge runs of different task sets: ${[...digests].join(", ")}`);
+  const records = new Map<string, RunRecord>();
+  for (const run of runs) for (const r of run.records) records.set(`${key(r)}|${r.taskId}`, { ...r, finalAnswer: r.finalAnswer.slice(0, answerChars) });
+  const models = new Map(runs.flatMap((r) => r.meta.models).map((m) => [m.id, m]));
+  const stopped = runs.map((r) => r.meta.stopped).filter(Boolean);
+  const first = runs[0].meta;
+  const all = [...records.values()];
+  return {
+    meta: {
+      ...first,
+      catalogs: Object.assign({}, ...runs.map((r) => r.meta.catalogs)),
+      models: [...models.values()],
+      sample: null,
+      tasksSelected: new Set(all.map((r) => r.taskId)).size,
+      spendCeilingUsd: runs.reduce((n, r) => n + (r.meta.spendCeilingUsd ?? 0), 0),
+      stopped: stopped.length ? stopped.join(" | ") : null,
+    },
+    records: all,
+  };
+}
