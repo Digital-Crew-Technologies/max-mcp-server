@@ -150,7 +150,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "lists",
     blurb:
-      "Prospect lists: find new leads into a list (auto_create_prospect_list: GetLeads first, Explorium fallback; or a LinkedIn search), preview a people search and count GetLeads matches before buying, create and manage lists, build a list from a LinkedIn account's connections, add/remove members, list member ids and organizations, search, CSV import, public share links, and wait for an in-progress list build to finish.",
+      "Prospect lists: find people or companies in one call (find_leads: the LinkedIn → Treg → GetLeads → Explorium waterfall, 1,000 people by default), find new leads into a list (auto_create_prospect_list, or a LinkedIn search), preview a people search and count GetLeads matches before buying, create and manage lists, build a list from a LinkedIn account's connections, add/remove members, list member ids and organizations, search, CSV import, public share links, and wait for an in-progress list build to finish.",
     register: (s) => {
       registerProspectListTools(s);
       registerAutoProspectSourcingTools(s);
@@ -159,7 +159,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "organizations",
     blurb:
-      "Companies in the workspace: list, read, create, update, delete, bulk import/delete, geographic stats and map points, public share links, adding companies to a company list, finding people at chosen companies (costs credits), the ids of their people, the ids of every company matching filters, a company list from a LinkedIn company search, and search for new companies (GetLeads first; Explorium for buyer intent, website keywords or number of locations).",
+      "Companies in the workspace: list, read, create, update, delete, bulk import/delete, geographic stats and map points, public share links, adding companies to a company list, finding people at chosen companies (costs credits), the ids of their people, the ids of every company matching filters, a company list from a LinkedIn company search, and search for new companies (Treg → GetLeads → Explorium; find_leads in lists builds a company list in one call).",
     register: (s) => {
       registerOrganizationTools(s);
       registerOrganizationSearchTools(s);

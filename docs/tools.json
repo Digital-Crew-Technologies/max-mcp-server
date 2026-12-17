@@ -115,14 +115,14 @@
   },
   {
     "name": "auto_create_organization_list",
-    "title": "Build company list (GetLeads → Explorium)",
-    "description": "Create a saved company (organization) list from unified criteria (async). GetLeads first (company names, industries, HQ country or office locations, size, domains or LinkedIn company pages, revenue, technologies, company age); buyer intent, website keywords or number of locations send it to Explorium, and a search with company domains or GetLeads-only filters never runs on Explorium unless pinned. Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list.",
+    "title": "Build company list (Treg → GetLeads → Explorium)",
+    "description": "Create a saved company (organization) list from unified criteria (async). Treg first when it can express the search (industry, technology or name, one country, up to 100 companies), then GetLeads (company names, industries, HQ country or office locations, size, domains or LinkedIn company pages, revenue, technologies, company age); buyer intent, website keywords or number of locations send it to Explorium, and a search with company domains or GetLeads-only filters never runs on Explorium unless pinned. Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list.",
     "operations": 1
   },
   {
     "name": "auto_create_prospect_list",
-    "title": "Find leads (GetLeads → Explorium)",
-    "description": "Default way to source new people: create a prospect list from unified criteria (async). Starts on the member's own connected LinkedIn account when there is one (no credits), then GetLeads, which filters on titles, seniority, departments, locations, industries, size, revenue, technologies and company HQ country. Buyer intent, website keywords or extra enrichments send it to Explorium; Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list.",
+    "title": "Find leads (LinkedIn → Treg → GetLeads → Explorium)",
+    "description": "Create a prospect list from unified people criteria (async), run by the waterfall: the member's own LinkedIn account (free, when connected) → Treg (routed over 27 data providers, cheapest first, pages past 1,000 people) → GetLeads.io (cheapest filter engine; titles, seniority, departments, size, revenue, technologies…) → Explorium (buyer intent, website keywords). Each step tops up what the one before it could not find until the list holds `limit`. Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list. find_leads is the same call with an optional list name.",
     "operations": 1
   },
   {
@@ -999,6 +999,12 @@
     "name": "fill_icp",
     "title": "Fill ICP targeting with Max",
     "description": "Fill an ICP's empty targeting (criteria) with Max, from its name, description and the company profile, and SAVE it; its qualitative profile is written only if empty. An ICP that already has targeting is returned unchanged and uncharged. CHARGES credits when Max writes; slow (up to ~90s). Returns {data: Icp, filled}; 422 when Max can't work out a target.",
+    "operations": 1
+  },
+  {
+    "name": "find_leads",
+    "title": "Find people or companies (one call, full waterfall)",
+    "description": "The simplest way to source: send people criteria OR companies criteria and get a saved list, built in the background by the waterfall: the member's own LinkedIn account (free, when connected) → Treg (routed over 27 data providers, cheapest first, pages past 1,000 people) → GetLeads.io (cheapest filter engine; titles, seniority, departments, size, revenue, technologies…) → Explorium (buyer intent, website keywords). Each step tops up what the one before it could not find until the list holds `limit`. Omit limit for 1,000 people (100 companies); up to 50,000 people. list_name is optional. Charges credits for the paid steps (the member's LinkedIn is free). Returns {data: pending list, dropped_filters, notes}; poll with wait_for_prospect_list. 400 MISSING_TARGETING_FILTER when nothing targets anyone, 402 when the balance can't cover the search.",
     "operations": 1
   },
   {

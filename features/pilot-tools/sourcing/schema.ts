@@ -7,12 +7,22 @@ import { withToken } from "../shared";
 // and unified-org-search.schema.ts. Every field is optional: max-agent fills the
 // defaults, so the model only sends what the user actually asked for.
 
-// Apollo is deliberately absent: the managed chain is GetLeads → Explorium and
-// max-agent does not accept Apollo as a pin.
+// Apollo is deliberately absent: max-agent does not accept it as a pin.
+// A preview runs on GetLeads or Explorium only.
 const managedProvider = z
   .enum(["getleads", "explorium"])
   .optional()
-  .describe("Pin one provider; it runs without the filters it can't apply. Omit for the default chain: GetLeads first, Explorium for buyer intent or website keywords (and, for companies, number of locations), GetLeads again without those only if Explorium can't run");
+  .describe("Pin one provider; it runs without the filters it can't apply. Omit for the default order: GetLeads first, Explorium for buyer intent or website keywords (and, for companies, number of locations)");
+
+// A saved list runs the whole waterfall, Treg included. Mirrors max-agent
+// searchPinEnum.
+export const LIST_WATERFALL =
+  "the member's own LinkedIn account (free, when connected) → Treg (routed over 27 data providers, cheapest first, pages past 1,000 people) → GetLeads.io (cheapest filter engine; titles, seniority, departments, size, revenue, technologies…) → Explorium (buyer intent, website keywords). Each step tops up what the one before it could not find until the list holds `limit`";
+
+const listProvider = z
+  .enum(["treg", "getleads", "explorium"])
+  .optional()
+  .describe(`Pin one source; it runs without the filters it can't apply. Omit (recommended) for the waterfall: ${LIST_WATERFALL}`);
 
 // Native per-supplier filters under their own API names, merged over what the
 // unified fields map to — the escape hatch for a knob the unified shape
@@ -73,7 +83,7 @@ const peopleCriteria = z
     employeeGrowthMax: z.number().optional().describe("Maximum headcount growth rate (GetLeads only)"),
     jobStartedWithinMonths: z.number().int().min(1).max(120).optional().describe("Only people who started their current role within this many months (GetLeads only)"),
     advanced: advanced.optional(),
-    limit: z.number().int().min(1).max(50000).optional().describe("Max people to fetch. Omit when the user named no number: GetLeads then pulls 1000, LinkedIn or Explorium 100"),
+    limit: z.number().int().min(1).max(50000).optional().describe("Max people to fetch (up to 50,000). Omit when the user named no number: the waterfall then pulls 1,000 (Treg and GetLeads take the whole 1,000; LinkedIn and Explorium at most 100 of them)"),
     requireEmail: z.boolean().optional().describe("Only people with an email"),
     requirePhone: z.boolean().optional().describe("Only people with a phone number"),
     verifiedEmailsOnly: z.boolean().optional().describe("Only verified emails (default true)"),
@@ -110,7 +120,7 @@ export const autoCreateProspectListSchema = z.object({
   ...withToken,
   list_name: z.string().min(1).describe("Name for the new prospect list"),
   criteria: peopleCriteria,
-  provider: managedProvider,
+  provider: listProvider,
   icp_id: z
     .guid()
     .optional()
@@ -131,7 +141,7 @@ export const autoCreateOrganizationListSchema = z.object({
   ...withToken,
   list_name: z.string().min(1).describe("Name for the new company list"),
   criteria: organizationCriteria,
-  provider: managedProvider,
+  provider: listProvider,
   idempotency_key: z.string().optional().describe("Idempotency key for safe retries (auto-generated if omitted)"),
 });
 
@@ -215,4 +225,27 @@ export const previewProspectSearchSchema = z.object({
         .describe("Required when source is linkedin; ignored otherwise"),
     })
     .describe("People-search criteria, the same shape auto_create_prospect_list takes. Needs at least one targeting filter"),
+});
+
+// ── One call to find people or companies ────────────────────────────────────
+
+export const findLeadsSchema = z.object({
+  ...withToken,
+  people: peopleCriteria
+    .optional()
+    .describe("Find PEOPLE with these criteria (builds a prospect list). Send exactly one of people or companies"),
+  companies: organizationCriteria
+    .optional()
+    .describe("Find COMPANIES with these criteria (builds a company list). Send exactly one of people or companies"),
+  list_name: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Name for the new list; omitted, it is named from the criteria (e.g. \"Head of Sales · France\")"),
+  provider: listProvider,
+  icp_id: z
+    .guid()
+    .optional()
+    .describe("People only: ICP to search from. With people criteria that target no one, the ICP's own targeting runs"),
+  idempotency_key: z.string().optional().describe("Idempotency key for safe retries (auto-generated if omitted)"),
 });
