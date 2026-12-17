@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { z } from "zod";
 import type { McpServer } from "@/features/pilot-tools/shared";
 import {
+  listNameFromCriteria,
   registerAutoProspectSourcingTools,
   registerOrganizationSearchTools,
 } from "@/features/pilot-tools/sourcing/tools";
@@ -68,6 +69,7 @@ afterEach(() => {
 describe("sourcing tool registration", () => {
   it("registers exactly the people-side tools into the lists group", () => {
     expect(capture(registerAutoProspectSourcingTools).map((t) => t.name)).toEqual([
+      "find_leads",
       "auto_create_prospect_list",
       "count_getleads_prospects",
       "preview_prospect_search",
@@ -94,6 +96,78 @@ describe("sourcing tool registration", () => {
     expect(String(tool("preview_prospect_search").config.description)).toMatch(/Do not retry/);
     expect(String(tool("create_linkedin_organization_list").config.description)).toMatch(/NO credits/);
     expect(String(tool("create_linkedin_organization_list").config.description)).toMatch(/do not retry/);
+  });
+});
+
+describe("find_leads", () => {
+  it("builds a people list through the waterfall, named from the criteria", async () => {
+    const f = mockFetch({ data: { id: "l1", status: "pending" } }, { status: 201 });
+    const res = await tool("find_leads").handler({
+      bearer_token: "tok",
+      people: { jobTitles: ["Head of Sales", "VP Sales", "CRO"], personLocations: ["France"] },
+    });
+    expect(res.isError).toBeFalsy();
+    const c = sent(f);
+    expect(c.url.pathname).toBe("/api/v1/prospect-lists/auto/create-list");
+    expect(c.body).toMatchObject({
+      list_name: "Head of Sales, VP Sales · France",
+      criteria: { jobTitles: ["Head of Sales", "VP Sales", "CRO"], personLocations: ["France"] },
+    });
+    // No pin: the whole waterfall runs. A key always guards the retry.
+    expect(c.body.provider).toBeUndefined();
+    expect(typeof c.body.idempotency_key).toBe("string");
+  });
+
+  it("builds a company list on the company endpoint, with the pin and name given", async () => {
+    const f = mockFetch({ data: { id: "o1" } }, { status: 201 });
+    await tool("find_leads").handler({
+      bearer_token: "tok",
+      companies: { industries: ["Software Development"], locations: ["Germany"] },
+      provider: "treg",
+      list_name: "German SaaS",
+      idempotency_key: "k1",
+    });
+    const c = sent(f);
+    expect(c.url.pathname).toBe("/api/v1/organizations/search/create-list");
+    expect(c.body).toEqual({
+      list_name: "German SaaS",
+      criteria: { industries: ["Software Development"], locations: ["Germany"] },
+      provider: "treg",
+      idempotency_key: "k1",
+    });
+  });
+
+  it("searches an ICP's own targeting when given only an icp_id", async () => {
+    const f = mockFetch({ data: { id: "l2" } }, { status: 201 });
+    const icp = "55555555-5555-4555-8555-555555555555";
+    await tool("find_leads").handler({ bearer_token: "tok", icp_id: icp });
+    expect(sent(f).body).toMatchObject({ list_name: "People search", criteria: {}, icp_id: icp });
+  });
+
+  it("refuses both kinds at once, neither, or an ICP on a company search, without a call", async () => {
+    const f = mockFetch({});
+    for (const input of [
+      { people: { jobTitles: ["CFO"] }, companies: { industries: ["Retail"] } },
+      {},
+      { companies: { industries: ["Retail"] }, icp_id: "55555555-5555-4555-8555-555555555555" },
+    ]) {
+      const res = await tool("find_leads").handler({ bearer_token: "tok", ...input });
+      expect(res.isError).toBe(true);
+    }
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("takes Treg, GetLeads or Explorium as a pin, and never Apollo", () => {
+    const schema = schemaOf("find_leads");
+    expect(schema.safeParse({ people: { jobTitles: ["CFO"] }, provider: "treg" }).success).toBe(true);
+    expect(schema.safeParse({ people: { jobTitles: ["CFO"] }, provider: "apollo" }).success).toBe(false);
+    expect(String(tool("find_leads").config.description)).toMatch(/LinkedIn.*Treg.*GetLeads.*Explorium/);
+  });
+
+  it("names a list from what it searches", () => {
+    expect(listNameFromCriteria({ seniorities: ["vp"], jobDepartments: ["Sales"] }, "people")).toBe("vp, Sales");
+    expect(listNameFromCriteria({ companyNames: ["Acme"], locations: ["Paris"] }, "companies")).toBe("Acme · Paris");
+    expect(listNameFromCriteria({}, "companies")).toBe("Company search");
   });
 });
 

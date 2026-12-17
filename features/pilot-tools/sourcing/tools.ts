@@ -3,23 +3,69 @@ import { callApi, strip, toolHints, type McpServer } from "../shared";
 import * as repo from "./repository";
 import * as S from "./schema";
 
-// Managed sourcing: max-agent picks the provider. The chain is fixed by cost —
-// GetLeads first (~100× cheaper), Explorium for what only it filters on (buyer
-// intent, website keywords; number of locations for companies) or when GetLeads
-// returns nothing — and Apollo is never part of it. GetLeads now filters on
-// departments, revenue, technologies, HQ country and founding year itself. These
-// are the tools to reach for when the user just wants "find me leads"; the
-// per-provider groups (getleads → explorium → apollo) are for pinning a source
-// explicitly.
+// Managed sourcing: max-agent picks the provider. A saved list runs the
+// waterfall — the member's own LinkedIn (free) → Treg (routed over many data
+// providers, cheapest first, pages deep) → GetLeads (the cheapest filter
+// engine) → Explorium (buyer intent, website keywords) — each step topping up
+// what the one before it could not find. Apollo is never part of it.
+// find_leads is the one call for "find me people / companies"; the other tools
+// here are the finer controls (previews, free counts, LinkedIn-only lists), and
+// the per-provider groups are for pinning a source explicitly.
 //
 // Registered into existing groups rather than a group of their own:
 //   • people   → `lists`          (the result is a prospect list)
 //   • companies→ `organizations`  (the result is organizations / a company list)
 
+/** A list name read from the criteria, for a find_leads call that gave none. */
+export function listNameFromCriteria(criteria: Record<string, unknown>, kind: "people" | "companies"): string {
+  const words = (key: string, max: number) => {
+    const value = criteria[key];
+    return Array.isArray(value)
+      ? value.filter((v): v is string => typeof v === "string" && v.trim() !== "").slice(0, max)
+      : [];
+  };
+  const titles = words("jobTitles", 2);
+  const who = kind === "people"
+    ? (titles.length ? titles : [...words("seniorities", 2), ...words("jobDepartments", 1)])
+    : [...words("industries", 2), ...words("companyNames", 2), ...words("technologies", 1)];
+  const where = words(kind === "people" ? "personLocations" : "locations", 2);
+  const parts = [who.join(", "), where.join(", ")].filter(Boolean);
+  const fallback = kind === "people" ? "People search" : "Company search";
+  return (parts.length ? parts.join(" · ") : fallback).slice(0, 120);
+}
+
 export function registerAutoProspectSourcingTools(server: McpServer): void {
+  server.registerTool("find_leads", {
+    title: "Find people or companies (one call, full waterfall)",
+    description: `The simplest way to source: send people criteria OR companies criteria and get a saved list, built in the background by the waterfall: ${S.LIST_WATERFALL}. Omit limit for 1,000 people (100 companies); up to 50,000 people. list_name is optional. Charges credits for the paid steps (the member's LinkedIn is free). Returns {data: pending list, dropped_filters, notes}; poll with wait_for_prospect_list. 400 MISSING_TARGETING_FILTER when nothing targets anyone, 402 when the balance can't cover the search.`,
+    inputSchema: S.findLeadsSchema,
+  }, async (input) => {
+    const companies = input.companies;
+    if (companies && input.people) {
+      return { content: [{ type: "text" as const, text: "Error: send people OR companies, not both (one list per call)." }], isError: true };
+    }
+    if (!companies && !input.people && !input.icp_id) {
+      return { content: [{ type: "text" as const, text: "Error: send people criteria, companies criteria, or an icp_id to search from." }], isError: true };
+    }
+    if (companies && input.icp_id) {
+      return { content: [{ type: "text" as const, text: "Error: icp_id applies to a people search only." }], isError: true };
+    }
+    const kind = companies ? "companies" : "people";
+    const criteria = (companies ?? input.people ?? {}) as Record<string, unknown>;
+    const body: Record<string, unknown> = {
+      list_name: input.list_name ?? listNameFromCriteria(criteria, kind),
+      criteria,
+      idempotency_key: input.idempotency_key ?? randomUUID(),
+      ...(input.provider ? { provider: input.provider } : {}),
+      ...(input.icp_id ? { icp_id: input.icp_id } : {}),
+    };
+    return callApi(input.bearer_token, (t) =>
+      kind === "companies" ? repo.autoCreateOrganizationList(t, body) : repo.autoCreateProspectList(t, body));
+  });
+
   server.registerTool("auto_create_prospect_list", {
-    title: "Find leads (GetLeads → Explorium)",
-    description: "Default way to source new people: create a prospect list from unified criteria (async). Starts on the member's own connected LinkedIn account when there is one (no credits), then GetLeads, which filters on titles, seniority, departments, locations, industries, size, revenue, technologies and company HQ country. Buyer intent, website keywords or extra enrichments send it to Explorium; Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list.",
+    title: "Find leads (LinkedIn → Treg → GetLeads → Explorium)",
+    description: `Create a prospect list from unified people criteria (async), run by the waterfall: ${S.LIST_WATERFALL}. Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list. find_leads is the same call with an optional list name.`,
     inputSchema: S.autoCreateProspectListSchema,
   }, async (input) => {
     const body = strip(input, "bearer_token");
@@ -57,8 +103,8 @@ export function registerOrganizationSearchTools(server: McpServer): void {
     repo.previewOrganizationSearch(t, strip(input, "bearer_token"))));
 
   server.registerTool("auto_create_organization_list", {
-    title: "Build company list (GetLeads → Explorium)",
-    description: "Create a saved company (organization) list from unified criteria (async). GetLeads first (company names, industries, HQ country or office locations, size, domains or LinkedIn company pages, revenue, technologies, company age); buyer intent, website keywords or number of locations send it to Explorium, and a search with company domains or GetLeads-only filters never runs on Explorium unless pinned. Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list.",
+    title: "Build company list (Treg → GetLeads → Explorium)",
+    description: "Create a saved company (organization) list from unified criteria (async). Treg first when it can express the search (industry, technology or name, one country, up to 100 companies), then GetLeads (company names, industries, HQ country or office locations, size, domains or LinkedIn company pages, revenue, technologies, company age); buyer intent, website keywords or number of locations send it to Explorium, and a search with company domains or GetLeads-only filters never runs on Explorium unless pinned. Apollo is never used. Charges credits. Returns a pending list; poll with wait_for_prospect_list.",
     inputSchema: S.autoCreateOrganizationListSchema,
   }, async (input) => {
     const body = strip(input, "bearer_token");
