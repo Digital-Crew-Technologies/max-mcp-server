@@ -154,7 +154,7 @@ export function registerDeliverabilityTools(server: McpServer): void {
 
   server.registerTool("get_spam_check", {
     title: "Get spam check",
-    description: "Get one spam check with its report: {data: {id, email, state, provider_state, created_at, report}}. report is null until the check completes.",
+    description: "Get one spam check with its report: {data: {id, email, state, provider_state, created_at, test_email: {sent, subject}, report}}. test_email.sent is true once the test inbox received the test email; report is null until the check completes.",
     inputSchema: S.getSpamCheckSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) => repo.getSpamCheck(t, input.id)));
