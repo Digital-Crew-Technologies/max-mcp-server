@@ -42,6 +42,8 @@ export const updateAccountSchema = z.object({
       end_hour: z.number().int().min(0).max(23),
     }).optional(),
     signature: emailSignatureSchema.optional().describe("Email accounts only"),
+    instagram_account_type: z.enum(["personal", "business", "creator"]).nullable().optional()
+      .describe("Instagram accounts only: personal, business or creator. Saved as set by hand, so detection on a later reconnect keeps it; null clears it so Max detects it again. Sending limits are the same for every type."),
   }).describe("Account config to update"),
 });
 
