@@ -237,6 +237,49 @@ describe("get_campaign_report", () => {
     expect(body.notes.join(" ")).toMatch(/requested period was NOT applied/);
   });
 
+  it("reports Instagram DM volume per campaign and in the totals", async () => {
+    const C4 = "11111111-1111-4111-8111-000000000004";
+    routes({
+      "/api/v1/analytics/overview": {
+        ...overview,
+        totals: { ...overview.totals, instagram: { messages_sent: 40, messages_read: 30, messages_replied: 8 } },
+        by_campaign: [
+          ...overview.by_campaign,
+          {
+            campaign_id: C4, name: "Instagram creators", status: "active",
+            email: { sent: 0 }, linkedin: zeroLinkedin, whatsapp: { messages_sent: 0 },
+            instagram: { messages_sent: 40, messages_read: 30, messages_replied: 8 }, meetings_booked: 1,
+          },
+        ],
+      },
+    });
+    const { body } = await run();
+    expect(body.totals.instagram).toEqual({ sent: 40, read: 30, replied: 8, reply_rate_pct: 20 });
+    const row = body.campaigns.find((c: { campaign_id: string }) => c.campaign_id === C4);
+    expect(row).toMatchObject({ volume: 40, instagram: { sent: 40, read: 30, replied: 8, reply_rate_pct: 20 } });
+    expect(body.campaigns_with_activity).toBe(3);
+    // A campaign that sends no Instagram DM carries no instagram block.
+    expect(body.campaigns.find((c: { campaign_id: string }) => c.campaign_id === C1).instagram).toBeUndefined();
+  });
+
+  it("sums Instagram in the per-campaign stats fallback", async () => {
+    const stats = (ig: number) => ({
+      email: { sent: 0 },
+      linkedin: { invitations_sent: 0, messages_sent: 0 },
+      whatsapp: { messages_sent: 0 },
+      instagram: { messages_sent: ig, messages_read: ig / 2, messages_replied: ig / 10 },
+    });
+    routes({
+      "/api/v1/analytics/overview": fail(403, { error: "Forbidden" }),
+      [`/api/v1/campaigns/${C1}/stats`]: stats(20),
+      [`/api/v1/campaigns/${C2}/stats`]: stats(10),
+      [`/api/v1/campaigns/${C3}/stats`]: stats(0),
+    });
+    const { body } = await run();
+    expect(body.totals.instagram).toEqual({ sent: 30, read: 15, replied: 3, reply_rate_pct: 10 });
+    expect(body.campaigns.map((c: { volume: number }) => c.volume)).toEqual([20, 10]);
+  });
+
   it("still reports when the campaign list fails, without launch dates", async () => {
     routes({ "/api/v1/campaigns": fail(403, { error: "Forbidden" }) });
     const { res, body } = await run();

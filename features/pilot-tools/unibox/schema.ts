@@ -6,7 +6,7 @@ export const listChatsSchema = z.object({
   ...withToken,
   page: z.number().int().min(1).optional().describe("Page number (default 1)"),
   pageSize: z.number().int().min(1).max(100).optional().describe("Results per page (default 20, max 100)"),
-  channel: z.enum(["email", "linkedin"]).optional().describe("Filter by channel"),
+  channel: z.enum(["email", "linkedin", "whatsapp", "instagram"]).optional().describe("Filter by channel"),
   prospect_id: z.guid().optional().describe("Filter by prospect"),
   account_id: z.guid().optional().describe("Filter by account"),
   archived: z.boolean().optional().describe("Show archived chats (default false)"),

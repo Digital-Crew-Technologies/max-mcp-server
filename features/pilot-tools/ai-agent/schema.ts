@@ -45,6 +45,7 @@ export const generateStepPromptSchema = z.object({
       "send_linkedin_message",
       "send_linkedin_inmail",
       "send_whatsapp_message",
+      "send_instagram_message",
       "send_physical_mail",
     ])
     .describe("The step's channel."),

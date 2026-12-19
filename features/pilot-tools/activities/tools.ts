@@ -27,7 +27,7 @@ export function registerActivityTools(server: McpServer): void {
     {
       title: "List timeline activities",
       description:
-        "Timeline of one person, company or deal: notes, calls, emails, LinkedIn and WhatsApp messages, meetings, tasks and stage changes, pinned first then newest first. Give at least one of prospect_id, organization_id, deal_id (several narrow the list); needs the matching scope for each (prospects:read, organizations:read, deals:read). Returns {data: Activity[], count, page, pageSize}; each has id, type, subject, body, occurred_at, actor_type, metadata, is_pinned and its parent ids. 404 when a parent is not in the workspace.",
+        "Timeline of one person, company or deal: notes, calls, emails, LinkedIn, WhatsApp and Instagram messages, meetings, tasks and stage changes, pinned first then newest first. Give at least one of prospect_id, organization_id, deal_id (several narrow the list); needs the matching scope for each (prospects:read, organizations:read, deals:read). Returns {data: Activity[], count, page, pageSize}; each has id, type, subject, body, occurred_at, actor_type, metadata, is_pinned and its parent ids. 404 when a parent is not in the workspace.",
       inputSchema: S.listActivitiesSchema,
       ...toolHints.readOnly,
     },

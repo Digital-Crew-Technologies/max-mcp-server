@@ -174,3 +174,21 @@ describe("reply label and outcome", () => {
     expect(calledBody(f)).toEqual({ outcome: "not_interested" });
   });
 });
+
+describe("list_chats channel filter", () => {
+  it("accepts every messaging channel max-agent filters on, Instagram included", async () => {
+    const { listChatsSchema } = await import("@/features/pilot-tools/unibox/schema");
+    for (const channel of ["email", "linkedin", "whatsapp", "instagram"]) {
+      expect(listChatsSchema.safeParse({ channel }).success).toBe(true);
+    }
+    expect(listChatsSchema.safeParse({ channel: "fax" }).success).toBe(false);
+  });
+
+  it("passes channel=instagram through to GET /unibox/chats", async () => {
+    const fetchMock = mockFetch({ data: [] });
+    const res = await tool("list_chats").handler({ bearer_token: "t", channel: "instagram" });
+    expect(res.isError).toBeFalsy();
+    expect(calledUrl(fetchMock).pathname).toBe("/api/v1/unibox/chats");
+    expect(calledUrl(fetchMock).searchParams.get("channel")).toBe("instagram");
+  });
+});

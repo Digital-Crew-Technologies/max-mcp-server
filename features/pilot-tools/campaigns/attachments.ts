@@ -1,5 +1,5 @@
-// Campaign attachments: the files a LinkedIn message, WhatsApp message or email
-// step sends with its message (a PDF guide, a one-pager, a screenshot, a short
+// Campaign attachments: the files a LinkedIn message, WhatsApp message,
+// Instagram message (photos and video only) or email step sends with its message (a PDF guide, a one-pager, a screenshot, a short
 // video). max-agent keeps them in a per-workspace library; a step references
 // library files by id in `workflow_config.nodes[].data.config.attachments`.
 //
@@ -23,7 +23,22 @@ export const ATTACHMENT_CAPABLE_ACTIONS = [
   "send_email",
   "send_linkedin_message",
   "send_whatsapp_message",
+  "send_instagram_message",
 ] as const;
+
+/**
+ * Steps that send photos and video only (mirrors max-agent's
+ * MEDIA_ONLY_ACTIONS): an Instagram direct message cannot carry a document.
+ */
+export const MEDIA_ONLY_ACTIONS: Readonly<Record<string, string>> = {
+  send_instagram_message: "Instagram",
+};
+
+/** Is this MIME type a photo or a video (the only files a media-only step sends)? */
+export function isMediaMime(mime: string): boolean {
+  const clean = mime.toLowerCase();
+  return clean.startsWith("image/") || clean.startsWith("video/");
+}
 
 const EXTENSION_MIME: Record<string, string> = {
   pdf: "application/pdf",
@@ -304,6 +319,16 @@ export async function setCampaignStepAttachments(
       const row = byId.get(id)!;
       return { id: row.id, name: row.file_name, mime: row.mime_type, size_bytes: row.size_bytes };
     });
+  }
+
+  const mediaOnlyChannel = MEDIA_ONLY_ACTIONS[actionType];
+  if (mediaOnlyChannel) {
+    const documents = refs.filter((ref) => !isMediaMime(ref.mime));
+    if (documents.length > 0) {
+      throw new AttachmentToolError(
+        `${mediaOnlyChannel} steps send photos and video only; ${documents.map((d) => d.name).join(", ")} can't be sent on ${mediaOnlyChannel}.`,
+      );
+    }
   }
 
   const config = { ...(node.data?.config ?? {}) };

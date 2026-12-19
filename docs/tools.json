@@ -8,7 +8,7 @@
   {
     "name": "add_campaign_sender",
     "title": "Add a campaign sender",
-    "description": "Add a connected email, LinkedIn or WhatsApp account to an ACTIVE or PAUSED campaign's rotation; it starts sending to people not yet contacted on its channel. No effect if it is already a sender. Returns the same {data} as list_campaign_senders. 409 campaign_not_launched on a draft or stopped campaign (use update_campaign accounts instead), 409 account_not_connected, 400 channel_not_used when the workflow has no step on that channel, 400 account_not_available.",
+    "description": "Add a connected email, LinkedIn, WhatsApp or Instagram account to an ACTIVE or PAUSED campaign's rotation; it starts sending to people not yet contacted on its channel. No effect if it is already a sender. Returns the same {data} as list_campaign_senders. 409 campaign_not_launched on a draft or stopped campaign (use update_campaign accounts instead), 409 account_not_connected, 400 channel_not_used when the workflow has no step on that channel, 400 account_not_available.",
     "operations": 1
   },
   {
@@ -902,7 +902,7 @@
   {
     "name": "disconnect_account",
     "title": "Disconnect account",
-    "description": "Disconnect a LinkedIn or email account from the workspace. Use hosted_auth_link to reconnect.",
+    "description": "Disconnect a LinkedIn, WhatsApp, Instagram or email account from the workspace. Use hosted_auth_link to reconnect.",
     "operations": 1
   },
   {
@@ -1118,7 +1118,7 @@
   {
     "name": "get_analytics_overview",
     "title": "Get analytics overview",
-    "description": "Workspace analytics for a period, optionally filtered by campaign_ids/account_ids: totals and rates per channel (email, LinkedIn, WhatsApp, mail, meetings), by_campaign, by_account, prospect_lists, deals, crew, signals, funnel, previous-period totals (when from is set) and a daily timeseries. Large payload — narrow the period.",
+    "description": "Workspace analytics for a period, optionally filtered by campaign_ids/account_ids: totals and rates per channel (email, LinkedIn, WhatsApp, Instagram, mail, meetings), by_campaign, by_account, prospect_lists, deals, crew, signals, funnel, previous-period totals (when from is set) and a daily timeseries. Large payload — narrow the period.",
     "operations": 1
   },
   {
@@ -1196,7 +1196,7 @@
   {
     "name": "get_campaign_report",
     "title": "Get campaign report",
-    "description": "ONE call for a campaign performance report: \"how are my campaigns doing\", \"full campaign report\", \"which campaign works best\", weekly or monthly outreach numbers. Use this instead of calling list_campaigns, then get_campaign_stats / get_campaign_engagement_summary / get_campaign_ab_tests per campaign, then get_analytics_overview. Read-only. Returns: workspace totals (email sent / delivered_est / opened / clicked / replied / bounced with rates, LinkedIn invitations / connections / messages / replies, WhatsApp, meetings booked, leads); best_campaign and worst_campaign by reply rate; campaigns[] busiest first, each with campaign_id, status, started_at, enrolled, the same per-channel numbers, meetings_booked and ab_tested_steps (best and worst message variant of each A/B-tested email step, with node_id and variant_id). Period: from / to (ISO); default is since launch. Filter with campaign_ids; max_campaigns defaults to 12. Rates are percentages (0-100). not_available lists what the API cannot serve (delivered, positive replies, metrics for steps that are not A/B tested) — do not invent those. A section that failed is in errors; anything shortened is in notes. For one campaign's per-lead detail use get_campaign_lead_analytics; for who replied use get_funnel_stage_leads (analytics).",
+    "description": "ONE call for a campaign performance report: \"how are my campaigns doing\", \"full campaign report\", \"which campaign works best\", weekly or monthly outreach numbers. Use this instead of calling list_campaigns, then get_campaign_stats / get_campaign_engagement_summary / get_campaign_ab_tests per campaign, then get_analytics_overview. Read-only. Returns: workspace totals (email sent / delivered_est / opened / clicked / replied / bounced with rates, LinkedIn invitations / connections / messages / replies, WhatsApp, Instagram, meetings booked, leads); best_campaign and worst_campaign by reply rate; campaigns[] busiest first, each with campaign_id, status, started_at, enrolled, the same per-channel numbers, meetings_booked and ab_tested_steps (best and worst message variant of each A/B-tested email step, with node_id and variant_id). Period: from / to (ISO); default is since launch. Filter with campaign_ids; max_campaigns defaults to 12. Rates are percentages (0-100). not_available lists what the API cannot serve (delivered, positive replies, metrics for steps that are not A/B tested) — do not invent those. A section that failed is in errors; anything shortened is in notes. For one campaign's per-lead detail use get_campaign_lead_analytics; for who replied use get_funnel_stage_leads (analytics).",
     "operations": 1
   },
   {
@@ -1640,7 +1640,7 @@
   {
     "name": "hosted_auth_link",
     "title": "Generate hosted auth link",
-    "description": "Generate a short-lived URL for the user to connect a LinkedIn or email account via Unipile hosted auth.",
+    "description": "Generate a short-lived URL for the user to connect a LinkedIn, WhatsApp, Instagram or email account via Unipile hosted auth (request INSTAGRAM on its own).",
     "operations": 1
   },
   {
@@ -1784,13 +1784,13 @@
   {
     "name": "list_accounts",
     "title": "List accounts",
-    "description": "List all connected LinkedIn and email accounts — name, email, status, daily limits.",
+    "description": "List all connected LinkedIn, WhatsApp, Instagram and email accounts — name, email, status, daily limits.",
     "operations": 1
   },
   {
     "name": "list_activities",
     "title": "List timeline activities",
-    "description": "Timeline of one person, company or deal: notes, calls, emails, LinkedIn and WhatsApp messages, meetings, tasks and stage changes, pinned first then newest first. Give at least one of prospect_id, organization_id, deal_id (several narrow the list); needs the matching scope for each (prospects:read, organizations:read, deals:read). Returns {data: Activity[], count, page, pageSize}; each has id, type, subject, body, occurred_at, actor_type, metadata, is_pinned and its parent ids. 404 when a parent is not in the workspace.",
+    "description": "Timeline of one person, company or deal: notes, calls, emails, LinkedIn, WhatsApp and Instagram messages, meetings, tasks and stage changes, pinned first then newest first. Give at least one of prospect_id, organization_id, deal_id (several narrow the list); needs the matching scope for each (prospects:read, organizations:read, deals:read). Returns {data: Activity[], count, page, pageSize}; each has id, type, subject, body, occurred_at, actor_type, metadata, is_pinned and its parent ids. 404 when a parent is not in the workspace.",
     "operations": 1
   },
   {
@@ -1802,7 +1802,7 @@
   {
     "name": "list_campaign_attachments",
     "title": "List campaign attachments",
-    "description": "The workspace's campaign attachment library: files (PDF, PNG, JPEG, GIF, WebP, MP4) that LinkedIn message, WhatsApp message and email steps can send with their message. Returns {data: [{id, file_name, mime_type, size_bytes, created_at}]}.",
+    "description": "The workspace's campaign attachment library: files (PDF, PNG, JPEG, GIF, WebP, MP4) that LinkedIn message, WhatsApp message, Instagram message (photos and video only) and email steps can send with their message. Returns {data: [{id, file_name, mime_type, size_bytes, created_at}]}.",
     "operations": 1
   },
   {
@@ -1856,7 +1856,7 @@
   {
     "name": "list_chats",
     "title": "List chats (Unibox)",
-    "description": "List LinkedIn and email conversations — filter by channel, prospect, account, or archived status.",
+    "description": "List email, LinkedIn, WhatsApp and Instagram conversations — filter by channel, prospect, account, or archived status.",
     "operations": 1
   },
   {
@@ -2246,7 +2246,7 @@
   {
     "name": "list_unibox_channels",
     "title": "List Unibox channels",
-    "description": "List the accounts the Unibox imports (own + shared-in email, LinkedIn, WhatsApp) with message/contact stats, the last history-import job and each account's sync rules.",
+    "description": "List the accounts the Unibox imports (own + shared-in email, LinkedIn, WhatsApp, Instagram) with message/contact stats, the last history-import job and each account's sync rules.",
     "operations": 1
   },
   {
@@ -2996,7 +2996,7 @@
   {
     "name": "send_chat_message",
     "title": "Send chat message",
-    "description": "Send a manual reply in an existing Unibox chat. Channel (email/LinkedIn) is inferred from the chat.",
+    "description": "Send a manual reply in an existing Unibox chat. Channel (email/LinkedIn/WhatsApp/Instagram) is inferred from the chat.",
     "operations": 1
   },
   {
@@ -3008,7 +3008,7 @@
   {
     "name": "set_campaign_step_attachments",
     "title": "Set a campaign step's attachments",
-    "description": "Choose which library files one step sends with its message (send_email, send_linkedin_message or send_whatsapp_message; not InMail or connection requests). Replaces the step's list; [] removes them. Max 3 files, 15 MB total. The campaign must be draft or stopped. Get node ids from get_campaign and file ids from list_campaign_attachments / upload_campaign_attachment. Returns {data: {campaign_id, node_id, attachments}}.",
+    "description": "Choose which library files one step sends with its message (send_email, send_linkedin_message, send_whatsapp_message or send_instagram_message; not InMail or connection requests; Instagram steps take photos and video only, no PDF). Replaces the step's list; [] removes them. Max 3 files, 15 MB total. The campaign must be draft or stopped. Get node ids from get_campaign and file ids from list_campaign_attachments / upload_campaign_attachment. Returns {data: {campaign_id, node_id, attachments}}.",
     "operations": 1
   },
   {

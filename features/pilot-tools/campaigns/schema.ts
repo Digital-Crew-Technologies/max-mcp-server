@@ -401,7 +401,7 @@ export const listCampaignSendersSchema = z.object({
 export const addCampaignSenderSchema = z.object({
   ...withToken,
   id: campaignId(),
-  account_id: z.guid().describe("Connected account UUID (email, LinkedIn or WhatsApp) to add as a sender"),
+  account_id: z.guid().describe("Connected account UUID (email, LinkedIn, WhatsApp or Instagram) to add as a sender"),
 });
 
 export const removeCampaignSenderSchema = z.object({
@@ -415,7 +415,7 @@ export const getCampaignHomeSchema = z.object({
   id: campaignId(),
 });
 
-// ── Attachments (files sent with LinkedIn / WhatsApp / email steps) ─────────
+// ── Attachments (files sent with LinkedIn / WhatsApp / Instagram / email steps) ─────────
 
 export const listCampaignAttachmentsSchema = z.object({
   ...withToken,
@@ -453,7 +453,7 @@ export const setCampaignStepAttachmentsSchema = z.object({
   node_id: z
     .string()
     .min(1)
-    .describe("Workflow node id of a send_email / send_linkedin_message / send_whatsapp_message step (see get_campaign)"),
+    .describe("Workflow node id of a send_email / send_linkedin_message / send_whatsapp_message / send_instagram_message step (see get_campaign)"),
   attachment_ids: z
     .array(z.guid())
     .max(3)

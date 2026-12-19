@@ -1,8 +1,8 @@
 // Composite read: get_campaign_report.
 //
 // One call that answers "give me a full campaign report": per campaign over a
-// period — sent, opened, clicked, replied, bounced, LinkedIn / WhatsApp
-// activity, meetings booked and rates — plus workspace totals, the best and
+// period — sent, opened, clicked, replied, bounced, LinkedIn / WhatsApp /
+// Instagram activity, meetings booked and rates — plus workspace totals, the best and
 // worst campaign, and the best and worst message of each A/B-tested step.
 //
 // It COMPOSES reads that already exist as their own operations:
@@ -82,6 +82,7 @@ type CampaignRow = {
   email?: Rec;
   linkedin?: Rec;
   whatsapp?: Rec;
+  instagram?: Rec;
   meetings_booked?: number | null;
   ab_tested_steps?: StepTest[];
 };
@@ -146,6 +147,17 @@ function whatsappBlock(w: Rec): Rec | undefined {
   };
 }
 
+function instagramBlock(i: Rec): Rec | undefined {
+  const sent = n(i.messages_sent);
+  if (sent === 0) return undefined;
+  return {
+    sent,
+    read: n(i.messages_read),
+    replied: n(i.messages_replied),
+    reply_rate_pct: pct(n(i.messages_replied), sent),
+  };
+}
+
 function volumeOf(stats: Rec): number {
   const l = asRecord(stats.linkedin);
   return (
@@ -154,6 +166,7 @@ function volumeOf(stats: Rec): number {
     n(l.messages_sent) +
     n(l.inmail_sent) +
     n(asRecord(stats.whatsapp).messages_sent) +
+    n(asRecord(stats.instagram).messages_sent) +
     n(asRecord(stats.physical_mail).sent)
   );
 }
@@ -163,6 +176,7 @@ function campaignRow(id: string, stats: Rec, meta: Rec | undefined): CampaignRow
   const email = emailBlock(asRecord(stats.email));
   const linkedin = linkedinBlock(asRecord(stats.linkedin));
   const whatsapp = whatsappBlock(asRecord(stats.whatsapp));
+  const instagram = instagramBlock(asRecord(stats.instagram));
   return {
     campaign_id: id,
     name: clip(stats.name ?? meta?.name, 70),
@@ -173,6 +187,7 @@ function campaignRow(id: string, stats: Rec, meta: Rec | undefined): CampaignRow
     ...(email ? { email } : {}),
     ...(linkedin ? { linkedin } : {}),
     ...(whatsapp ? { whatsapp } : {}),
+    ...(instagram ? { instagram } : {}),
     ...("meetings_booked" in stats ? { meetings_booked: asNumber(stats.meetings_booked) } : {}),
   };
 }
@@ -309,6 +324,7 @@ async function campaignReport(input: Record<string, unknown>): Promise<McpEnvelo
       ...(emailBlock(asRecord(t.email)) ? { email: emailBlock(asRecord(t.email)) } : {}),
       ...(linkedinBlock(asRecord(t.linkedin)) ? { linkedin: linkedinBlock(asRecord(t.linkedin)) } : {}),
       ...(whatsappBlock(asRecord(t.whatsapp)) ? { whatsapp: whatsappBlock(asRecord(t.whatsapp)) } : {}),
+      ...(instagramBlock(asRecord(t.instagram)) ? { instagram: instagramBlock(asRecord(t.instagram)) } : {}),
       meetings: asRecord(t.meetings),
       leads: {
         total: n(asRecord(t.execution).total),
@@ -336,7 +352,7 @@ async function campaignReport(input: Record<string, unknown>): Promise<McpEnvelo
     const stats = await Promise.all(
       candidates.map(([id]) => readSection(() => repo.getCampaignStats(token, id))),
     );
-    const sum = { email: {} as Rec, linkedin: {} as Rec, whatsapp: {} as Rec };
+    const sum = { email: {} as Rec, linkedin: {} as Rec, whatsapp: {} as Rec, instagram: {} as Rec };
     candidates.forEach(([id, meta], i) => {
       const s = stats[i]!;
       if (!s.ok) {
@@ -345,7 +361,7 @@ async function campaignReport(input: Record<string, unknown>): Promise<McpEnvelo
       }
       const data = asRecord(s.data);
       rows.push(campaignRow(id, data, meta));
-      for (const channel of ["email", "linkedin", "whatsapp"] as const) {
+      for (const channel of ["email", "linkedin", "whatsapp", "instagram"] as const) {
         for (const [k, v] of Object.entries(asRecord(data[channel]))) {
           sum[channel][k] = n(sum[channel][k]) + n(v);
         }
@@ -356,6 +372,7 @@ async function campaignReport(input: Record<string, unknown>): Promise<McpEnvelo
       ...(emailBlock(sum.email) ? { email: emailBlock(sum.email) } : {}),
       ...(linkedinBlock(sum.linkedin) ? { linkedin: linkedinBlock(sum.linkedin) } : {}),
       ...(whatsappBlock(sum.whatsapp) ? { whatsapp: whatsappBlock(sum.whatsapp) } : {}),
+      ...(instagramBlock(sum.instagram) ? { instagram: instagramBlock(sum.instagram) } : {}),
     };
     basis = "Since each campaign's launch (all time).";
     notes.push(
@@ -461,7 +478,7 @@ export function registerCampaignReportTools(server: McpServer): void {
       title: "Get campaign report",
       description:
         "ONE call for a campaign performance report: \"how are my campaigns doing\", \"full campaign report\", \"which campaign works best\", weekly or monthly outreach numbers. Use this instead of calling list_campaigns, then get_campaign_stats / get_campaign_engagement_summary / get_campaign_ab_tests per campaign, then get_analytics_overview. Read-only. " +
-        "Returns: workspace totals (email sent / delivered_est / opened / clicked / replied / bounced with rates, LinkedIn invitations / connections / messages / replies, WhatsApp, meetings booked, leads); best_campaign and worst_campaign by reply rate; campaigns[] busiest first, each with campaign_id, status, started_at, enrolled, the same per-channel numbers, meetings_booked and ab_tested_steps (best and worst message variant of each A/B-tested email step, with node_id and variant_id). " +
+        "Returns: workspace totals (email sent / delivered_est / opened / clicked / replied / bounced with rates, LinkedIn invitations / connections / messages / replies, WhatsApp, Instagram, meetings booked, leads); best_campaign and worst_campaign by reply rate; campaigns[] busiest first, each with campaign_id, status, started_at, enrolled, the same per-channel numbers, meetings_booked and ab_tested_steps (best and worst message variant of each A/B-tested email step, with node_id and variant_id). " +
         "Period: from / to (ISO); default is since launch. Filter with campaign_ids; max_campaigns defaults to 12. Rates are percentages (0-100). " +
         "not_available lists what the API cannot serve (delivered, positive replies, metrics for steps that are not A/B tested) — do not invent those. A section that failed is in errors; anything shortened is in notes. " +
         "For one campaign's per-lead detail use get_campaign_lead_analytics; for who replied use get_funnel_stage_leads (analytics).",

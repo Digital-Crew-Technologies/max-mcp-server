@@ -130,7 +130,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "campaigns",
     blurb:
-      "Outreach campaigns: create, configure, duplicate and run multi-step sequences; lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; the architect plan, follow-on campaigns and links between campaigns; per-step queue and history (why a step is not sending); audience (lists and people: add/remove/sync); A/B tests; which connected accounts send it (list, add, remove); stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links. For a performance report across campaigns, start with get_campaign_report (one call).",
+      "Outreach campaigns: create, configure, duplicate and run multi-step sequences (email, LinkedIn, WhatsApp, Instagram DMs); lifecycle (launch/pause/resume/stop/archive/restore) and launch preflight; the architect plan, follow-on campaigns and links between campaigns; per-step queue and history (why a step is not sending); audience (lists and people: add/remove/sync); A/B tests; which connected accounts send it (list, add, remove); stats, activity feed, conversations and per-campaign memory; reusable sending schedules; public share links. For a performance report across campaigns, start with get_campaign_report (one call).",
     // The composite goes first so it leads the group's action list: a model
     // scanning for "report" should meet it before the per-campaign reads.
     register: (s) => {
@@ -198,7 +198,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "accounts",
     blurb:
-      "Connected sending accounts (email + LinkedIn via Unipile): list, read, update, disconnect, read and set per-account rate limits, mint a hosted auth link to connect a new one, run a Unipile account sync, and list which workspaces an account is shared with.",
+      "Connected sending accounts (email, LinkedIn, WhatsApp, Instagram via Unipile): list, read, update, disconnect, read and set per-account rate limits, mint a hosted auth link to connect a new one, run a Unipile account sync, and list which workspaces an account is shared with.",
     register: registerAccountTools,
   },
   {
@@ -210,7 +210,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "unibox",
     blurb:
-      "Unified inbox: list and read LinkedIn + email conversations, update or archive a chat, read and send messages, send a new email; per-account channels and history-import (sync) rules, run and track a history sync, read one full message, AI reply suggestions (costs 1 credit), and correcting a reply label or marking a reply interested / not interested (not interested opts the person out of every campaign).",
+      "Unified inbox: list and read email, LinkedIn, WhatsApp and Instagram conversations, update or archive a chat, read and send messages, send a new email; per-account channels and history-import (sync) rules, run and track a history sync, read one full message, AI reply suggestions (costs 1 credit), and correcting a reply label or marking a reply interested / not interested (not interested opts the person out of every campaign).",
     register: registerUniboxTools,
   },
   {

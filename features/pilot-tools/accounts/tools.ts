@@ -5,7 +5,7 @@ import * as S from "./schema";
 export function registerAccountTools(server: McpServer): void {
   server.registerTool("list_accounts", {
     title: "List accounts",
-    description: "List all connected LinkedIn and email accounts — name, email, status, daily limits.",
+    description: "List all connected LinkedIn, WhatsApp, Instagram and email accounts — name, email, status, daily limits.",
     inputSchema: S.listAccountsSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) => repo.listAccounts(t)));
@@ -27,7 +27,7 @@ export function registerAccountTools(server: McpServer): void {
 
   server.registerTool("disconnect_account", {
     title: "Disconnect account",
-    description: "Disconnect a LinkedIn or email account from the workspace. Use hosted_auth_link to reconnect.",
+    description: "Disconnect a LinkedIn, WhatsApp, Instagram or email account from the workspace. Use hosted_auth_link to reconnect.",
     inputSchema: S.disconnectAccountSchema,
     ...toolHints.destructive,
   }, async (input) => callApi(input.bearer_token, (t) => repo.disconnectAccount(t, input.account_id)));
@@ -49,7 +49,7 @@ export function registerAccountTools(server: McpServer): void {
 
   server.registerTool("hosted_auth_link", {
     title: "Generate hosted auth link",
-    description: "Generate a short-lived URL for the user to connect a LinkedIn or email account via Unipile hosted auth.",
+    description: "Generate a short-lived URL for the user to connect a LinkedIn, WhatsApp, Instagram or email account via Unipile hosted auth (request INSTAGRAM on its own).",
     inputSchema: S.hostedAuthLinkSchema,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.hostedAuthLink(t, strip(input, "bearer_token"))));

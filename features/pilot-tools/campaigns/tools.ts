@@ -301,7 +301,7 @@ export function registerCampaignTools(server: McpServer): void {
 
   server.registerTool("list_campaign_attachments", {
     title: "List campaign attachments",
-    description: "The workspace's campaign attachment library: files (PDF, PNG, JPEG, GIF, WebP, MP4) that LinkedIn message, WhatsApp message and email steps can send with their message. Returns {data: [{id, file_name, mime_type, size_bytes, created_at}]}.",
+    description: "The workspace's campaign attachment library: files (PDF, PNG, JPEG, GIF, WebP, MP4) that LinkedIn message, WhatsApp message, Instagram message (photos and video only) and email steps can send with their message. Returns {data: [{id, file_name, mime_type, size_bytes, created_at}]}.",
     inputSchema: S.listCampaignAttachmentsSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) => repo.listCampaignAttachments(t)));
@@ -333,7 +333,7 @@ export function registerCampaignTools(server: McpServer): void {
 
   server.registerTool("set_campaign_step_attachments", {
     title: "Set a campaign step's attachments",
-    description: "Choose which library files one step sends with its message (send_email, send_linkedin_message or send_whatsapp_message; not InMail or connection requests). Replaces the step's list; [] removes them. Max 3 files, 15 MB total. The campaign must be draft or stopped. Get node ids from get_campaign and file ids from list_campaign_attachments / upload_campaign_attachment. Returns {data: {campaign_id, node_id, attachments}}.",
+    description: "Choose which library files one step sends with its message (send_email, send_linkedin_message, send_whatsapp_message or send_instagram_message; not InMail or connection requests; Instagram steps take photos and video only, no PDF). Replaces the step's list; [] removes them. Max 3 files, 15 MB total. The campaign must be draft or stopped. Get node ids from get_campaign and file ids from list_campaign_attachments / upload_campaign_attachment. Returns {data: {campaign_id, node_id, attachments}}.",
     inputSchema: S.setCampaignStepAttachmentsSchema,
     ...toolHints.idempotent,
   }, async (input) => runAttachmentFlow(input.bearer_token, (t) =>
@@ -381,7 +381,7 @@ export function registerCampaignTools(server: McpServer): void {
 
   server.registerTool("add_campaign_sender", {
     title: "Add a campaign sender",
-    description: "Add a connected email, LinkedIn or WhatsApp account to an ACTIVE or PAUSED campaign's rotation; it starts sending to people not yet contacted on its channel. No effect if it is already a sender. Returns the same {data} as list_campaign_senders. 409 campaign_not_launched on a draft or stopped campaign (use update_campaign accounts instead), 409 account_not_connected, 400 channel_not_used when the workflow has no step on that channel, 400 account_not_available.",
+    description: "Add a connected email, LinkedIn, WhatsApp or Instagram account to an ACTIVE or PAUSED campaign's rotation; it starts sending to people not yet contacted on its channel. No effect if it is already a sender. Returns the same {data} as list_campaign_senders. 409 campaign_not_launched on a draft or stopped campaign (use update_campaign accounts instead), 409 account_not_connected, 400 channel_not_used when the workflow has no step on that channel, 400 account_not_available.",
     inputSchema: S.addCampaignSenderSchema,
     ...toolHints.idempotent,
   }, async (input) => callApi(input.bearer_token, (t) =>
