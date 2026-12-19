@@ -5,7 +5,7 @@ import * as S from "./schema";
 export function registerUniboxTools(server: McpServer): void {
   server.registerTool("list_chats", {
     title: "List chats (Unibox)",
-    description: "List LinkedIn and email conversations — filter by channel, prospect, account, or archived status.",
+    description: "List email, LinkedIn, WhatsApp and Instagram conversations — filter by channel, prospect, account, or archived status.",
     inputSchema: S.listChatsSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) =>
@@ -43,7 +43,7 @@ export function registerUniboxTools(server: McpServer): void {
 
   server.registerTool("send_chat_message", {
     title: "Send chat message",
-    description: "Send a manual reply in an existing Unibox chat. Channel (email/LinkedIn) is inferred from the chat.",
+    description: "Send a manual reply in an existing Unibox chat. Channel (email/LinkedIn/WhatsApp/Instagram) is inferred from the chat.",
     inputSchema: S.sendChatMessageSchema,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.sendChatMessage(t, input.chat_id, input.text)));
@@ -57,7 +57,7 @@ export function registerUniboxTools(server: McpServer): void {
 
   server.registerTool("list_unibox_channels", {
     title: "List Unibox channels",
-    description: "List the accounts the Unibox imports (own + shared-in email, LinkedIn, WhatsApp) with message/contact stats, the last history-import job and each account's sync rules.",
+    description: "List the accounts the Unibox imports (own + shared-in email, LinkedIn, WhatsApp, Instagram) with message/contact stats, the last history-import job and each account's sync rules.",
     inputSchema: S.listChannelsSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) => repo.listChannels(t)));

@@ -259,6 +259,32 @@ describe("set_campaign_step_attachments", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("writes photos and video onto an Instagram step", async () => {
+    const photo = { id: OTHER_ATT, file_name: "shot.png", mime_type: "image/png", size_bytes: 8 };
+    const calls = scriptFetch(
+      json({ status: "draft", workflow_config: workflow("send_instagram_message") }),
+      json({ data: [ROW, photo] }),
+      json({ data: { id: CAMPAIGN } }),
+    );
+    const res = await run("set_campaign_step_attachments", { id: CAMPAIGN, node_id: "msg", attachment_ids: [OTHER_ATT] });
+    expect(res.isError).toBeFalsy();
+    const patched = JSON.parse(calls[2].init!.body as string).workflow_config;
+    expect(patched.nodes[1].data.config.attachments).toEqual([
+      { id: OTHER_ATT, name: "shot.png", mime: "image/png", size_bytes: 8 },
+    ]);
+  });
+
+  it("refuses a document on an Instagram step before saving", async () => {
+    const calls = scriptFetch(
+      json({ status: "draft", workflow_config: workflow("send_instagram_message") }),
+      json({ data: [ROW] }),
+    );
+    const res = await run("set_campaign_step_attachments", { id: CAMPAIGN, node_id: "msg", attachment_ids: [ATT] });
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toMatch(/Instagram steps send photos and video only; guide\.pdf/);
+    expect(calls).toHaveLength(2);
+  });
+
   it("refuses ids that are not in the workspace library", async () => {
     const calls = scriptFetch(
       json({ status: "draft", workflow_config: workflow() }),

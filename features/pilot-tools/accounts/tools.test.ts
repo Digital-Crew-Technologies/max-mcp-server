@@ -87,3 +87,12 @@ describe("account handlers", () => {
     expect(calledUrl(fetchMock).searchParams.get("account_id")).toBe(ACCOUNT);
   });
 });
+
+describe("hosted_auth_link providers", () => {
+  it("accepts WhatsApp and Instagram, as max-agent's hosted-auth endpoint does", async () => {
+    const { hostedAuthLinkSchema } = await import("@/features/pilot-tools/accounts/schema");
+    expect(hostedAuthLinkSchema.safeParse({ type: "create", providers: ["INSTAGRAM"] }).success).toBe(true);
+    expect(hostedAuthLinkSchema.safeParse({ type: "create", providers: ["WHATSAPP", "LINKEDIN"] }).success).toBe(true);
+    expect(hostedAuthLinkSchema.safeParse({ type: "create", providers: ["TIKTOK"] }).success).toBe(false);
+  });
+});

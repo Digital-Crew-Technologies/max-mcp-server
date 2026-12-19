@@ -67,7 +67,7 @@ export function registerEmailAnalyticsTools(server: McpServer): void {
     {
       title: "Get analytics overview",
       description:
-        "Workspace analytics for a period, optionally filtered by campaign_ids/account_ids: totals and rates per channel (email, LinkedIn, WhatsApp, mail, meetings), by_campaign, by_account, prospect_lists, deals, crew, signals, funnel, previous-period totals (when from is set) and a daily timeseries. Large payload — narrow the period.",
+        "Workspace analytics for a period, optionally filtered by campaign_ids/account_ids: totals and rates per channel (email, LinkedIn, WhatsApp, Instagram, mail, meetings), by_campaign, by_account, prospect_lists, deals, crew, signals, funnel, previous-period totals (when from is set) and a daily timeseries. Large payload — narrow the period.",
       inputSchema: S.getAnalyticsOverviewSchema,
       ...toolHints.readOnly,
     },

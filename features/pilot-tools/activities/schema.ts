@@ -12,6 +12,7 @@ export const ACTIVITY_TYPES = [
   "email",
   "linkedin",
   "whatsapp",
+  "instagram",
   "meeting",
   "task",
   "stage_change",
