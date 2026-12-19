@@ -3296,7 +3296,7 @@
   {
     "name": "update_account",
     "title": "Update account config",
-    "description": "Update account sender name, timezone, working hours, and email signature.",
+    "description": "Update account sender name, timezone, working hours, email signature, and Instagram account type.",
     "operations": 1
   },
   {

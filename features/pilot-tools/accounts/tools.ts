@@ -19,7 +19,7 @@ export function registerAccountTools(server: McpServer): void {
 
   server.registerTool("update_account", {
     title: "Update account config",
-    description: "Update account sender name, timezone, working hours, and email signature.",
+    description: "Update account sender name, timezone, working hours, email signature, and Instagram account type.",
     inputSchema: S.updateAccountSchema,
     ...toolHints.idempotent,
   }, async (input) => callApi(input.bearer_token, (t) =>

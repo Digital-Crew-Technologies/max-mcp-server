@@ -96,3 +96,28 @@ describe("hosted_auth_link providers", () => {
     expect(hostedAuthLinkSchema.safeParse({ type: "create", providers: ["TIKTOK"] }).success).toBe(false);
   });
 });
+
+describe("update_account Instagram account type", () => {
+  it("sends instagram_account_type in the config PATCH", async () => {
+    const fetchMock = mockFetch({ data: { id: ACCOUNT } });
+    const res = await tool("update_account").handler({
+      bearer_token: "t", id: ACCOUNT, config: { instagram_account_type: "creator" },
+    });
+    expect(res.isError).toBeUndefined();
+    expect(calledMethod(fetchMock)).toBe("PATCH");
+    expect(calledUrl(fetchMock).pathname).toBe(`/api/v1/accounts/${ACCOUNT}`);
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      config: { instagram_account_type: "creator" },
+    });
+  });
+
+  it("accepts the three types and null, and rejects anything else", async () => {
+    const { updateAccountSchema } = await import("@/features/pilot-tools/accounts/schema");
+    for (const v of ["personal", "business", "creator", null]) {
+      const parsed = updateAccountSchema.safeParse({ id: ACCOUNT, config: { instagram_account_type: v } });
+      expect(parsed.success, String(v)).toBe(true);
+      if (parsed.success) expect(parsed.data.config.instagram_account_type).toBe(v);
+    }
+    expect(updateAccountSchema.safeParse({ id: ACCOUNT, config: { instagram_account_type: "pro" } }).success).toBe(false);
+  });
+});
