@@ -107,7 +107,7 @@ export function registerProspectListTools(server: McpServer): void {
 
   server.registerTool("import_prospect_list_csv", {
     title: "Import prospect list from CSV",
-    description: "Create a new prospect list and import prospects in one call. Each row needs an email (for dedup).",
+    description: "Create a new prospect list and import prospects in one call. Each row needs an email, linkedin_url or instagram_url.",
     inputSchema: S.importProspectListCsvSchema,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.importProspectListCsv(t, strip(input, "bearer_token"))));

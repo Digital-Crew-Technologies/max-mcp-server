@@ -261,3 +261,49 @@ describe("duplicates and LinkedIn lookup", () => {
     expect(calledBody(f)).toEqual({ linkedin_urls: urls });
   });
 });
+
+describe("prospect writes keep instagram_url", () => {
+  async function callParsed(name: string, input: Record<string, unknown>) {
+    const t = tool(name);
+    const parsed = (t.config.inputSchema as z.ZodTypeAny).parse(input) as Record<string, unknown>;
+    return t.handler(parsed);
+  }
+
+  it("create_prospect → POST body carries instagram_url", async () => {
+    const f = mockFetch({ data: { id: PID } }, { status: 201 });
+    await callParsed("create_prospect", { bearer_token: "tok", first_name: "Lea", instagram_url: " @lea.paris " });
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledUrl(f).pathname).toBe("/api/v1/prospects");
+    expect(calledBody(f)).toEqual({ first_name: "Lea", instagram_url: "@lea.paris" });
+  });
+
+  it("update_prospect → PATCH body carries instagram_url, and null clears it", async () => {
+    let f = mockFetch({ data: { id: PID } });
+    await callParsed("update_prospect", { bearer_token: "tok", id: PID, instagram_url: "https://instagram.com/lea" });
+    expect(calledUrl(f).pathname).toBe(`/api/v1/prospects/${PID}`);
+    expect(calledBody(f)).toEqual({ instagram_url: "https://instagram.com/lea" });
+    vi.unstubAllGlobals();
+    f = mockFetch({ data: { id: PID } });
+    await callParsed("update_prospect", { bearer_token: "tok", id: PID, instagram_url: null });
+    expect(calledBody(f)).toEqual({ instagram_url: null });
+  });
+
+  it("bulk_import_prospects → each row keeps instagram_url", async () => {
+    const f = mockFetch({ data: { imported: 1 } });
+    await callParsed("bulk_import_prospects", {
+      bearer_token: "tok",
+      prospects: [{ first_name: "Lea", instagram_url: "lea.paris" }],
+    });
+    expect(calledUrl(f).pathname).toBe("/api/v1/prospects/bulk-import");
+    expect(calledBody(f)).toEqual({ prospects: [{ first_name: "Lea", instagram_url: "lea.paris" }] });
+  });
+
+  it("rejects an instagram_url over 300 characters, as max-agent does", () => {
+    const schema = tool("create_prospect").config.inputSchema as z.ZodTypeAny;
+    expect(schema.safeParse({ instagram_url: "x".repeat(301) }).success).toBe(false);
+  });
+
+  it("create_prospect does not promise email dedup", () => {
+    expect(String(tool("create_prospect").config.description)).toMatch(/does not deduplicate/i);
+  });
+});

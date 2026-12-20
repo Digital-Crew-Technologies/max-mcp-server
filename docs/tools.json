@@ -572,7 +572,7 @@
   {
     "name": "create_prospect",
     "title": "Create prospect",
-    "description": "Create a single prospect. Deduplicates by email — returns existing row if email already exists.",
+    "description": "Create a single prospect. Does NOT deduplicate: look the person up first (lookup_contact / list_prospects), or use bulk_import_prospects, which deduplicates by email. Set instagram_url for people reached by Instagram DM.",
     "operations": 1
   },
   {
@@ -902,7 +902,7 @@
   {
     "name": "disconnect_account",
     "title": "Disconnect account",
-    "description": "Disconnect a LinkedIn, WhatsApp, Instagram or email account from the workspace. Use hosted_auth_link to reconnect.",
+    "description": "Disconnect a LinkedIn, WhatsApp, Instagram or email account from the workspace. To reconnect, the user signs in to Max and uses the Accounts page (hosted_auth_link needs a signed-in user session, not a workspace API key).",
     "operations": 1
   },
   {
@@ -1640,13 +1640,13 @@
   {
     "name": "hosted_auth_link",
     "title": "Generate hosted auth link",
-    "description": "Generate a short-lived URL for the user to connect a LinkedIn, WhatsApp, Instagram or email account via Unipile hosted auth (request INSTAGRAM on its own).",
+    "description": "Generate a short-lived URL for the user to connect a LinkedIn, WhatsApp, Instagram or email account via Unipile hosted auth (request INSTAGRAM on its own). Requires a signed-in Max user session: calls made with a workspace API key (max_live_...) get 403, so tell the user to connect from the Accounts page in Max instead. For type=reconnect, pass the account's provider_account_id.",
     "operations": 1
   },
   {
     "name": "import_prospect_list_csv",
     "title": "Import prospect list from CSV",
-    "description": "Create a new prospect list and import prospects in one call. Each row needs an email (for dedup).",
+    "description": "Create a new prospect list and import prospects in one call. Each row needs an email, linkedin_url or instagram_url.",
     "operations": 1
   },
   {
@@ -2300,7 +2300,7 @@
   {
     "name": "lookup_contact",
     "title": "Look up a contact",
-    "description": "ONE call to find a person in the workspace from a name as typed: \"what is Marie Dupont's phone number\", \"do we have the email of the CFO at Acme\", \"who owns this contact\", \"which stage is she in\". Use this instead of calling list_prospects, search_workspace, get_prospect, list_organizations, pipeline_list_stages and list_workspace_members separately. Read-only; costs no credits. Give name (free text), and company or email when known to tell namesakes apart. Returns found / status, a one-line message, and matches[] best first: prospect_id, name, title, organization (organization_id, name, domain), email, email_verification, personal_emails, phone, linkedin_url, stage (key, label, pipeline_id), owners (user_id, name), matched_on and missing. Also organizations[] matching the company (organization_id, domain, phone). When nobody matches, status is \"not_in_workspace\" and next_step names the paid enrichment to run next (fullenrich_phones / fullenrich_emails). When the best match lacks a phone or email, next_step names enrichment(action: \"enrich_contact_details\"). Both cost credits — confirm with the user before running them.",
+    "description": "ONE call to find a person in the workspace from a name as typed: \"what is Marie Dupont's phone number\", \"do we have the email of the CFO at Acme\", \"who owns this contact\", \"which stage is she in\". Use this instead of calling list_prospects, search_workspace, get_prospect, list_organizations, pipeline_list_stages and list_workspace_members separately. Read-only; costs no credits. Give name (free text), and company or email when known to tell namesakes apart. Returns found / status, a one-line message, and matches[] best first: prospect_id, name, title, organization (organization_id, name, domain), email, email_verification, personal_emails, phone, linkedin_url, instagram_url, stage (key, label, pipeline_id), owners (user_id, name), matched_on and missing. Also organizations[] matching the company (organization_id, domain, phone). When nobody matches, status is \"not_in_workspace\" and next_step names the paid enrichment to run next (fullenrich_phones / fullenrich_emails). When the best match lacks a phone or email, next_step names enrichment(action: \"enrich_contact_details\"). Both cost credits — confirm with the user before running them.",
     "operations": 1
   },
   {

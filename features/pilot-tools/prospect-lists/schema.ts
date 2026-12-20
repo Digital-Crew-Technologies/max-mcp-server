@@ -82,13 +82,17 @@ export const importProspectListCsvSchema = z.object({
   ...withToken,
   list_name: z.string().min(1).describe("Name for the new list"),
   prospects: z.array(z.object({
-    email: z.email(),
+    email: z.email().optional(),
     first_name: z.string().optional(),
     last_name: z.string().optional(),
     title: z.string().optional(),
     linkedin_url: z.string().optional(),
+    instagram_url: z.string().trim().max(300).optional().describe("Instagram profile URL, @handle or username (needed for Instagram DM steps)"),
     country: z.string().optional(),
-  })).min(1).describe("Prospect records with required email"),
+  }).refine(
+    (row) => Boolean(row.email || row.linkedin_url?.trim() || row.instagram_url),
+    "Each row needs an email, linkedin_url or instagram_url",
+  )).min(1).describe("Prospect records; each needs an email, linkedin_url or instagram_url"),
 });
 
 const listId = z.guid().describe("Prospect list UUID");

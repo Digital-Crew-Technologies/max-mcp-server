@@ -20,7 +20,7 @@ export function registerProspectTools(server: McpServer): void {
 
   server.registerTool("create_prospect", {
     title: "Create prospect",
-    description: "Create a single prospect. Deduplicates by email — returns existing row if email already exists.",
+    description: "Create a single prospect. Does NOT deduplicate: look the person up first (lookup_contact / list_prospects), or use bulk_import_prospects, which deduplicates by email. Set instagram_url for people reached by Instagram DM.",
     inputSchema: S.createProspectSchema,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.createProspect(t, strip(input, "bearer_token"))));

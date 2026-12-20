@@ -95,6 +95,17 @@ describe("hosted_auth_link providers", () => {
     expect(hostedAuthLinkSchema.safeParse({ type: "create", providers: ["WHATSAPP", "LINKEDIN"] }).success).toBe(true);
     expect(hostedAuthLinkSchema.safeParse({ type: "create", providers: ["TIKTOK"] }).success).toBe(false);
   });
+
+  it("takes the provider_account_id (not a UUID) as reconnect_account_id, as max-agent looks it up", async () => {
+    const { hostedAuthLinkSchema } = await import("@/features/pilot-tools/accounts/schema");
+    expect(hostedAuthLinkSchema.safeParse({ type: "reconnect", reconnect_account_id: "aBc123_XyZ" }).success).toBe(true);
+    expect(hostedAuthLinkSchema.safeParse({ type: "reconnect", reconnect_account_id: "" }).success).toBe(false);
+  });
+
+  it("says that link generation needs a signed-in user, and disconnect does not point to it", () => {
+    expect(String(tool("hosted_auth_link").config.description)).toMatch(/signed-in/);
+    expect(String(tool("disconnect_account").config.description)).not.toMatch(/Use hosted_auth_link to reconnect/);
+  });
 });
 
 describe("update_account Instagram account type", () => {

@@ -27,7 +27,7 @@ export function registerAccountTools(server: McpServer): void {
 
   server.registerTool("disconnect_account", {
     title: "Disconnect account",
-    description: "Disconnect a LinkedIn, WhatsApp, Instagram or email account from the workspace. Use hosted_auth_link to reconnect.",
+    description: "Disconnect a LinkedIn, WhatsApp, Instagram or email account from the workspace. To reconnect, the user signs in to Max and uses the Accounts page (hosted_auth_link needs a signed-in user session, not a workspace API key).",
     inputSchema: S.disconnectAccountSchema,
     ...toolHints.destructive,
   }, async (input) => callApi(input.bearer_token, (t) => repo.disconnectAccount(t, input.account_id)));
@@ -49,7 +49,7 @@ export function registerAccountTools(server: McpServer): void {
 
   server.registerTool("hosted_auth_link", {
     title: "Generate hosted auth link",
-    description: "Generate a short-lived URL for the user to connect a LinkedIn, WhatsApp, Instagram or email account via Unipile hosted auth (request INSTAGRAM on its own).",
+    description: "Generate a short-lived URL for the user to connect a LinkedIn, WhatsApp, Instagram or email account via Unipile hosted auth (request INSTAGRAM on its own). Requires a signed-in Max user session: calls made with a workspace API key (max_live_...) get 403, so tell the user to connect from the Accounts page in Max instead. For type=reconnect, pass the account's provider_account_id.",
     inputSchema: S.hostedAuthLinkSchema,
   }, async (input) => callApi(input.bearer_token, (t) =>
     repo.hostedAuthLink(t, strip(input, "bearer_token"))));
