@@ -211,3 +211,29 @@ describe("LinkedIn search accounts and connections import", () => {
     expect(text).toMatch(/do not retry/i);
   });
 });
+
+describe("import_prospect_list_csv rows", () => {
+  const schema = () => tool("import_prospect_list_csv").config.inputSchema as z.ZodTypeAny;
+
+  it("accepts a row identified only by instagram_url or linkedin_url, and rejects a row with neither", () => {
+    expect(schema().safeParse({ list_name: "IG", prospects: [{ first_name: "Lea", instagram_url: "@lea" }] }).success).toBe(true);
+    expect(schema().safeParse({ list_name: "LI", prospects: [{ linkedin_url: "https://linkedin.com/in/lea" }] }).success).toBe(true);
+    expect(schema().safeParse({ list_name: "E", prospects: [{ email: "lea@example.com" }] }).success).toBe(true);
+    expect(schema().safeParse({ list_name: "X", prospects: [{ first_name: "Lea" }] }).success).toBe(false);
+  });
+
+  it("forwards instagram_url in the POST body", async () => {
+    const f = mockFetch({ data: { id: LIST } }, { status: 201 });
+    const parsed = schema().parse({
+      bearer_token: "tok",
+      list_name: "IG likers",
+      prospects: [{ first_name: "Lea", instagram_url: "https://www.instagram.com/lea" }],
+    }) as Record<string, unknown>;
+    await tool("import_prospect_list_csv").handler(parsed);
+    expect(calledMethod(f)).toBe("POST");
+    expect(calledBody(f)).toEqual({
+      list_name: "IG likers",
+      prospects: [{ first_name: "Lea", instagram_url: "https://www.instagram.com/lea" }],
+    });
+  });
+});

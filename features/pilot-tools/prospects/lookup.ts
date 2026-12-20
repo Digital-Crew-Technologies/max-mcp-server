@@ -59,6 +59,7 @@ type Match = {
   personal_emails: string[];
   phone: string | null;
   linkedin_url: string | null;
+  instagram_url: string | null;
   stage: { key: string; label: string | null; pipeline_id: string | null } | null;
   owners: Array<{ user_id: string; name: string | null }>;
   /** Why this person matched, strongest reason first. */
@@ -293,6 +294,7 @@ async function lookupContact(input: Record<string, unknown>): Promise<McpEnvelop
       personal_emails: personalEmails,
       phone,
       linkedin_url: asString(p.linkedin_url),
+      instagram_url: asString(p.instagram_url),
       stage: stageKey
         ? {
             key: stageKey,
@@ -428,7 +430,7 @@ export function registerContactLookupTools(server: McpServer): void {
       description:
         "ONE call to find a person in the workspace from a name as typed: \"what is Marie Dupont's phone number\", \"do we have the email of the CFO at Acme\", \"who owns this contact\", \"which stage is she in\". Use this instead of calling list_prospects, search_workspace, get_prospect, list_organizations, pipeline_list_stages and list_workspace_members separately. Read-only; costs no credits. " +
         "Give name (free text), and company or email when known to tell namesakes apart. " +
-        "Returns found / status, a one-line message, and matches[] best first: prospect_id, name, title, organization (organization_id, name, domain), email, email_verification, personal_emails, phone, linkedin_url, stage (key, label, pipeline_id), owners (user_id, name), matched_on and missing. Also organizations[] matching the company (organization_id, domain, phone). " +
+        "Returns found / status, a one-line message, and matches[] best first: prospect_id, name, title, organization (organization_id, name, domain), email, email_verification, personal_emails, phone, linkedin_url, instagram_url, stage (key, label, pipeline_id), owners (user_id, name), matched_on and missing. Also organizations[] matching the company (organization_id, domain, phone). " +
         "When nobody matches, status is \"not_in_workspace\" and next_step names the paid enrichment to run next (fullenrich_phones / fullenrich_emails). When the best match lacks a phone or email, next_step names enrichment(action: \"enrich_contact_details\"). Both cost credits — confirm with the user before running them.",
       inputSchema: S.lookupContactSchema,
       ...toolHints.readOnly,

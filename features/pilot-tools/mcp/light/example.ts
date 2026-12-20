@@ -21,6 +21,8 @@ export const EXAMPLE_OVERRIDES: Record<string, Record<string, unknown>> = {
   fullenrich_education_skills: PERSON,
   fullenrich_location: PERSON,
   fullenrich_company: { company_domain: "example.com" },
+  // Each row needs an email, linkedin_url or instagram_url — a refinement.
+  "lists.import_prospect_list_csv": { list_name: "<list_name>", prospects: [PERSON] },
   // "Give session_id OR rep_user_id": nothing is required on its own.
   "meetings.get_coaching_trend": { session_id: "00000000-0000-4000-8000-000000000000" },
   // A record reference is "<kind>:<uuid>", which no schema format describes.

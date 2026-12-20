@@ -67,7 +67,7 @@ export const updateAccountRateLimitSchema = z.object({
 export const hostedAuthLinkSchema = z.object({
   ...withToken,
   type: z.enum(["create", "reconnect"]).describe("'create' for new, 'reconnect' for existing"),
-  reconnect_account_id: z.guid().optional().describe("Required when type=reconnect"),
+  reconnect_account_id: z.string().trim().min(1).optional().describe("Required when type=reconnect: the account's provider_account_id (from list_accounts/get_account), not the row UUID"),
   providers: z.array(z.enum(["LINKEDIN", "WHATSAPP", "INSTAGRAM", "GOOGLE", "GOOGLE_OAUTH", "OUTLOOK", "MAIL"])).optional().describe("Whitelist of providers. INSTAGRAM must be requested on its own (not combined with others)."),
   success_redirect_url: z.string().optional(),
   failure_redirect_url: z.string().optional(),

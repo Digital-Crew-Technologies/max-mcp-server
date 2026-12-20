@@ -26,7 +26,8 @@ const marie = {
   id: MARIE, full_name: "Marie Dupont", first_name: "Marie", last_name: "Dupont",
   title: "CFO", email: "marie.dupont@acme.com", email_verification_status: "deliverable",
   personal_emails: ["marie@home.test"], phone_number: "+33 6 12 34 56 78",
-  linkedin_url: "https://www.linkedin.com/in/marie-dupont", status: "interested",
+  linkedin_url: "https://www.linkedin.com/in/marie-dupont", instagram_url: "https://www.instagram.com/marie.dupont",
+  status: "interested",
   assigned_to: [OWNER], organization_id: ORG,
   organization: { id: ORG, name: "Acme SAS", primary_domain: "acme.com" },
 };
@@ -151,6 +152,7 @@ describe("lookup_contact", () => {
       email_verification: "deliverable",
       personal_emails: ["marie@home.test"],
       phone: "+33 6 12 34 56 78",
+      instagram_url: "https://www.instagram.com/marie.dupont",
       stage: { key: "interested", label: "Interested 🔥", pipeline_id: "pp1" },
       owners: [{ user_id: OWNER, name: "Dana Owner" }],
       matched_on: ["exact_name", "company"],
@@ -196,6 +198,8 @@ describe("lookup_contact", () => {
     const { body } = await run({ name: "Marie Dupont" });
     expect(body.found).toBe(true);
     expect(body.matches[0].missing).toEqual(["phone", "email"]);
+    // Enrichment cannot find Instagram handles, so a missing one is never an enrichment field.
+    expect(body.matches[0].instagram_url).toBeNull();
     expect(body.next_step).toMatchObject({
       operation: "enrichment",
       action: "enrich_contact_details",
