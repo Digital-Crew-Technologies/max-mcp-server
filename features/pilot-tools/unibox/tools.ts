@@ -5,7 +5,7 @@ import * as S from "./schema";
 export function registerUniboxTools(server: McpServer): void {
   server.registerTool("list_chats", {
     title: "List chats (Unibox)",
-    description: "List email, LinkedIn, WhatsApp and Instagram conversations — filter by channel, prospect, account, or archived status.",
+    description: "List email, LinkedIn, WhatsApp and Instagram conversations — filter by channel, prospect, account, or archived status. Page 1 also returns hidden_private_count: conversations of teammates' accounts that their sharing settings keep from this key (the shared Max MCP key owns no account). When it is > 0, the history is imported but private: use a personal API key of the account's owner, or ask the owner to share direct conversations.",
     inputSchema: S.listChatsSchema,
     ...toolHints.readOnly,
   }, async (input) => callApi(input.bearer_token, (t) =>
@@ -92,7 +92,7 @@ export function registerUniboxTools(server: McpServer): void {
 
   server.registerTool("sync_unibox", {
     title: "Sync Unibox history",
-    description: "Import message history from every connected account (or one account_id) into the Unibox. Long-running (up to ~5 min) and idempotent; returns partial:true when the time budget ran out — call again to continue. Track it with get_unibox_sync_progress.",
+    description: "Import message history from every connected account (or one account_id) into the Unibox. Long-running (up to ~5 min) and idempotent; returns partial:true when the time budget ran out — call again to continue. messages_imported: 0 on an account already backfilled means it is caught up, not that the import failed; if list_chats still shows nothing, check its hidden_private_count. Track it with get_unibox_sync_progress.",
     inputSchema: S.syncUniboxSchema,
     ...toolHints.idempotent,
   }, async (input) => callApi(input.bearer_token, (t) => repo.syncUnibox(t, input.account_id)));

@@ -78,6 +78,17 @@ describe("unibox tool registration", () => {
   it("warns that reply suggestions cost a credit", () => {
     expect(String(tool("suggest_chat_replies").config.description)).toMatch(/Charges 1 automation credit/);
   });
+
+  // 2026-12: an agent read an empty list_chats plus sync_unibox at 0 as a
+  // failed LinkedIn backfill, when the history was imported but private.
+  it("explains hidden_private_count and an already caught-up sync", () => {
+    const listChats = String(tool("list_chats").config.description);
+    expect(listChats).toContain("hidden_private_count");
+    expect(listChats).toMatch(/personal API key/);
+    const sync = String(tool("sync_unibox").config.description);
+    expect(sync).toMatch(/caught up/);
+    expect(sync).toContain("hidden_private_count");
+  });
 });
 
 describe("unibox handlers", () => {
