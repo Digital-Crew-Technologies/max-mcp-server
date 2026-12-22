@@ -135,7 +135,7 @@ The Max API recognizes two auth types and a set of fine-grained scopes:
 
 | Tool | HTTP | Scope | Description |
 |---|---|---|---|
-| `list_chats` | `GET /api/v1/unibox/chats` | `unibox:read` | All threads — filter by channel, prospect, account, archived |
+| `list_chats` | `GET /api/v1/unibox/chats` | `unibox:read` | All threads — filter by channel, prospect, account, archived; page 1 adds `hidden_private_count` (conversations private to their owner) |
 | `get_chat` | `GET /api/v1/unibox/chats/:id` | `unibox:read` | Chat metadata |
 | `update_chat` | `PATCH /api/v1/unibox/chats/:id` | `unibox:write` | Title, read state, archived, prospect link |
 | `archive_chat` | `DELETE /api/v1/unibox/chats/:id` | `unibox:write` | Soft delete (messages preserved) |
