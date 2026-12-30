@@ -13,11 +13,14 @@
  * - Per-host circuit breaker to fail fast when upstream is dead
  * - Dead-letter logging for permanently-failed writes
  * - Structured logging with per-request IDs
+ * - The connection's workspace on every call to max-agent (ADR-009)
  */
 
 import { beforeRequest, recordFailure, recordSuccess, CircuitOpenError } from "./circuit-breaker";
 import { buildEntry, isWriteMethod, recordDeadLetter } from "./dead-letter";
 import { withSpan } from "./tracing";
+import { ACTIVE_WORKSPACE_HEADER } from "@/shared/auth/active-workspace";
+import { getActiveWorkspaceId } from "@/shared/auth/request-context";
 
 type RetryConfig = {
   maxRetries?: number;
@@ -104,6 +107,25 @@ function isAbortError(e: unknown): boolean {
   return e instanceof Error && (e.name === "AbortError" || e.name === "TimeoutError");
 }
 
+/** Is this a call to max-agent (as opposed to Notion, a signed upload URL…)? */
+function isMaxApiUrl(url: string): boolean {
+  const base = process.env.DIGITALCREW_API_BASE_URL?.trim().replace(/\/$/, "");
+  return !!base && url.startsWith(`${base}/`);
+}
+
+/**
+ * Name the connection's workspace on a call to max-agent. Done here, in the one
+ * function every repository goes through, so no helper can forget it, and set
+ * last, so nothing a tool passes can replace it.
+ */
+function withActiveWorkspace(url: string, init: RequestInit): RequestInit {
+  const workspaceId = getActiveWorkspaceId();
+  if (!workspaceId || !isMaxApiUrl(url)) return init;
+  const headers = new Headers(init.headers);
+  headers.set(ACTIVE_WORKSPACE_HEADER, workspaceId);
+  return { ...init, headers: Object.fromEntries(headers) };
+}
+
 export async function fetchWithRetry(
   url: string,
   init: RequestInit = {},
@@ -111,7 +133,7 @@ export async function fetchWithRetry(
 ): Promise<Response> {
   const method = (init.method ?? "GET").toUpperCase();
   return withSpan("max.api.fetch", { "http.method": method, "http.url": url }, () =>
-    fetchWithRetryInner(url, init, config, method));
+    fetchWithRetryInner(url, withActiveWorkspace(url, init), config, method));
 }
 
 async function fetchWithRetryInner(
@@ -176,7 +198,7 @@ async function fetchWithRetryInner(
           if (isWriteMethod(method)) {
             void recordDeadLetter(buildEntry({
               method, url, status: res.status, reason: lastReason,
-              body: init.body, attempts: attempt + 1,
+              headers: init.headers, body: init.body, attempts: attempt + 1,
             }));
           }
         } else {
@@ -202,7 +224,7 @@ async function fetchWithRetryInner(
         if (isWriteMethod(method)) {
           void recordDeadLetter(buildEntry({
             method, url, status: null, reason: lastReason,
-            body: init.body, attempts: attempt + 1,
+            headers: init.headers, body: init.body, attempts: attempt + 1,
           }));
         }
         throw new Error(`${method} ${url} failed after ${attempt + 1} attempt${attempt === 0 ? "" : "s"}: ${lastReason}`);

@@ -7,6 +7,7 @@
  * buffer otherwise so the API stays the same in dev.
  */
 
+import { ACTIVE_WORKSPACE_HEADER } from "@/shared/auth/active-workspace";
 import { createFailFastRedis } from "@/shared/redis/fail-fast";
 
 const REDIS_KEY = "max-mcp:dead-letter";
@@ -21,6 +22,13 @@ export type DeadLetterEntry = {
   reason: string;
   bodyPreview: string | null;
   attempts: number;
+  /**
+   * The workspace the write was for (its X-Active-Workspace-Id header). A
+   * replay must send the same one, or a personal key's write lands in another
+   * workspace. Null when the request named none (the key's own workspace);
+   * absent on entries queued before this field existed.
+   */
+  workspaceId?: string | null;
 };
 
 // Fail-fast: an unreachable or slow Redis falls back to the in-memory ring.
@@ -76,6 +84,7 @@ export function buildEntry(args: {
   url: string;
   status: number | null;
   reason: string;
+  headers?: HeadersInit;
   body: BodyInit | null | undefined;
   attempts: number;
 }): DeadLetterEntry {
@@ -92,6 +101,7 @@ export function buildEntry(args: {
     reason: args.reason,
     bodyPreview,
     attempts: args.attempts,
+    workspaceId: new Headers(args.headers).get(ACTIVE_WORKSPACE_HEADER),
   };
 }
 

@@ -338,7 +338,7 @@ const GROUPS: GroupDef[] = [
   {
     name: "workspace",
     blurb:
-      "Workspace: WHICH workspace this connection is bound to (a Max API key reaches exactly one — check before writing when the user names a workspace), plus settings and admin reads: custom-field definitions, BYO data suppliers, duplicate detection, agent config, members/roles/crew rates/digital workers, wallet balances and spend, Max chat history, whether HubSpot, Notion or Lob is connected, onboarding progress (read), turning a written brief into ICP criteria (costs credits), and generating workspace intel (costs credits).",
+      "Workspace: WHICH workspace this connection works in (exactly one, set by its URL or key — check before writing when the user names a workspace), plus settings and admin reads: custom-field definitions, BYO data suppliers, duplicate detection, agent config, members/roles/crew rates/digital workers, wallet balances and spend, Max chat history, whether HubSpot, Notion or Lob is connected, onboarding progress (read), turning a written brief into ICP criteria (costs credits), and generating workspace intel (costs credits).",
     register: registerWorkspaceAdminTools,
   },
   {

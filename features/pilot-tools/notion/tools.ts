@@ -1,7 +1,7 @@
 // Notion tools (the assistant Task D1): create_page / append_blocks / get_page /
 // search_pages. Talk DIRECTLY to the Notion REST API via NotionClient (no SDK
 // dep). The per-workspace Notion OAuth token is resolved from max-agent via
-// GET /api/v1/notion/access-token, cached per-bearer (token-resolver.ts).
+// GET /api/v1/notion/access-token on every call (token-resolver.ts).
 //
 // Error mapping → standard MCP envelope:
 //   NOTION_NOT_CONNECTED → friendly "connect Notion" message
@@ -14,7 +14,7 @@
 import { resolveBearerToken, type McpServer } from "../shared";
 import * as S from "./schema";
 import { NotionClient, type NotionBlock } from "./notion-client";
-import { getNotionAccessToken, invalidateNotionToken } from "./token-resolver";
+import { getNotionAccessToken } from "./token-resolver";
 import { areNotionWritesAllowed } from "../crm/agent-settings";
 
 type McpEnvelope = {
@@ -34,10 +34,6 @@ function err(text: string): McpEnvelope {
   return { isError: true, content: [{ type: "text", text }] };
 }
 
-function isAuthError(msg: string): boolean {
-  return /\b401\b|unauthorized|invalid[_ ]?token|token expired/i.test(msg);
-}
-
 /** Map a thrown error from a Notion call to the MCP error envelope. */
 function mapError(e: unknown): McpEnvelope {
   const msg = e instanceof Error ? e.message : String(e);
@@ -55,8 +51,7 @@ function mapError(e: unknown): McpEnvelope {
 
 /**
  * Resolve bearer → Notion token → NotionClient, run fn, map result/errors.
- * On a Notion 401 we invalidate the cached token once and retry so a token
- * that rotated mid-cache refetches transparently.
+ * No retry on a Notion 401: the token was fetched for this very call.
  */
 async function withClient(
   bearerOverride: string | undefined,
@@ -71,17 +66,7 @@ async function withClient(
 
   try {
     const token = await getNotionAccessToken(bearer);
-    try {
-      return ok(await fn(new NotionClient(token)));
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (isAuthError(msg)) {
-        invalidateNotionToken(bearer);
-        const fresh = await getNotionAccessToken(bearer);
-        return ok(await fn(new NotionClient(fresh)));
-      }
-      throw e;
-    }
+    return ok(await fn(new NotionClient(token)));
   } catch (e) {
     return mapError(e);
   }

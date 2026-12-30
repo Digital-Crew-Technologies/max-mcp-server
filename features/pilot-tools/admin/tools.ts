@@ -21,7 +21,7 @@ function adminError(e: unknown) {
 export function registerAdminTools(server: McpServer): void {
   server.registerTool("list_failed_requests", {
     title: "List failed write requests",
-    description: "Inspect the dead-letter queue — write requests (POST/PATCH/DELETE) that exhausted all retries. Useful for forensics or manual replay. Backed by Redis if REDIS_URL is set, otherwise an in-memory ring buffer of up to 500 entries.",
+    description: "Inspect the dead-letter queue — write requests (POST/PATCH/DELETE) that exhausted all retries. Useful for forensics or manual replay: a replay must send the entry's workspaceId as X-Active-Workspace-Id (null = the key's own workspace). Backed by Redis if REDIS_URL is set, otherwise an in-memory ring buffer of up to 500 entries.",
     inputSchema: listFailedRequestsSchema,
     annotations: { readOnlyHint: true },
   }, async (input) => {

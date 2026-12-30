@@ -27,8 +27,18 @@ const mcpHandler = createMcpHandler(
   },
 );
 
+// Middleware rewrites /mcp/<workspace_id> to /mcp. mcp-handler compares the
+// pathname exactly, and which URL a rewritten request reports depends on the
+// host, so state the served path here. The workspace travels in a header.
+function atMcpPath(request: Request): Request {
+  const url = new URL(request.url);
+  if (url.pathname === "/mcp") return request;
+  url.pathname = "/mcp";
+  return new Request(url, request);
+}
+
 const handler = (request: Request) =>
-  runWithMcpRequest(request, () => mcpHandler(request));
+  runWithMcpRequest(request, () => mcpHandler(atMcpPath(request)));
 
 // mcp-handler parses a POST body inside a promise it never awaits: a body that
 // is not JSON became an unhandled rejection and the request was never answered
