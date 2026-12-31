@@ -12,8 +12,8 @@
 //     first-party callers (max-agent's chat), which forward the end user's own
 //     token in `Authorization` so upstream attribution stays exact. This is
 //     the ONLY credential accepted on /chat.
-//  2. `Authorization: Bearer max_live_…` — a workspace's Max API key, verified
-//     against max-agent. /mcp ONLY. This is what max-agent's "Connect Max to
+//  2. `Authorization: Bearer max_live_…` — a Max API key (a workspace's, or a
+//     person's own), verified against max-agent. /mcp ONLY. This is what max-agent's "Connect Max to
 //     your tools" panel hands out, so a pasted client config works with no
 //     shared secret to distribute. /chat stays secret-only because it relays
 //     to a paid LLM and rate-limits per gateway key.
@@ -23,6 +23,14 @@
 //     header field at all). Once verified it is re-issued downstream as
 //     `Authorization: Bearer`, so the tools keep reading a single header, and
 //     a URL-borne key is stripped from the URL the route handler sees.
+//
+// WHICH WORKSPACE (ADR-009): `/mcp/<workspace_id>` names it on the URL,
+// `X-Active-Workspace-Id` in a header. This file is the one place that reads
+// the claim: it refuses a malformed or contradictory one, asks max-agent
+// whether a Max API key may work there, and hands the route one normalised
+// header. `/mcp/<workspace_id>` is rewritten to `/mcp` because mcp-handler
+// serves exact pathnames only. A member's token sent with the shared secret
+// is NOT checked here: max-agent verifies membership on every call.
 //
 // TRUST BOUNDARIES: MCP_GATEWAY_SECRET (this gate) and DIGITALCREW_API_TOKEN
 // (upstream credential) are DIFFERENT secrets — never reuse one for the other.
@@ -42,10 +50,13 @@ import {
   API_KEY_QUERY_PARAM,
   checkMaxApiKey,
   isMaxApiKeyAuthConfigured,
+  looksLikeMaxApiKey,
   readBearerToken,
   readMaxApiKey,
   readMaxApiKeyFromUrl,
+  type MaxApiKeyVerdict,
 } from "@/shared/auth/max-api-key";
+import { ACTIVE_WORKSPACE_HEADER, selectWorkspace } from "@/shared/auth/active-workspace";
 
 export const config = {
   matcher: ["/mcp", "/mcp/:path*", "/chat", "/chat/:path*"],
@@ -74,11 +85,76 @@ function deny(
   message: string,
   status: number,
   headers?: Record<string, string>,
+  data?: Record<string, unknown>,
 ): NextResponse {
   return NextResponse.json(
-    { jsonrpc: "2.0", error: { code: -32001, message }, id: null },
+    { jsonrpc: "2.0", error: { code: -32001, message, ...(data && { data }) }, id: null },
     { status, headers },
   );
+}
+
+/** The host the client used, which behind a proxy is not the one we listen on. */
+function publicOrigin(req: NextRequest): string {
+  // A chain of proxies appends to these: the first value is the client's.
+  const first = (name: string) => req.headers.get(name)?.split(",")[0].trim() || undefined;
+  const host = first("x-forwarded-host") ?? first("host");
+  const proto = first("x-forwarded-proto") ?? req.nextUrl.protocol.replace(/:$/, "");
+  return host ? `${proto}://${host}` : req.nextUrl.origin;
+}
+
+/** The answer to a key that may not proceed, or undefined for `valid`/`invalid`. */
+function refuse(verdict: MaxApiKeyVerdict, req: NextRequest): NextResponse | undefined {
+  switch (verdict.status) {
+    case "unavailable":
+      // We could not ask max-agent, which says nothing about the key. A 401
+      // here makes MCP clients discard the connector's tools mid-chat; a 503
+      // is retried. See "INVALID AND UNREACHABLE" in max-api-key.ts.
+      return deny(
+        "Max is temporarily unreachable while verifying your API key. Retry in a few seconds.",
+        503,
+        { "Retry-After": "5" },
+      );
+    case "mismatch":
+      return deny(
+        "This Max API key belongs to another workspace. Use a key of the workspace in the URL, or a personal API key, which works in every workspace you are a member of.",
+        403,
+        undefined,
+        { code: "workspace_mismatch" },
+      );
+    case "forbidden":
+      return deny(
+        "The owner of this personal API key is not an active member of this workspace.",
+        403,
+        undefined,
+        { code: "workspace_forbidden" },
+      );
+    case "workspace_required": {
+      if (verdict.workspaces.length === 0) {
+        return deny(
+          "The owner of this personal API key is not an active member of any workspace.",
+          403,
+          undefined,
+          { code: "workspace_forbidden" },
+        );
+      }
+      const query = new URLSearchParams(req.nextUrl.searchParams);
+      query.delete(API_KEY_QUERY_PARAM);
+      const suffix = query.size > 0 ? `?${query}` : "";
+      const workspaces = verdict.workspaces.map((w) => ({
+        ...w,
+        url: `${publicOrigin(req)}/mcp/${w.id}${suffix}`,
+      }));
+      const list = workspaces.map((w) => `${w.name ?? w.id}: ${w.url}`).join("\n");
+      return deny(
+        `This personal API key works in several workspaces. Connect to the URL of the one you want, with the same key:\n${list}`,
+        400,
+        undefined,
+        { code: "workspace_required", workspaces },
+      );
+    }
+    default:
+      return undefined;
+  }
 }
 
 /** /chat accepts the shared secret only — see "TWO WAYS IN" above. */
@@ -87,11 +163,24 @@ function allowsApiKeyAuth(pathname: string): boolean {
 }
 
 export async function middleware(req: NextRequest): Promise<NextResponse> {
-  if (req.method === "OPTIONS") return NextResponse.next();
+  // /chat relays to a language model and never calls Max: no workspace there.
+  const isMcp = allowsApiKeyAuth(req.nextUrl.pathname);
+  const selection = isMcp ? selectWorkspace(req.nextUrl.pathname, req.headers) : undefined;
+  if (selection && !selection.ok) {
+    return deny(selection.message, selection.status, undefined, { code: selection.code });
+  }
+  let workspaceId = selection?.workspaceId;
+
+  // The URL the route handler sees: `/mcp`, without a credential.
+  const target = req.nextUrl.clone();
+  if (selection?.fromPath) target.pathname = "/mcp";
+
+  if (req.method === "OPTIONS") {
+    return selection?.fromPath ? NextResponse.rewrite(target) : NextResponse.next();
+  }
 
   const expected = process.env.MCP_GATEWAY_SECRET?.trim();
-  const apiKeyAuthAvailable =
-    allowsApiKeyAuth(req.nextUrl.pathname) && isMaxApiKeyAuthConfigured();
+  const apiKeyAuthAvailable = isMcp && isMaxApiKeyAuthConfigured();
 
   if (!expected && !apiKeyAuthAvailable) {
     return deny("MCP gateway is not configured (set MCP_GATEWAY_SECRET)", 503);
@@ -110,19 +199,26 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
       keyCameFromUrl = !!key;
     }
     if (key) {
-      const verdict = await checkMaxApiKey(key);
-      if (verdict === "unavailable") {
-        // We could not ask max-agent, which says nothing about the key. A 401
-        // here makes MCP clients discard the connector's tools mid-chat; a 503
-        // is retried. See "INVALID AND UNREACHABLE" in max-api-key.ts.
-        return deny(
-          "Max is temporarily unreachable while verifying your API key. Retry in a few seconds.",
-          503,
-          { "Retry-After": "5" },
-        );
+      const verdict = await checkMaxApiKey(key, workspaceId);
+      const refusal = refuse(verdict, req);
+      if (refusal) return refusal;
+      if (verdict.status === "valid") {
+        authorized = true;
+        admittedKey = key;
+        // A personal key with one workspace is pinned to it, so the calls of
+        // this request cannot change workspace if the person joins another.
+        workspaceId = verdict.workspaceId;
       }
-      authorized = verdict === "valid";
-      if (authorized) admittedKey = key;
+    }
+  } else if (authorized && apiKeyAuthAvailable && workspaceId) {
+    // The shared secret admits the caller, but a Max API key sent as the bearer
+    // still has to match the workspace that was named (see ADR-009).
+    const bearer = readBearerToken(req.headers);
+    if (bearer && looksLikeMaxApiKey(bearer)) {
+      const verdict = await checkMaxApiKey(bearer, workspaceId);
+      const refusal = refuse(verdict, req);
+      if (refusal) return refusal;
+      authorized = verdict.status === "valid";
     }
   }
 
@@ -140,6 +236,9 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // be set by us after a real signature check (prevents identity spoofing).
   const forwardHeaders = new Headers(req.headers);
   forwardHeaders.delete(VERIFIED_HERMES_CALLER_HEADER);
+  // Same for the workspace: the route only ever sees the value settled above.
+  forwardHeaders.delete(ACTIVE_WORKSPACE_HEADER);
+  if (workspaceId) forwardHeaders.set(ACTIVE_WORKSPACE_HEADER, workspaceId);
 
   // A key that arrived as `x-api-key` or on the URL is re-issued as the bearer
   // every tool reads (see request-context.ts), so admitting another spelling
@@ -169,12 +268,11 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     // leave the verified header stripped and continue. The envelope has no effect.
   }
 
-  if (keyCameFromUrl) {
+  if (keyCameFromUrl || selection?.fromPath) {
     // Same route, same headers — minus the credential in the query string, so
     // the handler's own logging and any error that echoes the URL stay clean.
-    const clean = req.nextUrl.clone();
-    clean.searchParams.delete(API_KEY_QUERY_PARAM);
-    return NextResponse.rewrite(clean, { request: { headers: forwardHeaders } });
+    target.searchParams.delete(API_KEY_QUERY_PARAM);
+    return NextResponse.rewrite(target, { request: { headers: forwardHeaders } });
   }
 
   return NextResponse.next({ request: { headers: forwardHeaders } });

@@ -61,7 +61,11 @@ afterEach(() => {
 describe("workspace admin tool registration", () => {
   it("leads with get_current_workspace, so the group's action list starts with it", () => {
     expect(capture()[0].name).toBe("get_current_workspace");
-    expect(String(tool("get_current_workspace").config.description)).toMatch(/exactly ONE workspace/);
+    const description = String(tool("get_current_workspace").config.description);
+    expect(description).toMatch(/exactly ONE workspace/);
+    // A personal key reaches several: the way to another one is another URL.
+    expect(description).toContain("/mcp/<workspace_id>");
+    expect(description).toContain('kind is "personal"');
   });
 
   it("exposes no admin-only or credential-handling operation", () => {

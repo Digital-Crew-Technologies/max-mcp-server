@@ -11,7 +11,7 @@
 import { resolveBearerToken, type McpServer } from "../shared";
 import * as S from "./schema";
 import { NotionClient, type NotionBlock } from "./notion-client";
-import { getNotionAccessToken, invalidateNotionToken } from "./token-resolver";
+import { getNotionAccessToken } from "./token-resolver";
 import { getAgentSettingsResolved, areNotionWritesAllowed } from "../crm/agent-settings";
 
 type McpEnvelope = {
@@ -28,10 +28,6 @@ function ok(payload: unknown): McpEnvelope {
 
 function err(text: string): McpEnvelope {
   return { isError: true, content: [{ type: "text", text }] };
-}
-
-function isAuthError(msg: string): boolean {
-  return /\b401\b|unauthorized|invalid[_ ]?token|token expired/i.test(msg);
 }
 
 function mapError(e: unknown): McpEnvelope {
@@ -262,7 +258,7 @@ export function registerNotionComposerTools(server: McpServer): void {
       const brief = asRecord(input.brief);
       const weekEnding = str(brief.week_ending) || "this week";
 
-      // Resolve Notion client (with one 401 retry).
+      // Resolve Notion client.
       let client: NotionClient;
       try {
         const token = await getNotionAccessToken(bearer);
@@ -297,26 +293,7 @@ export function registerNotionComposerTools(server: McpServer): void {
         pageId = created.id;
         url = created.url;
       } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        if (isAuthError(msg)) {
-          // Token rotated mid-call — refetch once and retry the create.
-          try {
-            invalidateNotionToken(bearer);
-            const fresh = await getNotionAccessToken(bearer);
-            client = new NotionClient(fresh);
-            const created = await client.createPage({
-              parentPageId,
-              title: `Weekly Sales Brief — ${weekEnding}`,
-              blocks: firstBatch,
-            });
-            pageId = created.id;
-            url = created.url;
-          } catch (e2) {
-            return mapError(e2);
-          }
-        } else {
-          return mapError(e);
-        }
+        return mapError(e);
       }
 
       // Append the remaining blocks in ≤100 chunks. A failed chunk → partial.

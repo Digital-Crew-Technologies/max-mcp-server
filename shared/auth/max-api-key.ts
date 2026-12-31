@@ -1,4 +1,6 @@
-// Admits a workspace's Max API key (`max_live_…`) at the MCP gateway.
+// Admits a Max API key (`max_live_…`) at the MCP gateway: a workspace key, which
+// belongs to one workspace, or a personal key, which reaches every workspace
+// its owner is a member of.
 //
 // WHY: max-agent hands every workspace a ready-made MCP client config whose
 // only credential is the workspace's "Max MCP" API key, sent as
@@ -34,10 +36,18 @@
 // through the blip. That grace cannot outlive a revocation for long: every
 // tool call forwards the key to max-agent, which authenticates it again.
 //
+// THE WORKSPACE IS PART OF THE QUESTION. A connection to `/mcp/<workspace_id>`
+// asks "may this key work in THAT workspace?", so verdicts and the outage grace
+// are kept per (key, workspace). The answer is checked against what was asked:
+// max-agent must reply with the same workspace_id. A max-agent older than
+// `X-Active-Workspace-Id` ignores the header and replies with the key's own
+// workspace, which must be a refusal and not data from the wrong tenant.
+//
 // RUNTIME: this module runs inside Next.js middleware on the Edge runtime, so
 // it uses only Web APIs (crypto.subtle, fetch, AbortSignal.timeout).
 
 import { appEnv, assertAllowedHost } from "@/shared/env/app-env";
+import { ACTIVE_WORKSPACE_HEADER, parseWorkspaceId } from "@/shared/auth/active-workspace";
 
 const KEY_PREFIX = "max_live_";
 const VERIFY_PATH = "/api/v1/api-keys/verify";
@@ -50,18 +60,24 @@ const TTL_VALID_MS = 5 * 60_000;
  * max-agent cannot be reached to re-check it.
  */
 const STALE_GRACE_MS = 60 * 60_000;
-/** Rejections are cached briefly to blunt brute-force probing of the gateway. */
-const TTL_INVALID_MS = 30_000;
+/**
+ * Refusals are cached briefly: long enough to blunt brute-force probing, short
+ * enough that joining a workspace takes effect within seconds.
+ */
+const TTL_REFUSED_MS = 30_000;
 /** Bound the map so a flood of junk keys can't grow it without limit. */
 const MAX_ENTRIES = 1_000;
 
-type CacheEntry = { valid: boolean; expiresAt: number };
+type CacheEntry = { verdict: MaxApiKeyVerdict; expiresAt: number };
 
-// Keyed by SHA-256 of the token: the cache outlives the request, and raw
-// credentials should not sit in a long-lived module-level map.
+// Keyed by `<SHA-256 of the token>:<workspace or empty>`: the cache outlives
+// the request, and raw credentials should not sit in a long-lived map.
 const cache = new Map<string, CacheEntry>();
-/** When max-agent last confirmed each key — the basis for STALE_GRACE_MS. */
-const lastConfirmed = new Map<string, number>();
+/**
+ * When max-agent last confirmed each (key, workspace), and what it answered:
+ * the basis for STALE_GRACE_MS.
+ */
+const lastConfirmed = new Map<string, { at: number; verdict: ValidVerdict }>();
 
 const encoder = new TextEncoder();
 
@@ -72,17 +88,17 @@ async function hashToken(token: string): Promise<string> {
     .join("");
 }
 
-function readCache(key: string, now: number): boolean | undefined {
+function readCache(key: string, now: number): MaxApiKeyVerdict | undefined {
   const hit = cache.get(key);
   if (!hit) return undefined;
   if (hit.expiresAt <= now) {
     cache.delete(key);
     return undefined;
   }
-  return hit.valid;
+  return hit.verdict;
 }
 
-function writeCache(key: string, valid: boolean, now: number): void {
+function writeCache(key: string, verdict: MaxApiKeyVerdict, now: number): void {
   if (cache.size >= MAX_ENTRIES) {
     for (const [k, entry] of cache) {
       if (entry.expiresAt <= now) cache.delete(k);
@@ -94,18 +110,27 @@ function writeCache(key: string, valid: boolean, now: number): void {
     }
   }
   cache.set(key, {
-    valid,
-    expiresAt: now + (valid ? TTL_VALID_MS : TTL_INVALID_MS),
+    verdict,
+    expiresAt: now + (verdict.status === "valid" ? TTL_VALID_MS : TTL_REFUSED_MS),
   });
 }
 
-function rememberConfirmed(key: string, now: number): void {
+function rememberConfirmed(key: string, verdict: ValidVerdict, now: number): void {
   lastConfirmed.delete(key);
-  lastConfirmed.set(key, now);
+  lastConfirmed.set(key, { at: now, verdict });
   while (lastConfirmed.size > MAX_ENTRIES) {
     const oldest = lastConfirmed.keys().next();
     if (oldest.done) break;
     lastConfirmed.delete(oldest.value);
+  }
+}
+
+/** A dead key is dead in every workspace: forget what was known about it. */
+function forgetToken(tokenHash: string): void {
+  for (const map of [cache, lastConfirmed]) {
+    for (const key of map.keys()) {
+      if (key.startsWith(`${tokenHash}:`)) map.delete(key);
+    }
   }
 }
 
@@ -168,32 +193,95 @@ export function isMaxApiKeyAuthConfigured(): boolean {
   return !!process.env.DIGITALCREW_API_BASE_URL?.trim();
 }
 
+export type WorkspaceRef = { id: string; name: string | null };
+
+type ValidVerdict = {
+  status: "valid";
+  /**
+   * The workspace to pin the request to: the one that was asked for, or the
+   * only one a personal key reaches. Undefined for a workspace key on plain
+   * `/mcp`, whose workspace max-agent derives from the key as it always has.
+   */
+  workspaceId?: string;
+};
+
 /**
- * - `valid`: max-agent confirmed the key (now, or recently enough to ride out
- *   an outage — see STALE_GRACE_MS).
- * - `invalid`: max-agent refused it (401/403). The only verdict that should
+ * - `valid`: max-agent confirmed the key for this workspace (now, or recently
+ *   enough to ride out an outage — see STALE_GRACE_MS).
+ * - `invalid`: max-agent refused the key itself. The only verdict that should
  *   reach a client as 401.
+ * - `mismatch`: a workspace key of another workspace.
+ * - `forbidden`: a personal key whose owner is not a member there.
+ * - `workspace_required`: a personal key, no workspace named, and not exactly
+ *   one to choose from. `workspaces` is what it reaches (possibly none).
  * - `unavailable`: max-agent could not be asked (timeout, network error, 5xx)
- *   and the key has no recent confirmation. Not cached, so the next request
- *   asks again.
+ *   and the key has no recent confirmation for this workspace. Not cached, so
+ *   the next request asks again.
  */
-export type MaxApiKeyVerdict = "valid" | "invalid" | "unavailable";
+export type MaxApiKeyVerdict =
+  | ValidVerdict
+  | { status: "invalid" | "mismatch" | "forbidden" | "unavailable" }
+  | { status: "workspace_required"; workspaces: WorkspaceRef[] };
 
-/** Ask max-agent whether this key is live. */
-export async function checkMaxApiKey(token: string): Promise<MaxApiKeyVerdict> {
+type VerifyData = { kind?: unknown; workspace_id?: unknown; workspaces?: unknown };
+
+function readWorkspaces(raw: unknown): WorkspaceRef[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((w: { id?: unknown; name?: unknown } | null) => {
+    const id = typeof w?.id === "string" ? parseWorkspaceId(w.id) : undefined;
+    return id ? [{ id, name: typeof w?.name === "string" ? w.name : null }] : [];
+  });
+}
+
+/** What a 200 from the verify route means for the workspace that was asked. */
+function judge(data: VerifyData, asked: string | undefined): MaxApiKeyVerdict {
+  const answered =
+    typeof data.workspace_id === "string" ? parseWorkspaceId(data.workspace_id) : undefined;
+  if (asked) {
+    return answered === asked ? { status: "valid", workspaceId: asked } : { status: "mismatch" };
+  }
+  if (data.kind !== "personal") return { status: "valid" };
+  return answered
+    ? { status: "valid", workspaceId: answered }
+    : { status: "workspace_required", workspaces: readWorkspaces(data.workspaces) };
+}
+
+/**
+ * Which refusal a 403 is. Without a code we know, it is about the workspace
+ * when one was asked for (the key may be fine elsewhere), else about the key.
+ */
+async function judgeForbidden(
+  res: Response,
+  asked: string | undefined,
+): Promise<MaxApiKeyVerdict> {
+  const body = (await res.json().catch(() => null)) as { code?: unknown } | null;
+  if (body?.code === "workspace_mismatch") return { status: "mismatch" };
+  if (body?.code === "workspace_forbidden") return { status: "forbidden" };
+  return { status: asked ? "forbidden" : "invalid" };
+}
+
+/**
+ * Ask max-agent whether this key is live and, when `workspaceId` is given,
+ * whether it may work in that workspace.
+ */
+export async function checkMaxApiKey(
+  token: string,
+  workspaceId?: string,
+): Promise<MaxApiKeyVerdict> {
   const base = process.env.DIGITALCREW_API_BASE_URL?.trim();
-  if (!base) return "unavailable";
+  if (!base) return { status: "unavailable" };
 
-  const cacheKey = await hashToken(token);
+  const tokenHash = await hashToken(token);
+  const cacheKey = `${tokenHash}:${workspaceId ?? ""}`;
   const now = Date.now();
   const cached = readCache(cacheKey, now);
-  if (cached !== undefined) return cached ? "valid" : "invalid";
+  if (cached) return cached;
 
   const unreachable = (): MaxApiKeyVerdict => {
-    const confirmedAt = lastConfirmed.get(cacheKey);
-    return confirmedAt !== undefined && now - confirmedAt <= STALE_GRACE_MS
-      ? "valid"
-      : "unavailable";
+    const confirmed = lastConfirmed.get(cacheKey);
+    return confirmed && now - confirmed.at <= STALE_GRACE_MS
+      ? confirmed.verdict
+      : { status: "unavailable" };
   };
 
   const url = `${base.replace(/\/$/, "")}${VERIFY_PATH}`;
@@ -202,14 +290,32 @@ export async function checkMaxApiKey(token: string): Promise<MaxApiKeyVerdict> {
   // global fetch guard. A redirect could still lead to production, so outside
   // production this call refuses redirects instead of following them.
   assertAllowedHost(url);
-  let res: Response;
+  let verdict: MaxApiKeyVerdict;
   try {
-    res = await fetch(url, {
+    const res = await fetch(url, {
       method: "GET",
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+        ...(workspaceId && { [ACTIVE_WORKSPACE_HEADER]: workspaceId }),
+      },
       signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS),
       redirect: appEnv() === "production" ? "follow" : "error",
     });
+
+    // 401/403 is a real verdict; any other failure is max-agent's problem and
+    // must not be memoised as "this key is bad".
+    if (res.ok) {
+      const body = (await res.json()) as { data?: VerifyData | null } | null;
+      verdict = judge(body?.data ?? {}, workspaceId);
+    } else if (res.status === 401) {
+      verdict = { status: "invalid" };
+    } else if (res.status === 403) {
+      verdict = await judgeForbidden(res, workspaceId);
+    } else {
+      console.error(`[max-api-key] unexpected ${res.status} from max-agent ${VERIFY_PATH}`);
+      return unreachable();
+    }
   } catch (err) {
     console.error(
       "[max-api-key] verification request to max-agent failed:",
@@ -218,30 +324,22 @@ export async function checkMaxApiKey(token: string): Promise<MaxApiKeyVerdict> {
     return unreachable();
   }
 
-  if (res.ok) {
-    writeCache(cacheKey, true, now);
-    rememberConfirmed(cacheKey, now);
-    return "valid";
-  }
-
-  // 401/403 is a real verdict about the key; anything else is max-agent's
-  // problem and must not be memoised as "this key is bad".
-  if (res.status === 401 || res.status === 403) {
-    writeCache(cacheKey, false, now);
+  if (verdict.status === "valid") {
+    rememberConfirmed(cacheKey, verdict, now);
+  } else if (verdict.status === "invalid") {
+    forgetToken(tokenHash);
+  } else {
+    // Refused for this workspace only: the key keeps its standing elsewhere.
     lastConfirmed.delete(cacheKey);
-    return "invalid";
   }
-
-  console.error(
-    `[max-api-key] unexpected ${res.status} from max-agent ${VERIFY_PATH}`,
-  );
-  return unreachable();
+  writeCache(cacheKey, verdict, now);
+  return verdict;
 }
 
 /**
  * Boolean form of checkMaxApiKey: true only for `valid`. Fails closed — an
  * unreachable max-agent with no recent confirmation of this key is `false`.
  */
-export async function verifyMaxApiKey(token: string): Promise<boolean> {
-  return (await checkMaxApiKey(token)) === "valid";
+export async function verifyMaxApiKey(token: string, workspaceId?: string): Promise<boolean> {
+  return (await checkMaxApiKey(token, workspaceId)).status === "valid";
 }

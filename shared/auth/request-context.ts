@@ -4,6 +4,7 @@ import {
   VERIFIED_HERMES_CALLER_HEADER,
   type HermesCaller,
 } from "./hermes-caller";
+import { ACTIVE_WORKSPACE_HEADER, parseWorkspaceId } from "./active-workspace";
 
 const mcpRequestStore = new AsyncLocalStorage<Request>();
 
@@ -57,4 +58,18 @@ export function getVerifiedHermesCallerHeader(): string | undefined {
   const req = mcpRequestStore.getStore();
   const raw = req?.headers.get(VERIFIED_HERMES_CALLER_HEADER)?.trim();
   return raw || undefined;
+}
+
+/**
+ * The workspace this MCP request works in, or undefined when it named none (a
+ * workspace key on plain `/mcp`: max-agent derives it from the key). Middleware
+ * has already validated the value; a malformed one can only mean the request
+ * bypassed it, and must not silently become "no workspace".
+ */
+export function getActiveWorkspaceId(): string | undefined {
+  const raw = mcpRequestStore.getStore()?.headers.get(ACTIVE_WORKSPACE_HEADER);
+  if (raw === null || raw === undefined) return undefined;
+  const id = parseWorkspaceId(raw);
+  if (!id) throw new Error("X-Active-Workspace-Id must be a single workspace UUID");
+  return id;
 }

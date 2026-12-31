@@ -18,8 +18,9 @@ function get(token: string, path: string): Promise<Response> {
 // ── Connection ──────────────────────────────────────────────────────────────
 
 /**
- * Which workspace the caller's credential is bound to. The same route the
- * gateway uses to admit the key; it answers only for the credential presented.
+ * Which workspace this connection works in and, for a personal key, which ones
+ * its owner can choose from. The same route the gateway uses to admit the key;
+ * it answers only for the credential presented.
  */
 export async function getCurrentWorkspace(token: string): Promise<Response> {
   return get(token, `/api/v1/api-keys/verify`);

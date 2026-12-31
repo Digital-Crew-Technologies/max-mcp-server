@@ -201,12 +201,16 @@ workspace's data into another one.
 | meeting-hub/dashboard, sessions/{id}/outcome | JWT-only |
 | `*/cron/*`, `unipile/webhook/*`, `worker/*`, `internal/*`, `extension/telemetry`, `test/*` | Infrastructure |
 
-## One key, one workspace
+## One connection, one workspace
 
-A Max API key is bound to a single workspace, and max-agent refuses
-`X-Workspace-Id` from API keys. No tool can therefore act in another
-workspace. `get_current_workspace` tells the model which workspace it is
-connected to, so it can say so instead of guessing. To move a prospect list
+A connection works in a single workspace: the one in its URL
+(`/mcp/<workspace_id>`), or on plain `/mcp` the one its key belongs to. A
+personal key reaches every workspace its owner is a member of, one connection
+per workspace. The gateway sends the workspace to max-agent as
+`X-Active-Workspace-Id` on every call and no tool argument can change it, so no
+tool can act in another workspace ([ADR-009](adr/009-workspace-in-the-url.md)).
+`get_current_workspace` tells the model which workspace it is connected to, and
+for a personal key which others exist, so it can say so instead of guessing. To move a prospect list
 elsewhere, the model creates a share link and the user imports it from that
 link while signed into the target workspace. The import itself stays
 signed-in only (`shared/{token}/import`).
